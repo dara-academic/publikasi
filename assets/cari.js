@@ -495,6 +495,9 @@
       if (!daftar.length) return;
       SEM_DASAR = (d && d.sem_lalu) || SEM_DASAR;
       SEM_INI_V = (d && d.sem_ini) || SEM_INI_V;
+      /* Halaman statis semester berjalan (mis. MK 125) menandai semesternya
+         sendiri lewat data-sem; unggahan semester yang sama digabung ke daftarnya. */
+      if (ol.getAttribute('data-sem')) SEM_DASAR = ol.getAttribute('data-sem');
 
       var perSem = {};
       daftar.forEach(function (it) {
@@ -517,6 +520,12 @@
         delete perSem[SEM_DASAR];
       }
 
+      if (!Object.keys(perSem).length) {          /* satu semester saja: tanpa tab */
+        kepala.after(panel124);
+        setStat(SEM_DASAR, panel124);
+        document.dispatchEvent(new Event('materi:terpasang'));
+        return;
+      }
       var semua = [SEM_DASAR];
       Object.keys(perSem).forEach(function (s) { if (semua.indexOf(s) < 0) semua.push(s); });
       semua.sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
@@ -632,12 +641,20 @@
     var pIni = el('div', 'sem-panel'); pIni.setAttribute('data-sem', SEM_INI_V); pIni.hidden = true;
     pIni.setAttribute('role', 'tabpanel'); pIni.setAttribute('tabindex', '0');
     var gridIni = el('div', 'materi-rak kursus-rak');
-    var ada = false;
+    var ada = false, statisIni = false;
     [].forEach.call(grid.querySelectorAll('.materi-kartu'), function (card) {
       var href = card.getAttribute('href') || '';
       var m = href.match(/mata-kuliah\/([a-z0-9\-]+)\.html/);
       if (!m) return;
       var n = (kuliah[m[1]] && kuliah[m[1]][SEM_INI_V]) || 0;
+      /* MK yang halaman statisnya sudah semester berjalan pindah utuh ke tab Semester ini */
+      if (card.getAttribute('data-semester') === SEM_INI_V) {
+        var jmlS = card.querySelector('.materi-jml');
+        if (jmlS && n > 0) jmlS.textContent = (parseInt(jmlS.textContent, 10) + n) + ' materi';
+        gridIni.appendChild(card);
+        ada = true; statisIni = true;
+        return;
+      }
       if (n > 0) {
         var c = card.cloneNode(true);
         var jml = c.querySelector('.materi-jml');
@@ -682,7 +699,7 @@
       tabs[i].focus(); pilih(tabs[i].getAttribute('data-sem'));
       e.preventDefault();
     });
-    pilih(SEM_LALU_V);
+    pilih(statisIni ? SEM_INI_V : SEM_LALU_V);
   }).catch(function () {});
 })();
 
@@ -768,7 +785,7 @@
    ------------------------------------------------------------------ */
 (function () {
   if (!/\/mata-kuliah\/(index\.html)?$/.test(location.pathname)) return;
-  var rak = document.querySelector('.mk-rak');
+  var rak = document.querySelector('[data-rak-baru]') || document.querySelector('.mk-rak');
   if (!rak) return;
   fetch('../materi-ringkas.php', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     (d && d.tambahan || []).forEach(function (t) {
@@ -785,7 +802,10 @@
       var st = document.createElement('span'); st.className = 'mk-status'; st.textContent = t.jml + ' materi siap unduh'; isi.appendChild(st);
       a.appendChild(isi);
       rak.insertBefore(a, rak.firstChild);   /* yang baru di depan */
+      var grup = rak.closest('.mk-grup');
+      if (grup) grup.hidden = false;
     });
+    if (typeof window.mkSaring === 'function') window.mkSaring();
   }).catch(function () {});
 })();
 

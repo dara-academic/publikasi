@@ -386,7 +386,7 @@ $jml = count($materi);
 
   <section class="admin-kartu">
     <h2>Mata kuliah</h2>
-    <p class="admin-sub">Tujuh mata kuliah bawaan sudah punya halaman lengkap. Tambah mata kuliah baru di sini kalau ada yang di luar itu, lalu isi materinya lewat form di bawah.</p>
+    <p class="admin-sub">Sembilan mata kuliah bawaan sudah punya halaman lengkap. Tambah mata kuliah baru di sini kalau ada yang di luar itu, lalu isi materinya lewat form di bawah.</p>
     <form method="post" action="admin-materi.php" class="mk-tambah-form">
       <input type="hidden" name="csrf" value="<?= $csrf ?>">
       <input type="hidden" name="aksi" value="tambah_mk">
@@ -412,7 +412,7 @@ $jml = count($materi);
         <?php endforeach; ?>
       </ul>
     <?php else: ?>
-      <p class="admin-kosong">Belum ada mata kuliah tambahan. Yang ada baru tujuh mata kuliah bawaan.</p>
+      <p class="admin-kosong">Belum ada mata kuliah tambahan. Yang ada baru sembilan mata kuliah bawaan.</p>
     <?php endif; ?>
   </section>
 

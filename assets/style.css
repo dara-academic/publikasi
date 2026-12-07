@@ -1056,6 +1056,24 @@ table.banding .contoh { font-size: 14px; color: var(--ink-muted); display: block
 .mk-saring-hasil { margin-left: auto; font-size: 14px; color: var(--ink-muted); }
 .mk-ubin[hidden] { display: none; }
 
+/* Kelompok jenjang di rak mata kuliah, lencana di atas sampul (7 Des 2026) */
+.mk-grup { margin: 0 0 44px; }
+.mk-grup[hidden] { display: none; }
+.mk-grup-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap;
+  margin: 0 0 18px; padding-left: 14px; border-left: 4px solid var(--aksen-isi, #0e7c7b); }
+body.ak .ak-utama .mk-grup-kepala h2 { font-family: var(--sans); font-size: 21px; font-weight: 800; line-height: 1.25; margin: 0; color: var(--ink); }
+body.ak .ak-utama .mk-grup-kepala p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: none; }
+.mk-grup-jml { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  color: var(--ink-soft); background: color-mix(in srgb, var(--ink-muted) 14%, transparent); }
+.mk-sampul { position: relative; }
+.mk-lencana-baris { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; line-height: 1; z-index: 1; }
+.mk-lencana { display: inline-block; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  color: #fff; background: rgb(16, 32, 42); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.mk-lencana-kini { background: #8a5f00; letter-spacing: .02em; font-weight: 700; }
+.tl-versi { display: inline-block; margin: 0 0 4px 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  vertical-align: 2px; color: #8a5a00; background: #fff3d6; }
+:root[data-theme="dark"] .tl-versi { color: #f3c969; background: rgba(243, 201, 105, 0.14); }
+
 @media (max-width: 560px) {
   .mk-saring-hasil { margin-left: 0; width: 100%; }
 }
@@ -4483,6 +4501,7 @@ body.ak .ak-utama .prose .dampak-sumber { font-size: 13px; color: var(--ink-mute
 body.ak .ak-utama .prose .dampak-kepala h3 { font-family: var(--sans); font-size: 17px; font-weight: 700; margin: 0; color: var(--ink); }
 body.ak .ak-utama .prose .dampak-kepala a { font-size: 13px; font-weight: 600; color: var(--aksen-isi, #0f6e6e); text-decoration: none; }
 body.ak .ak-utama .prose .dampak-kepala a:hover { text-decoration: underline; }
+:root[data-theme="dark"] body.ak .ak-utama .prose .dampak-kepala a { color: #7fd6cc; }
 .dampak-isi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; align-items: end; margin-top: 6px; }
 body.ak .ak-utama .prose table.dampak-tabel { width: 100%; border-collapse: collapse; margin: 0; font-size: 15px; border: 0; background: none; }
 body.ak .ak-utama .prose .dampak-tabel th, body.ak .ak-utama .prose .dampak-tabel td {
@@ -4495,15 +4514,15 @@ body.ak .ak-utama .prose .dampak-tabel tbody tr:last-child > * { border-bottom: 
 .dampak-grafik { margin: 0; }
 body.ak .ak-utama .prose .dampak-grafik figcaption { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin: 0 0 8px; text-align: left; }
 .dampak-bidang { position: relative; height: 150px; margin: 0 26px 22px 0; }
-.dampak-garis { position: absolute; left: 0; right: -26px; bottom: calc(var(--y) / 80 * 100%); border-top: 1px solid var(--line); }
+.dampak-garis { position: absolute; left: 0; right: -26px; bottom: calc((100% - 18px) * var(--y) / 80); border-top: 1px solid var(--line); }
 .dampak-garis i { position: absolute; right: 0; top: -9px; font-style: normal; font-size: 11px; color: var(--ink-muted); background: var(--kartu); padding-left: 4px; }
 body.ak .ak-utama .prose ol.dampak-batang { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px; margin: 0; padding: 0; list-style: none; }
-body.ak .ak-utama .prose .dampak-batang li { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; margin: 0; padding: 0; }
-.db-batang { position: relative; display: block; width: 100%; height: max(calc(var(--n) / 80 * 100%), 1px);
+body.ak .ak-utama .prose .dampak-batang li { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; margin: 0; padding: 0; }
+.db-batang { position: relative; display: block; width: 100%; height: max(calc((100% - 18px) * var(--n) / 80), 1px); flex: none;
   border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--aksen-isi, #0f6e6e) 55%, var(--kartu));
   transform-origin: bottom; transition: background .2s; }
 .db-kini .db-batang { background: var(--aksen-isi, #0f6e6e); }
-.db-batang b { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font-size: 11px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.dampak-batang li > b { display: block; text-align: center; margin-bottom: 3px; font-size: 11px; line-height: 15px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
 .db-tahun { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 5px; font-size: 11px; color: var(--ink-muted); }
 .dampak-batang li:hover .db-batang { background: var(--aksen-isi, #0f6e6e); }
 @media (prefers-reduced-motion: no-preference) {

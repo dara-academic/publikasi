@@ -44,7 +44,7 @@ function label_semester(string $kode): string {
     return 'Semester ' . $kode;
 }
 
-/* Mata kuliah dasar: tujuh mata kuliah yang punya halaman statis lengkap. */
+/* Mata kuliah dasar: sembilan mata kuliah yang punya halaman statis lengkap. */
 function mk_dasar(): array {
     return [
         'pengantar-manajemen'           => 'Pengantar Manajemen',
@@ -54,6 +54,8 @@ function mk_dasar(): array {
         'manajemen-kinerja'             => 'Manajemen Kinerja',
         'simulasi-bisnis'               => 'Simulasi Bisnis',
         'management-information-system' => 'Management Information System',
+        'manajemen-kinerja-magister'    => 'Manajemen Kinerja (Magister)',
+        'seminar-msdm-aparatur'         => 'Seminar MSDM Aparatur',
     ];
 }
 

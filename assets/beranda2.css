@@ -239,3 +239,11 @@ body.b2 .ak-utama .ubin p:not(.u-tanda):not(.u-angka) { font-size: 15.5px; }
   .b2-pi { width: 30px; height: 30px; padding: 6px; border-radius: 9px; }
 }
 @media (max-width: 720px) { .b2-percaya li { font-size: 14.5px; gap: 8px; } .b2-pi { width: 26px; height: 26px; padding: 5px; } }
+
+/* Lencana hero tidak menutupi wajah (7 Des 2026): atas di tepi kepala, kutipan turun ke bahu */
+.b2-lencana.l1 { top: 14px; }
+.b2-lencana.l2 { top: auto; bottom: 146px; }
+@media (max-width: 720px) {
+  .b2-lencana.l1 { top: 10px; }
+  .b2-lencana.l2 { bottom: 162px; }
+}
