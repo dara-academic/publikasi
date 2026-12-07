@@ -4473,6 +4473,49 @@ body.ak .ak-utama .prose .dampak-sumber { font-size: 13px; color: var(--ink-mute
 .dampak-sumber a { color: inherit; }
 @media (max-width: 420px) { .dampak-angka b { font-size: 28px; } .dampak-angka div { padding: 13px 12px; } }
 
+/* Panel "Dikutip oleh" ala Google Scholar: tabel metrik + grafik kutipan per tahun (7 Des 2026) */
+.dampak-panel {
+  padding: 18px 20px 16px; border-radius: 16px; background: var(--kartu);
+  border: 1px solid var(--line); box-shadow: 0 12px 28px -20px rgba(15,76,92,0.35);
+}
+.dampak-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+body.ak .ak-utama .prose .dampak-kepala h3 { font-family: var(--sans); font-size: 17px; font-weight: 700; margin: 0; color: var(--ink); }
+body.ak .ak-utama .prose .dampak-kepala a { font-size: 13px; font-weight: 600; color: var(--aksen-isi, #0f6e6e); text-decoration: none; }
+body.ak .ak-utama .prose .dampak-kepala a:hover { text-decoration: underline; }
+.dampak-isi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; align-items: end; margin-top: 6px; }
+body.ak .ak-utama .prose table.dampak-tabel { width: 100%; border-collapse: collapse; margin: 0; font-size: 15px; border: 0; background: none; }
+body.ak .ak-utama .prose .dampak-tabel th, body.ak .ak-utama .prose .dampak-tabel td {
+  padding: 9px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: right; font-variant-numeric: tabular-nums; }
+body.ak .ak-utama .prose .dampak-tabel thead th { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+body.ak .ak-utama .prose .dampak-tabel tbody th { text-align: left; font-weight: 600; color: var(--ink); }
+body.ak .ak-utama .prose .dampak-tabel td { color: var(--ink); }
+body.ak .ak-utama .prose .dampak-tabel tbody tr:first-child td { font-weight: 800; font-size: 17px; }
+body.ak .ak-utama .prose .dampak-tabel tbody tr:last-child > * { border-bottom: 0; }
+.dampak-grafik { margin: 0; }
+body.ak .ak-utama .prose .dampak-grafik figcaption { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin: 0 0 8px; text-align: left; }
+.dampak-bidang { position: relative; height: 150px; margin: 0 26px 22px 0; }
+.dampak-garis { position: absolute; left: 0; right: -26px; bottom: calc(var(--y) / 80 * 100%); border-top: 1px solid var(--line); }
+.dampak-garis i { position: absolute; right: 0; top: -9px; font-style: normal; font-size: 11px; color: var(--ink-muted); background: var(--kartu); padding-left: 4px; }
+body.ak .ak-utama .prose ol.dampak-batang { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body.ak .ak-utama .prose .dampak-batang li { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; margin: 0; padding: 0; }
+.db-batang { position: relative; display: block; width: 100%; height: max(calc(var(--n) / 80 * 100%), 1px);
+  border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--aksen-isi, #0f6e6e) 55%, var(--kartu));
+  transform-origin: bottom; transition: background .2s; }
+.db-kini .db-batang { background: var(--aksen-isi, #0f6e6e); }
+.db-batang b { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -3px); font-size: 11px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.db-tahun { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 5px; font-size: 11px; color: var(--ink-muted); }
+.dampak-batang li:hover .db-batang { background: var(--aksen-isi, #0f6e6e); }
+@media (prefers-reduced-motion: no-preference) {
+  .db-batang { animation: db-tumbuh .9s cubic-bezier(.2,.7,.2,1) both; }
+}
+@keyframes db-tumbuh { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (max-width: 620px) {
+  .dampak-isi { grid-template-columns: 1fr; gap: 18px; }
+  .db-tahun { font-size: 10px; }
+  body.ak .ak-utama .prose ol.dampak-batang { gap: 4px; }
+}
+
 /* ===== Desain penelitian (3 Nov 2026) ===== */
 .dp-paragraf { max-width: 760px; font-size: 16px; line-height: 1.75; color: var(--ink); margin: 0 0 16px; }
 .dp-jalur-pilih { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 14px 16px;
