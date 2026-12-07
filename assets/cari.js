@@ -854,6 +854,15 @@
 /* Sentuhan modern: muncul halus saat digulir, sorotan cahaya mengikuti kursor,
    dan bayangan bilah navigasi saat halaman digulir. Semua dimatikan bila
    pengguna memilih gerak dikurangi. */
+/* Tanda "Baru" kedaluwarsa: elemen ber-data-baru-hingga="YYYY-MM-DD" dihapus setelah tanggal itu lewat */
+(function () {
+  var kini = new Date();
+  document.querySelectorAll('[data-baru-hingga]').forEach(function (e) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.getAttribute('data-baru-hingga') || '');
+    if (m && kini > new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59)) e.remove();
+  });
+})();
+
 (function () {
   var gerakKurang = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bar = document.querySelector('.ak-bar');
@@ -863,7 +872,7 @@
   }
   if (gerakKurang) return;
   if ('IntersectionObserver' in window) {
-    var SASARAN = '.ubin, .b2-jalur-k, .hook-item, .karya-kartu, .kp-kartu, .b2-angka > div, .lanjut li, .dp-tahap, .card, .rs-kartu, .kolab, .mbaru-ubin, .tp-daftar li, .ws-ubin, .book, .dp-unduh-kartu';
+    var SASARAN = '.ubin, .b2-jalur-k, .mb-kartu, .b2-langkah li, .td-kartu, .pb-kartu, .hook-item, .karya-kartu, .kp-kartu, .b2-angka > div, .lanjut li, .dp-tahap, .card, .rs-kartu, .kolab, .mbaru-ubin, .tp-daftar li, .ws-ubin, .book, .dp-unduh-kartu';
     var el = Array.prototype.slice.call(document.querySelectorAll(SASARAN));
     var io = new IntersectionObserver(function (isi) {
       isi.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tampak'); io.unobserve(e.target); } });

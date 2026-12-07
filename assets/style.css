@@ -1069,7 +1069,17 @@ body.ak .ak-utama .mk-grup-kepala p { margin: 0; font-size: 14px; color: var(--i
 .mk-lencana-baris { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; line-height: 1; z-index: 1; }
 .mk-lencana { display: inline-block; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em;
   color: #fff; background: rgb(16, 32, 42); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-.mk-lencana-kini { background: #8a5f00; letter-spacing: .02em; font-weight: 700; }
+.mk-lencana-kini { background: #b42318; letter-spacing: .02em; font-weight: 700; }
+/* Tanda "Baru" untuk materi semester berjalan; cari.js menghapus elemen ber-data-baru-hingga setelah tanggalnya */
+.tanda-baru { display: inline-flex; align-items: center; gap: 5px; margin: 0 8px 4px 0; padding: 3px 9px 3px 8px; border-radius: 999px;
+  font-family: var(--sans); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2;
+  vertical-align: 2px; color: #fff; background: #b42318; box-shadow: 0 2px 8px -2px rgba(180,35,24,.45); }
+.tanda-baru::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; flex: none; }
+@media (prefers-reduced-motion: no-preference) { .tanda-baru::before { animation: tanda-denyut 1.8s ease-in-out infinite; } }
+@keyframes tanda-denyut { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.tl-teks > .tanda-baru { margin-bottom: 6px; }
+.materi-sampul { position: relative; }
+.materi-tanda { position: absolute; left: 10px; top: 10px; z-index: 1; margin: 0; }
 .tl-versi { display: inline-block; margin: 0 0 4px 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
   vertical-align: 2px; color: #8a5a00; background: #fff3d6; }
 :root[data-theme="dark"] .tl-versi { color: #f3c969; background: rgba(243, 201, 105, 0.14); }
@@ -4962,3 +4972,19 @@ body.ak .ak-utama .dp-unduh-kartu h3 { font-size: 18px; margin: 6px 0 0; color: 
 .dp-unduh-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .dp-unduh-aksi .btn { font-size: 14px; padding: 9px 16px; }
 :root[data-theme="dark"] .dp-unduh-ikon { background: rgba(45,212,191,0.12); stroke: #8fe0d2; }
+
+/* Menu Tri Dharma menambah tautan Pengabdian (7 Des 2026): bilah dirapatkan agar tetap satu baris */
+@media (min-width: 1080px) {
+  .ak-bar .nav > a, .ak-bar .nav-btn { padding-left: 7px; padding-right: 7px; }
+  .cari-input { width: clamp(124px, 10vw, 156px); }
+  .ak-nama { font-size: 17.5px; }
+}
+@media (min-width: 1080px) and (max-width: 1219px) {
+  .ak-bar .nav > a, .ak-bar .nav-btn { padding-left: 5px; padding-right: 5px; font-size: 14px; }
+  .cari-input { width: 108px; }
+  .ak-nama { font-size: 15.5px; gap: 7px; }
+}
+@media (min-width: 1080px) and (max-width: 1179px) {
+  .ak-bar .ak-nama > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ak-bar .ak-logo { width: 32px; height: 32px; }
+}
