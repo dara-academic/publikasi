@@ -31,8 +31,39 @@ function baca_baris_massal(string $baris): ?array {
     $jt = strtoupper(str_replace(' ', '', $kol[2]));
     $peta = ['S1' => 'S1', 'SKRIPSI' => 'S1', 'S2' => 'S2', 'TESIS' => 'S2', 'THESIS' => 'S2', 'S3' => 'S3', 'DISERTASI' => 'S3'];
     if (!isset($peta[$jt])) return null;
-    return ['nama' => $kol[0], 'nim' => $kol[1] ?? '', 'jenjang' => $peta[$jt],
-            'angkatan' => $kol[3] ?? '', 'judul' => $kol[4] ?? ''];
+    $b = ['nama' => $kol[0], 'nim' => $kol[1] ?? '', 'jenjang' => $peta[$jt],
+          'angkatan' => $kol[3] ?? '', 'judul' => $kol[4] ?? ''];
+    /* Kolom tambahan opsional: Peran | Kelompok | Prodi. Hanya diisi bila ada,
+       supaya format lima kolom yang lama tetap berlaku. */
+    $peran = trim($kol[5] ?? '');
+    if ($peran !== '') {
+        $pp = ['DP1' => 'Pembimbing 1', 'DP2' => 'Pembimbing 2', 'PEMBIMBING1' => 'Pembimbing 1', 'PEMBIMBING2' => 'Pembimbing 2',
+               'PROMOTOR' => 'Promotor', 'KO-PROMOTOR' => 'Ko-promotor', 'KOPROMOTOR' => 'Ko-promotor', 'CO-PROMOTOR' => 'Ko-promotor'];
+        $b['peran'] = $pp[strtoupper(str_replace(' ', '', $peran))] ?? $peran;
+    }
+    if (trim($kol[6] ?? '') !== '') $b['kelompok'] = trim($kol[6]);
+    if (trim($kol[7] ?? '') !== '') $b['prodi'] = trim($kol[7]);
+    return $b;
+}
+
+/* Cari mahasiswa yang sudah ada untuk satu baris massal: NIM dulu, lalu
+   nama yang sama persis, lalu nama yang hampir sama (salah ketik satu dua
+   huruf) di jenjang yang sama. Mengembalikan baris yang cocok atau null. */
+function _nama_kunci(string $s): string { return preg_replace('/[^a-z]/', '', mb_strtolower($s)); }
+function cari_mhs_cocok(array $b): ?array {
+    $nim = preg_replace('/[^0-9A-Za-z]/', '', (string) $b['nim']);
+    $semua = muat_mhs();
+    if ($nim !== '') foreach ($semua as $m) if (($m['nim'] ?? '') === $nim) return $m;
+    $k = _nama_kunci($b['nama']);
+    foreach ($semua as $m) if ($m['jenjang'] === $b['jenjang'] && _nama_kunci($m['nama']) === $k) return $m;
+    if (strlen($k) >= 10) {
+        foreach ($semua as $m) {
+            if ($m['jenjang'] !== $b['jenjang']) continue;
+            similar_text($k, _nama_kunci($m['nama']), $persen);
+            if ($persen >= 92) return $m;
+        }
+    }
+    return null;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -58,16 +89,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pesan($baru ? 'Ditambahkan: ' . _teks_bersih($in['nama'] ?? '', 100) : 'Nama (minimal 3 huruf) dan jenjang wajib diisi.');
         }
     } elseif ($aksi === 'massal') {
-        $ok = 0; $lewat = [];
+        $ok = 0; $lewat = []; $baru_lagi = [];
+        $perbarui = !empty($_POST['perbarui']);
         foreach (preg_split('/\r\n|\n|\r/', (string) ($_POST['daftar'] ?? '')) as $no => $baris) {
             if (trim($baris) === '') continue;
             $b = baca_baris_massal($baris);
             if ($b === null) { $lewat[] = 'baris ' . ($no + 1); continue; }
             $nim = preg_replace('/[^0-9A-Za-z]/', '', $b['nim']);
+            $ada = $perbarui ? cari_mhs_cocok($b) : null;
+            if ($ada) {
+                /* Mahasiswa lama: perbarui data diri dan penempatan saja. Status
+                   dan riwayatnya tidak disentuh; judul hanya diisi bila masih kosong. */
+                if ($nim !== '' && ($ada['nim'] ?? '') !== '' && $ada['nim'] !== $nim) {
+                    $lewat[] = 'baris ' . ($no + 1) . ' (NIM berbeda dengan data ' . $ada['nama'] . ')'; continue;
+                }
+                $in = ['nama' => $b['nama']];
+                if ($nim !== '') $in['nim'] = $nim;
+                foreach (['peran', 'kelompok', 'prodi'] as $k) if (isset($b[$k])) $in[$k] = $b[$k];
+                if (($ada['angkatan'] ?? '') === '' && $b['angkatan'] !== '') $in['angkatan'] = $b['angkatan'];
+                if (($ada['judul'] ?? '') === '' && $b['judul'] !== '') $in['judul'] = $b['judul'];
+                if (ubah_mhs((int) $ada['id'], $in)) $baru_lagi[] = $b['nama']; else $lewat[] = 'baris ' . ($no + 1);
+                continue;
+            }
             if (nim_dipakai($nim)) { $lewat[] = 'baris ' . ($no + 1) . ' (NIM sudah ada)'; continue; }
             if (tambah_mhs($b, 'Ditambahkan massal')) $ok++; else $lewat[] = 'baris ' . ($no + 1);
         }
-        pesan("$ok mahasiswa ditambahkan." . ($lewat ? ' Dilewati: ' . implode(', ', array_slice($lewat, 0, 12)) . '.' : ''));
+        pesan("$ok mahasiswa ditambahkan." . ($baru_lagi ? ' ' . count($baru_lagi) . ' diperbarui: ' . implode(', ', array_slice($baru_lagi, 0, 20)) . '.' : '')
+              . ($lewat ? ' Dilewati: ' . implode(', ', array_slice($lewat, 0, 12)) . '.' : ''));
     } elseif ($aksi === 'status') {
         $n = ubah_status([$id], (string) ($_POST['status'] ?? ''), (string) ($_POST['tgl'] ?? ''), (string) ($_POST['catatan'] ?? ''));
         $m = ambil_mhs($id);
@@ -326,8 +374,10 @@ function tebak_tujuan(array $calon, array $kandidat): int {
           <textarea class="masuk-input bim-massal" name="daftar" rows="9" required
             placeholder="Nama | NIM | Jenjang | Angkatan | Judul&#10;Siti Aminah | 1706123456 | S1 | 2023 | Pengaruh ...&#10;Budi Santoso | 9906111222 | S2 | 2024 |"></textarea></label>
         <p class="bim-bantu">Satu mahasiswa per baris. Bisa ditempel langsung dari Excel (kolom:
-          Nama, NIM, Jenjang, Angkatan, Judul). Jenjang ditulis S1, S2, S3, atau Skripsi, Tesis,
-          Disertasi. Semua mulai di status Pengajuan Topik.</p>
+          Nama, NIM, Jenjang, Angkatan, Judul, lalu opsional Peran, Kelompok, Prodi). Jenjang ditulis S1, S2, S3, atau Skripsi, Tesis,
+          Disertasi. Peran boleh ditulis DP1, DP2, Promotor, atau Ko-promotor. Mahasiswa baru mulai di status Pengajuan Topik.</p>
+        <label class="bim-bantu"><input type="checkbox" name="perbarui" value="1" checked>
+          Perbarui mahasiswa yang sudah ada (dicocokkan lewat NIM atau nama). Statusnya tidak berubah.</label>
         <button class="masuk-tombol bim-tombol" type="submit">Tambah semua</button>
       </form>
     </div>
