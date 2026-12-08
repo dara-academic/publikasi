@@ -5070,3 +5070,19 @@ body.ak .ak-utama .dp-unduh-kartu h3 { font-size: 18px; margin: 6px 0 0; color: 
 }
 /* ringkasan kartu paper: lepas dari aturan blok .hook beranda lama (margin 48px, padding 26px) */
 .card p.hook { margin: 0 0 12px; padding: 0; text-align: left; }
+
+/* ===== AKSESIBILITAS 8 DES 2026 (audit WCAG 2.2 AA) =====
+   Fokus keyboard emas di bilah gelap, kaki, hero, dan kartu monitoring (sebelumnya 1,4 sampai 1,9:1);
+   ringkasan tanya jawab tidak lagi memotong outline; kontras teks kecil; target sentuh; gulir halus
+   dimatikan bila pengguna meminta gerak dikurangi. */
+.ak-bar :focus-visible, .site-footer :focus-visible, .b2-hero :focus-visible, .u-monitor :focus-visible {
+  outline: 3px solid #e9b949; outline-offset: 2px;
+}
+.skip-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.tj-item > summary:focus-visible { outline-offset: -3px; }
+.pk-unduh span { opacity: 1; }
+.prog-band-angka span { color: #dcefef; }
+.remah .remah-pisah { color: var(--ink-muted); }
+#glos-hapus { min-width: 44px; min-height: 44px; }
+.tj-lanjut a { display: inline-block; padding: 4px 0; min-height: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
