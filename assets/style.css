@@ -5106,3 +5106,115 @@ body.ak .ak-utama .dp-unduh-kartu h3 { font-size: 18px; margin: 6px 0 0; color: 
 .naskah-grid .meta-row { flex-wrap: wrap; gap: 6px 10px; }
 @media (max-width: 900px) { .card-grid.naskah-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .card-grid.naskah-grid { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   TANYA SITUS 8 DES 2026: tombol dan panel tanya jawab tanpa AI
+   ============================================================ */
+.tanya-tombol {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 48px; padding: 0 18px 0 15px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--unj-hijau, #0b5d4b); color: #fff;
+  font-family: var(--display, var(--sans)); font-weight: 700; font-size: 14.5px;
+  box-shadow: 0 8px 24px rgba(11, 58, 70, 0.28), inset 0 0 0 1.5px rgba(233, 185, 73, 0.55);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.tanya-tombol svg { color: var(--unj-emas, #e9b949); flex: none; }
+.tanya-tombol:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11, 58, 70, 0.32), inset 0 0 0 1.5px rgba(233, 185, 73, 0.9); }
+.tanya-tombol:focus-visible { outline: 3px solid var(--unj-emas, #e9b949); outline-offset: 3px; }
+.tanya-tombol.aktif { background: #0e3f36; }
+body.ada-tanya .ke-atas { bottom: 78px; right: 20px; }
+
+.tanya-panel {
+  position: fixed; right: 18px; bottom: 78px; z-index: 61;
+  width: min(390px, calc(100vw - 24px)); height: min(560px, calc(100vh - 110px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--kartu, #fff); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(11, 30, 40, 0.28);
+  animation: tanya-muncul .18s ease-out;
+}
+.tanya-panel[hidden] { display: none; }
+@keyframes tanya-muncul { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.tanya-kepala {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 14px 13px 18px; color: #fff;
+  background: linear-gradient(135deg, var(--unj-hijau, #0b5d4b), #0e3f36);
+  border-bottom: 2px solid var(--unj-emas, #e9b949);
+}
+.tanya-kepala b { display: block; font-family: var(--display, var(--sans)); font-size: 16px; }
+.tanya-kepala small { display: block; font-size: 12.5px; color: #d6ebe4; margin-top: 2px; }
+.tanya-tutup {
+  width: 36px; height: 36px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 22px; line-height: 1;
+}
+.tanya-tutup:hover { background: rgba(255, 255, 255, 0.22); }
+.tanya-tutup:focus-visible { outline: 2px solid var(--unj-emas, #e9b949); outline-offset: 2px; }
+
+.tanya-log { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.tanya-pesan { max-width: 92%; font-size: 14px; line-height: 1.55; }
+.tanya-pesan p { margin: 0 0 6px; }
+.tanya-pesan p:last-child { margin-bottom: 0; }
+.tanya-bot { align-self: flex-start; background: var(--pastel-gray, #f3f2ef); border-radius: 4px 14px 14px 14px; padding: 10px 13px; }
+.tanya-saya { align-self: flex-end; background: var(--unj-hijau, #0b5d4b); color: #fff; border-radius: 14px 4px 14px 14px; padding: 9px 13px; }
+.tanya-bot a { color: var(--accent-dark); font-weight: 600; }
+.tanya-sub { font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--ink-muted); margin-top: 10px !important; }
+
+.tanya-saran, .tanya-tautan { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tanya-saran button, .tanya-tautan a {
+  font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer;
+  padding: 6px 11px; border-radius: 999px; line-height: 1.3;
+  background: var(--kartu, #fff); color: var(--unj-hijau, #0b5d4b);
+  border: 1px solid color-mix(in srgb, var(--unj-hijau, #0b5d4b) 35%, transparent);
+}
+.tanya-saran button:hover, .tanya-tautan a:hover { background: var(--unj-hijau, #0b5d4b); color: #fff; }
+.tanya-tautan a::after { content: " \2192"; }
+
+.tanya-kartu { display: grid; gap: 6px; margin-top: 8px; }
+.tanya-kartu a {
+  display: block; text-decoration: none; padding: 9px 11px; border-radius: 10px;
+  background: var(--kartu, #fff); border: 1px solid var(--line); color: var(--ink);
+  transition: border-color .15s ease;
+}
+.tanya-kartu a:hover { border-color: var(--unj-hijau, #0b5d4b); }
+.tanya-kartu small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); }
+.tanya-kartu b { display: block; font-size: 13.5px; line-height: 1.35; color: var(--unj-hijau, #0b5d4b); margin: 2px 0 3px; }
+.tanya-kartu span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+
+.tanya-tunggu { display: flex; gap: 4px; padding: 13px 14px; }
+.tanya-tunggu span { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-muted); animation: tanya-titik 1s infinite ease-in-out; }
+.tanya-tunggu span:nth-child(2) { animation-delay: .15s; }
+.tanya-tunggu span:nth-child(3) { animation-delay: .3s; }
+@keyframes tanya-titik { 0%, 80%, 100% { opacity: .3; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+
+.tanya-form { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); background: var(--kartu, #fff); }
+.tanya-form input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg, #fdfcfa); color: var(--ink); font: inherit; font-size: 15px;
+}
+.tanya-form input:focus { outline: 2px solid var(--unj-hijau, #0b5d4b); outline-offset: 1px; border-color: transparent; }
+.tanya-form button {
+  width: 44px; height: 44px; flex: none; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--unj-hijau, #0b5d4b); color: #fff; display: grid; place-items: center;
+}
+.tanya-form button:focus-visible { outline: 3px solid var(--unj-emas, #e9b949); outline-offset: 2px; }
+
+:root[data-theme="dark"] .tanya-bot { background: #1f2a33; }
+:root[data-theme="dark"] .tanya-bot a, :root[data-theme="dark"] .tanya-kartu b,
+:root[data-theme="dark"] .tanya-saran button, :root[data-theme="dark"] .tanya-tautan a { color: #8fd6c2; }
+:root[data-theme="dark"] .tanya-saran button:hover, :root[data-theme="dark"] .tanya-tautan a:hover { color: #fff; }
+:root[data-theme="dark"] .tanya-saya { background: #11695a; }
+
+@media (max-width: 560px) {
+  .tanya-tombol { right: 12px; bottom: 12px; height: 46px; padding: 0 15px 0 13px; font-size: 14px; }
+  body.ada-tanya .ke-atas { bottom: 68px; right: 13px; }
+  .tanya-panel { left: 8px; right: 8px; bottom: 8px; width: auto; height: min(78vh, calc(100vh - 16px)); border-radius: 16px; }
+  .tanya-panel:not([hidden]) ~ .tanya-tombol { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tanya-panel { animation: none; }
+  .tanya-tunggu span { animation: none; opacity: .6; }
+  .tanya-tombol, .tanya-tombol:hover { transition: none; transform: none; }
+}
+@media print { .tanya-tombol, .tanya-panel { display: none !important; } }

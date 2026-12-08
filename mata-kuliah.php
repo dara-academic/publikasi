@@ -236,5 +236,6 @@ document.addEventListener('keydown', function (e) {
 });
 </script>
 <script src="assets/cari.js?v=<?= filemtime(__DIR__ . '/assets/cari.js') ?>" defer></script>
+<script src="assets/tanya.js?v=<?= filemtime(__DIR__ . '/assets/tanya.js') ?>" defer></script>
 </body>
 </html>
