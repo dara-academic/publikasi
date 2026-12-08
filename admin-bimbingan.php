@@ -264,7 +264,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
           <td><?= e($a['jenjang']) ?><?= $a['angkatan'] !== '' ? ' &middot; ' . e($a['angkatan']) : '' ?></td>
           <td class="rekap-ket"><?= e($a['judul'] ?: '-') ?></td>
           <td>
-            <select class="masuk-input bim-pilih" name="tujuan" form="<?= $fid ?>">
+            <select aria-label="Pindahkan ke tahap" class="masuk-input bim-pilih" name="tujuan" form="<?= $fid ?>">
               <option value="baru">Data bimbingan baru</option>
 <?php foreach ($tanpa_akun as $m): ?>
               <option value="<?= (int) $m['id'] ?>"<?= $tebak === (int) $m['id'] ? ' selected' : '' ?>><?= e($m['nama']) ?> (<?= e($m['jenjang']) ?>)</option>
@@ -337,14 +337,14 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     <p class="bim-bantu"><?= $n_kurang ?> mahasiswa belum punya NIM atau judul. Pilih saringan <b>Belum lengkap</b>, lalu tekan <b>Ubah</b> di tiap baris.</p>
 <?php endif; ?>
     <div class="bim-saring">
-      <input class="masuk-input" type="search" id="bim-cari" placeholder="Cari nama, NIM, atau judul">
-      <select class="masuk-input" id="bim-jenjang">
+      <input aria-label="Cari mahasiswa bimbingan" class="masuk-input" type="search" id="bim-cari" placeholder="Cari nama, NIM, atau judul">
+      <select aria-label="Saring jenjang" class="masuk-input" id="bim-jenjang">
         <option value="">Semua jenjang</option>
 <?php foreach (JENJANG as $j => $t): ?>
         <option value="<?= $j ?>"><?= $j ?> &middot; <?= $t ?></option>
 <?php endforeach; ?>
       </select>
-      <select class="masuk-input" id="bim-tahap">
+      <select aria-label="Saring tahap" class="masuk-input" id="bim-tahap">
         <option value="">Semua status</option>
         <option value="aktif">Belum lulus</option>
         <option value="lulus">Sudah lulus</option>
@@ -356,7 +356,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     <form method="post" id="form-massal" class="bim-massal-bar">
       <input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="status_massal">
       <b id="bim-terpilih">0 dicentang</b>
-      <select class="masuk-input" name="status" required>
+      <select aria-label="Status" class="masuk-input" name="status" required>
         <option value="">Ubah status ke&hellip;</option>
 <?php foreach (JENJANG as $j => $t): ?>
         <optgroup label="<?= $j ?> &middot; <?= $t ?>">
@@ -366,8 +366,8 @@ function tebak_tujuan(array $calon, array $kandidat): int {
         </optgroup>
 <?php endforeach; ?>
       </select>
-      <input class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>">
-      <input class="masuk-input" name="catatan" maxlength="300" placeholder="Catatan (opsional)">
+      <input aria-label="Tanggal" class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>">
+      <input aria-label="Catatan" class="masuk-input" name="catatan" maxlength="300" placeholder="Catatan (opsional)">
       <button class="akun-tombol setuju" type="submit">Terapkan ke yang dicentang</button>
     </form>
 

@@ -144,9 +144,9 @@ $n_lulus_b = count(array_filter($rekap_b, 'sudah_lulus'));
     <form method="post" class="akun-form">
       <input type="hidden" name="csrf" value="<?= $csrf ?>">
       <input type="hidden" name="aksi" value="tambah">
-      <input class="masuk-input" name="nama" type="text" placeholder="Nama lengkap" required>
-      <input class="masuk-input" name="pengguna" type="text" placeholder="Nama pengguna (kosong = otomatis)">
-      <select class="masuk-input" name="peran">
+      <input aria-label="Nama lengkap" class="masuk-input" name="nama" type="text" placeholder="Nama lengkap" required>
+      <input aria-label="Nama pengguna" class="masuk-input" name="pengguna" type="text" placeholder="Nama pengguna (kosong = otomatis)">
+      <select aria-label="Peran" class="masuk-input" name="peran">
         <option value="mahasiswa">Mahasiswa</option>
         <option value="dosen">Dosen</option>
         <option value="admin">Admin</option>

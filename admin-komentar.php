@@ -46,7 +46,7 @@ function kartu_komentar(array $k, string $csrf, bool $is_pending): string {
     if ($bal !== '') $h .= '<div class="komentar-balas"><b>Balasan Dr. Dara</b><p>' . ee($bal) . '</p></div>';
     $h .= '<form method="post" action="admin-komentar.php" class="mod-balas-form">';
     $h .= '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="no" value="' . (int) $k['no'] . '">';
-    $h .= '<textarea name="balasan" class="masuk-input" rows="2" placeholder="Tulis balasan (opsional), lalu Balas">' . ee($bal) . '</textarea>';
+    $h .= '<textarea aria-label="Balasan komentar" name="balasan" class="masuk-input" rows="2" placeholder="Tulis balasan (opsional), lalu Balas">' . ee($bal) . '</textarea>';
     $h .= '<div class="mod-aksi">';
     $h .= '<button class="masuk-tombol" type="submit" formaction="admin-komentar.php" name="aksi" value="balas">Balas &amp; tampilkan</button>';
     if ($is_pending) $h .= '<button class="mod-setuju" type="submit" name="aksi" value="setujui">Setujui saja</button>';
