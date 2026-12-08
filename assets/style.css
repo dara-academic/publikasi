@@ -5007,3 +5007,66 @@ body.ak .ak-utama .dp-unduh-kartu h3 { font-size: 18px; margin: 6px 0 0; color: 
 .kaki-brand-nama .ak-logo { width: 46px; height: 46px; margin: -8px -2px -8px -8px; }
 @media (min-width: 1080px) { .cari-input { width: clamp(124px, 10vw, 140px); } }
 @media (min-width: 1080px) and (max-width: 1219px) { .cari-input { width: 108px; } }
+
+/* ===== MENU ATAS 8 DES 2026 =====
+   Masuk jadi tombol garis (emas pejal hanya untuk tombol utama halaman), penanda tab aktif
+   cukup garis emas, bilah memadat dan kaca buram saat digulir, kotak cari jadi ikon yang
+   melebar saat diklik tanpa mendorong menu. */
+.ak-bar .nav > a.nav-masuk {
+  background: transparent; color: #f6d98c;
+  box-shadow: inset 0 0 0 1.5px rgba(233,185,73,.8);
+  padding: 6px 15px 6px 12px; font-weight: 600;
+}
+.ak-bar .nav > a.nav-masuk:hover {
+  background: rgba(233,185,73,.16); color: #ffe7a6;
+  box-shadow: inset 0 0 0 1.5px #e9b949; transform: none;
+}
+.ak-bar .nav > a, .ak-bar .nav-btn { position: relative; }
+.ak-bar .nav > a.active, .ak-bar .nav-group.active > .nav-btn {
+  background: transparent; box-shadow: none; color: #fff; font-weight: 700;
+}
+.ak-bar .nav > a.active::after, .ak-bar .nav-group.active > .nav-btn::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 1px;
+  height: 2.5px; border-radius: 2px; background: #e9b949;
+}
+.ak-bar .nav-group.active > .nav-btn::after { right: 22px; }
+.ak-bar .nav > a:not(.nav-masuk):hover, .ak-bar .nav-btn:hover { background: rgba(255,255,255,.09); }
+
+@media (min-width: 1080px) {
+  .ak-bar { transition: box-shadow .25s ease, background .25s ease; }
+  .ak-bar-isi { transition: min-height .22s ease; }
+  .ak-bar .ak-logo { transition: width .22s ease, height .22s ease, margin .22s ease; }
+  .ak-bar.tergulir {
+    background: linear-gradient(100deg, rgba(3,71,75,.9) 0%, rgba(0,107,110,.88) 36%, rgba(0,118,111,.88) 66%, rgba(15,122,90,.9) 100%);
+    -webkit-backdrop-filter: saturate(1.5) blur(12px); backdrop-filter: saturate(1.5) blur(12px);
+  }
+  .ak-bar.tergulir .ak-bar-isi { min-height: 54px; }
+  .ak-bar.tergulir .ak-logo { width: 42px; height: 42px; margin: -6px -2px -6px -6px; }
+
+  /* Cari: ikon bundar 40px; melebar ke kanan di atas menu saat fokus atau berisi */
+  .ak-bar .cari { width: 40px; height: 40px; flex: none; margin-left: 4px; }
+  .ak-bar .cari-input, .ak-bar .cari-input:focus {
+    position: absolute; left: 0; top: 0; z-index: 65;
+    width: 40px; height: 40px; padding: 0 0 0 40px; background-position: 12px center;
+    cursor: pointer; transition: width .22s ease, box-shadow .18s ease;
+  }
+  .ak-bar .cari-input::placeholder { color: transparent; }
+  .ak-bar .cari-input:focus, .ak-bar .cari-input:not(:placeholder-shown) {
+    width: 300px; padding-right: 14px; cursor: text;
+  }
+  .ak-bar .cari-input:focus::placeholder { color: var(--ink-muted); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ak-bar, .ak-bar-isi, .ak-bar .ak-logo, .ak-bar .cari-input { transition: none !important; }
+}
+/* cari kini hanya ikon, jadi nama situs muat lagi di 1080 sampai 1179 */
+@media (min-width: 1080px) and (max-width: 1179px) {
+  .ak-bar .ak-nama > span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .ak-bar .ak-logo { width: 40px; height: 40px; margin: -6px -2px -6px -6px; }
+}
+@media (max-width: 1079px) {
+  .ak-bar .nav > a.active::after, .ak-bar .nav-group.active > .nav-btn::after { display: none; }
+  .ak-bar .nav > a.active, .ak-bar .nav-group.active > .nav-btn { background: rgba(2,40,40,.28); box-shadow: inset 3px 0 0 #e9b949; }
+}
+/* ringkasan kartu paper: lepas dari aturan blok .hook beranda lama (margin 48px, padding 26px) */
+.card p.hook { margin: 0 0 12px; padding: 0; text-align: left; }

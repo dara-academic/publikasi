@@ -856,3 +856,62 @@ body.b2 .ak-utama .u-mon-judul { margin: 0 0 18px; font-family: var(--display); 
 .pop2-sampul img { filter: blur(3px) saturate(.85); transform: scale(1.08); }
 .pop2-juara:hover .pop2-sampul img { transform: scale(1.12); }
 .pop2-sampul::after { background: linear-gradient(180deg, rgba(4,40,44,.45) 0%, rgba(4,40,44,.72) 40%, rgba(4,36,40,.96) 100%); }
+
+/* ===== KARTU STATISTIK 8 DES 2026 sore =====
+   Garis aksen atas, tautan "Lihat" muncul saat disorot, indeks-h dua baris berlabel (tidak lagi terbaca 73),
+   logo pengindeks abu-abu dengan bobot visual setara dan berwarna saat disorot. */
+.kr-sel { overflow: hidden; }
+a.kr-sel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #0e7c7b, #3fb5bc 60%, #e9b949); opacity: .55; transition: opacity .2s ease; }
+a.kr-sel:hover::before, a.kr-sel:focus-visible::before { opacity: 1; }
+.kr-lihat { margin-top: auto; padding-top: 12px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; color: #0b6b6b; }
+.kr-lihat .ikon { width: 15px; height: 15px; transition: transform .2s ease; }
+@media (hover: hover) {
+  .kr-lihat { opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; }
+  a.kr-sel:hover .kr-lihat, a.kr-sel:focus-visible .kr-lihat { opacity: 1; transform: none; }
+  a.kr-sel:hover .kr-lihat .ikon { transform: translateX(3px); }
+}
+:root[data-theme="dark"] .kr-lihat { color: #7fd8cf; }
+
+.kr-h { gap: 0; padding-bottom: 14px; }
+.kr-h-kepala { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; margin-bottom: 10px; width: 100%; }
+.kr-h-kepala .kr-ikon { grid-row: 1 / 3; margin: 0; }
+.kr-h-kepala b { font-family: var(--display); font-size: 17px; font-weight: 700; color: #fff; line-height: 1.2; }
+.kr-h-kepala small { font-size: 12.5px; color: #cfe7e4; }
+.kr-h-baris { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; }
+.kr-h-baris a { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; padding: 8px 12px 8px 14px;
+  border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; text-decoration: none; transition: background .2s ease; }
+.kr-h-baris a:hover, .kr-h-baris a:focus-visible { background: rgba(255,255,255,.16); }
+.kr-h-baris .kr-nilai { font-size: clamp(34px, 3vw, 44px); text-align: center; }
+.kr-h-ket { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.kr-h-ket b { font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+.kr-h-ket small { font-size: 12.5px; color: #cfe7e4; }
+.kr-titik { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.kr-titik.kr-scholar { background: #8ab4f8; }
+.kr-titik.kr-scopus { background: #ff8200; }
+.kr-h-baris .ikon { width: 16px; height: 16px; opacity: .65; transition: transform .2s ease, opacity .2s ease; }
+.kr-h-baris a:hover .ikon { transform: translateX(3px); opacity: 1; }
+@media (max-width: 720px) {
+  .kr-h-baris a { grid-template-columns: 48px 1fr auto; padding: 7px 10px; }
+  .kr-h-baris .kr-nilai { font-size: 30px; }
+}
+
+/* logo: abu-abu, berwarna saat disorot; tinggi disetarakan menurut luas tampak tiap logo */
+.b2-mitra img { filter: grayscale(1) contrast(.95); opacity: .78; transition: filter .25s ease, opacity .25s ease; }
+.b2-mitra a:hover img, .b2-mitra a:focus-visible img { filter: none; opacity: 1; }
+.b2-mitra .mitra-emerald img { height: 34px; }
+.b2-mitra .mitra-scopus img { height: 30px; }
+.b2-mitra .mitra-sinta img { height: 33px; }
+.b2-mitra .mitra-tandf img { height: 50px; }
+.b2-mitra .mitra-scholar img { height: 44px; }
+.b2-mitra .mitra-orcid img { height: 40px; }
+@media (max-width: 720px) {
+  .b2-mitra .mitra-emerald img, .b2-mitra .mitra-sinta img { height: 22px; }
+  .b2-mitra .mitra-scopus img { height: 20px; }
+  .b2-mitra .mitra-tandf img { height: 34px; }
+  .b2-mitra .mitra-scholar img { height: 30px; }
+  .b2-mitra .mitra-orcid img { height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .kr-lihat, .b2-mitra img, .kr-h-baris a { transition: none; } }
+@media (hover: none) { .b2-mitra img { filter: none; opacity: 1; } }

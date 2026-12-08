@@ -64,7 +64,7 @@ $masuk = pengguna_sekarang();
     <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="cari">
       <label class="sr-only" for="cari">Cari isi situs</label>
-      <input class="cari-input" id="cari" type="search" autocomplete="off" placeholder="Cari materi, paper" data-naik="">
+      <input class="cari-input" id="cari" type="search" autocomplete="off" placeholder="Cari materi, paper, buku" data-naik="">
       <div class="cari-hasil" hidden></div>
     </div>
     <nav class="nav" aria-label="Navigasi utama">
@@ -74,25 +74,33 @@ $masuk = pengguna_sekarang();
           <div class="nav-menu">
             <a href="mengajar.html">Ringkasan pengajaran</a>
             <a href="mata-kuliah/index.html">Semua materi kuliah</a>
-            <a href="bimbingan/index.html">Bimbingan karya ilmiah</a>
-            <a href="bimbingan/panduan.html">Panduan mahasiswa bimbingan</a>
-            <a href="bimbingan/desain-penelitian.html">Desain penelitian</a>
             <a href="tersimpan.html">Materi tersimpan</a>
           </div>
         </div>
-        <a href="penelitian.html">Penelitian</a>
-        <a href="pengabdian.html">Pengabdian</a>
         <div class="nav-group">
-          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true">Bedah Publikasi<span class="caret" aria-hidden="true">&#9662;</span></button>
+          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true">Bimbingan<span class="caret" aria-hidden="true">&#9662;</span></button>
           <div class="nav-menu">
-            <a href="bedah-publikasi.html">Ringkasan bedah publikasi</a>
+            <a href="bimbingan/index.html">Bimbingan karya ilmiah</a>
+            <a href="bimbingan/panduan.html">Panduan mahasiswa bimbingan</a>
+            <a href="bimbingan/desain-penelitian.html">Desain penelitian</a>
+            <a href="bimbingan/progres.php">Monitoring bimbingan</a>
+            <a href="bimbingan/daftar.php">Daftar bimbingan</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-btn" type="button" aria-expanded="false" aria-haspopup="true">Riset<span class="caret" aria-hidden="true">&#9662;</span></button>
+          <div class="nav-menu">
+            <a href="penelitian.html">Penelitian</a>
+            <a href="laporan-penelitian/index.html">Laporan penelitian</a>
+            <a href="bedah-publikasi.html">Bedah publikasi</a>
             <a href="scopus/index.html">Paper Scopus</a>
             <a href="buku/index.html">Buku</a>
+            <a href="kolaborasi.html">Kolaborasi</a>
             <a href="mulai-dari-sini.html">Mulai dari sini</a>
             <a href="glosarium.html">Glosarium istilah</a>
           </div>
         </div>
-        <a href="kolaborasi.html">Kolaborasi</a>
+        <a href="pengabdian.html">Pengabdian</a>
         <a href="tentang.html">Profil</a>
         <a class="nav-masuk" href="masuk.php"><svg viewBox="0 0 24 24" aria-hidden="true" class="nav-masuk-ikon"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Masuk</a>
     </nav>
