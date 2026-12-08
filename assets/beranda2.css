@@ -915,3 +915,23 @@ a.kr-sel:hover::before, a.kr-sel:focus-visible::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .kr-lihat, .b2-mitra img, .kr-h-baris a { transition: none; } }
 @media (hover: none) { .b2-mitra img { filter: none; opacity: 1; } }
+
+/* ===== HERO HP 8 DES 2026 =====
+   Di layar sempit judul dan tombol tampil lebih dulu; foto menjadi kartu profil ringkas
+   (foto bulat kecil di samping nama) dan lencana turun ke bawahnya, tidak menutupi wajah. */
+@media (max-width: 720px) {
+  .b2-hero-isi { gap: 28px; }
+  .b2-hero .b2-potret { order: 0; justify-self: stretch; width: 100%; padding: 16px; display: grid;
+    grid-template-columns: 76px 1fr; gap: 12px 14px; align-items: center;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; }
+  .b2-hero.gelap .b2-potret::before { display: none; }
+  .b2-hero .b2-foto, .b2-hero.gelap .b2-foto { grid-column: 1; grid-row: 1; width: 76px; height: 76px; aspect-ratio: 1; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.92); box-shadow: none; }
+  .b2-hero .b2-nama { grid-column: 2; grid-row: 1; margin: 0; text-align: left; }
+  .b2-hero .b2-nama b { font-size: 17px; }
+  .b2-hero .b2-nama span { font-size: 13px; }
+  .b2-hero .b2-lencana, .b2-hero .b2-lencana.l1, .b2-hero .b2-lencana.l2 { position: static; grid-column: 1 / -1; width: 100%;
+    margin: 0; transform: none; }
+  .b2-hero .b2-lencana.l1 { grid-row: 2; }
+  .b2-hero .b2-lencana.l2 { grid-row: 3; }
+}

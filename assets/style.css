@@ -910,7 +910,7 @@ table.banding .contoh { font-size: 14px; color: var(--ink-muted); display: block
   margin: 0 0 14px; padding: 14px 18px;
   background: var(--pastel-gray); border-left: 3px solid #b9a06a; border-radius: 0 10px 10px 0;
 }
-.mb-bukti blockquote { margin: 0 0 8px; font-size: 14px; line-height: 1.68; color: #4a4335; }
+.mb-bukti blockquote, .mb-bukti p { margin: 0 0 8px; font-size: 14px; line-height: 1.68; color: #4a4335; }
 .mb-bukti figcaption { font-size: 12px; font-weight: 600; color: #6f6349; letter-spacing: 0.02em; }
 
 .mb-langkah {
@@ -4399,7 +4399,7 @@ body.ak .ak-utama .prose p { font-size: 16.5px; line-height: 1.75; }
 :root[data-theme="dark"] .flow-3, :root[data-theme="dark"] .mb-langkah p { color: #b3e6c6; }
 :root[data-theme="dark"] .flow-3 h3, :root[data-theme="dark"] .flow-3 .count,
 :root[data-theme="dark"] .mb-label, :root[data-theme="dark"] .rs-terbit { color: #8fe0ad; }
-:root[data-theme="dark"] .mb-bukti blockquote { color: #d9d3c6; }
+:root[data-theme="dark"] .mb-bukti blockquote, :root[data-theme="dark"] .mb-bukti p { color: #d9d3c6; }
 :root[data-theme="dark"] .mb-bukti figcaption { color: #c2b596; }
 :root[data-theme="dark"] .tanda-item .no { color: #eca487; }
 :root[data-theme="dark"] .flow-step .n { opacity: 0.9; }
@@ -5086,3 +5086,23 @@ body.ak .ak-utama .dp-unduh-kartu h3 { font-size: 18px; margin: 6px 0 0; color: 
 #glos-hapus { min-width: 44px; min-height: 44px; }
 .tj-lanjut a { display: inline-block; padding: 4px 0; min-height: 24px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Cara bimbingan: empat langkah bernomor di halaman Bimbingan (8 Des 2026) */
+.bim-cara { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.bim-cara li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px; border: 1px solid var(--line);
+  border-radius: 16px; background: var(--surface); }
+.bim-cara-no { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+  color: #2c2100; background: linear-gradient(135deg, #f6d27a, #e9b949); margin-bottom: 4px; }
+.bim-cara b { font-size: 15.5px; }
+.bim-cara li > span:last-child { font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.bim-cara a { color: var(--accent-dark); font-weight: 600; }
+@media (max-width: 900px) { .bim-cara { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .bim-cara { grid-template-columns: 1fr; } }
+.bim-cara b { line-height: 1.35; }
+/* Paper berjalan: kartu status naskah anonim, tiga kolom */
+.card-grid.naskah-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.naskah-grid .card { margin: 0; padding: 20px 22px; }
+.naskah-grid .card h3 { margin: 10px 0 6px; }
+.naskah-grid .card p.hook { margin: 0; }
+.naskah-grid .meta-row { flex-wrap: wrap; gap: 6px 10px; }
+@media (max-width: 900px) { .card-grid.naskah-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .card-grid.naskah-grid { grid-template-columns: 1fr; } }
