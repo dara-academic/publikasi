@@ -3,9 +3,10 @@
    Pendaftaran akun mahasiswa bimbingan.
 
    Mahasiswa membuat akunnya sendiri: NIM menjadi nama pengguna dan
-   sandi dipilih sendiri. Pendaftaran menunggu persetujuan Dr. Dara di
-   panel Manajemen bimbingan; setelah disetujui, mahasiswa langsung bisa
-   masuk dengan NIM dan sandinya. Yang disimpan hanya hash sandi.
+   sandi dipilih sendiri. Bila NIM sudah tercatat di daftar bimbingan
+   (jenjang sama, nama mirip, belum punya akun), akun langsung aktif.
+   Selain itu pendaftaran menunggu persetujuan Dr. Dara di panel
+   Manajemen bimbingan. Yang disimpan hanya hash sandi.
 
    Pagar formulir publik: token CSRF, pembatas percobaan per alamat,
    kolom jebakan untuk bot, dan tolakan untuk NIM yang sudah terdaftar
@@ -16,6 +17,24 @@ mulai_sesi();
 
 $galat = '';
 $sukses = false;
+$langsung = false;
+
+/* Mahasiswa yang sudah tercatat di daftar bimbingan (diisi Dr. Dara dari
+   SK pembimbing) tidak perlu menunggu persetujuan. Syaratnya ketat: NIM
+   sama, jenjang sama, nama mirip (salah ketik kecil masih diterima), dan
+   data itu belum ditautkan ke akun mana pun. Selain itu tetap antre. */
+function mhs_terdaftar_cocok(array $isi): ?array {
+    $kunci = fn($s) => preg_replace('/[^a-z]/', '', mb_strtolower((string) $s));
+    foreach (muat_mhs() as $m) {
+        if (($m['nim'] ?? '') === '' || $m['nim'] !== $isi['nim']) continue;
+        if (($m['jenjang'] ?? '') !== $isi['jenjang'] || ($m['akun'] ?? '') !== '') return null;
+        $a = $kunci($m['nama']); $b = $kunci($isi['nama']);
+        if ($a === $b) return $m;
+        similar_text($a, $b, $persen);
+        return $persen >= 85 ? $m : null;
+    }
+    return null;
+}
 $isi = ['nama' => '', 'nim' => '', 'jenjang' => '', 'angkatan' => '', 'judul' => '', 'kontak' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -55,6 +74,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $galat = 'NIM ini sudah punya akun. Silakan masuk, atau hubungi dara@unj.ac.id bila lupa sandi.';
         } elseif (in_array($isi['nim'], $nim_antre, true)) {
             $galat = 'NIM ini sudah mendaftar dan sedang menunggu persetujuan.';
+        } elseif ($cocok = mhs_terdaftar_cocok($isi)) {
+            /* NIM sudah ada di daftar bimbingan resmi (SK pembimbing), jenjang
+               sama, nama mirip, dan belum punya akun: akun langsung aktif. */
+            tambah_pengguna(['email' => $isi['nim'], 'nama' => $cocok['nama'], 'peran' => 'mahasiswa',
+                'sandi' => password_hash($sandi, PASSWORD_DEFAULT), 'wajib_ganti' => false, 'dibuat' => date('Y-m-d')]);
+            ubah_mhs((int) $cocok['id'], [
+                'akun' => $isi['nim'],
+                'kontak' => ($cocok['kontak'] ?? '') !== '' ? $cocok['kontak'] : $isi['kontak'],
+                'judul' => ($cocok['judul'] ?? '') !== '' ? $cocok['judul'] : mb_substr($isi['judul'], 0, 300),
+            ]);
+            catat_gagal('daftar-' . $ip);
+            $sukses = true;
+            $langsung = true;
         } elseif (count($menunggu) >= 200) {
             $galat = 'Antrean pendaftaran penuh. Hubungi dara@unj.ac.id.';
         } else {
@@ -92,7 +124,13 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 </header>
 <main class="masuk-panggung">
   <section class="masuk-kartu">
-<?php if ($sukses): ?>
+<?php if ($sukses && $langsung): ?>
+    <p class="kicker">Akun aktif</p>
+    <h1>Pendaftaran berhasil</h1>
+    <p class="masuk-keterangan">NIM Anda sudah tercatat di daftar bimbingan Dr. Dara, jadi akun
+      langsung aktif. Masuk ke area bimbingan dengan <b>NIM</b> dan kata sandi yang Anda buat.</p>
+    <p class="masuk-kaki"><a href="../masuk.php">Masuk sekarang &rarr;</a></p>
+<?php elseif ($sukses): ?>
     <p class="kicker">Pendaftaran terkirim</p>
     <h1>Menunggu persetujuan</h1>
     <p class="masuk-keterangan">Pendaftaran Anda sudah diterima. Setelah disetujui
