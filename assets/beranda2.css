@@ -935,3 +935,37 @@ a.kr-sel:hover::before, a.kr-sel:focus-visible::before { opacity: 1; }
   .b2-hero .b2-lencana.l1 { grid-row: 2; }
   .b2-hero .b2-lencana.l2 { grid-row: 3; }
 }
+
+/* SAMPUL DI KARTU STATISTIK 8 DES 2026: ikon kotak diganti tumpukan sampul */
+.kr-sampul { position: relative; display: flex; align-items: flex-end; height: 58px; margin-bottom: 14px; padding-left: 4px; }
+.kr-sampul img { width: 38px; height: auto; aspect-ratio: 96 / 138; object-fit: cover; border-radius: 4px; background: #e6efee;
+  box-shadow: 0 6px 14px -6px rgba(10,50,55,.55), 0 0 0 1px rgba(255,255,255,.9); transition: transform .25s ease; }
+.kr-sampul img + img { margin-left: -14px; }
+.kr-sampul img:nth-child(1) { transform: rotate(-8deg) translateY(2px); z-index: 1; }
+.kr-sampul img:nth-child(2) { transform: translateY(-4px); z-index: 3; width: 42px; }
+.kr-sampul img:nth-child(3) { transform: rotate(8deg) translateY(2px); z-index: 2; }
+a.kr-sel:hover .kr-sampul img:nth-child(1) { transform: rotate(-13deg) translate(-4px, 1px); }
+a.kr-sel:hover .kr-sampul img:nth-child(2) { transform: translateY(-8px); }
+a.kr-sel:hover .kr-sampul img:nth-child(3) { transform: rotate(13deg) translate(4px, 1px); }
+.kr-orang { align-items: center; height: 58px; }
+.kr-av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; font-style: normal;
+  box-shadow: 0 0 0 3px #f6faf9, 0 6px 14px -6px rgba(10,50,55,.55); transition: transform .25s ease; }
+.kr-av svg { width: 20px; height: 20px; }
+.kr-av + .kr-av { margin-left: -10px; }
+.kr-av1 { background: linear-gradient(135deg, #0e7c7b, #0b5f63); z-index: 3; }
+.kr-av2 { background: linear-gradient(135deg, #f6d27a, #e9b949); color: #2c2100; z-index: 2; }
+.kr-av3 { background: linear-gradient(135deg, #7fd1c7, #3fb5bc); z-index: 1; }
+a.kr-sel:hover .kr-av2 { transform: translateX(3px); }
+a.kr-sel:hover .kr-av3 { transform: translateX(6px); }
+:root[data-theme="dark"] .kr-sampul img { box-shadow: 0 6px 14px -6px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.25); }
+:root[data-theme="dark"] .kr-av { box-shadow: 0 0 0 3px #1a2530, 0 6px 14px -6px rgba(0,0,0,.8); }
+@media (max-width: 720px) {
+  .kr-sampul, .kr-orang { height: 44px; margin-bottom: 8px; padding-left: 2px; }
+  .kr-sampul img { width: 27px; }
+  .kr-sampul img:nth-child(2) { width: 30px; }
+  .kr-sampul img + img { margin-left: -11px; }
+  .kr-av { width: 30px; height: 30px; }
+  .kr-av svg { width: 15px; height: 15px; }
+  .kr-av + .kr-av { margin-left: -9px; }
+}
+@media (prefers-reduced-motion: reduce) { .kr-sampul img, .kr-av { transition: none; } }
