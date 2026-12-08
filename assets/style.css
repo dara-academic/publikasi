@@ -4988,3 +4988,22 @@ body.ak .ak-utama .dp-unduh-kartu h3 { font-size: 18px; margin: 6px 0 0; color: 
   .ak-bar .ak-nama > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ak-bar .ak-logo { width: 32px; height: 32px; }
 }
+
+/* Pita monitoring bimbingan (8 Des 2026): sudut tajam selebar layar, gradasi teal ke hijau dengan
+   cahaya emas, tanpa sudut putih di ujung. */
+.prog-band { border-radius: 0 !important; margin-left: 0; margin-right: 0;
+  background: radial-gradient(circle at 86% 18%, rgba(233,185,73,.20), rgba(233,185,73,0) 42%),
+    radial-gradient(circle at 8% 110%, rgba(63,181,188,.28), rgba(63,181,188,0) 45%),
+    linear-gradient(120deg, #022f32 0%, #05555a 48%, #0e7c7b 100%) !important; }
+
+/* Logo burung tanpa kotak (8 Des 2026): diperbesar, margin negatif agar tinggi bilah tetap */
+.ak-bar .ak-logo { width: 42px; height: 42px; margin: -6px -2px -6px -6px; }
+.kaki-brand-nama .ak-logo { width: 38px; height: 38px; margin: -5px 0 -5px -5px; }
+@media (min-width: 1080px) and (max-width: 1220px) { .ak-bar .ak-logo { width: 38px; height: 38px; } }
+@media (max-width: 1079px) { .ak-bar .ak-logo { width: 40px; height: 40px; } }
+.ak-bar .ak-logo { width: 52px; height: 52px; margin: -11px -4px -11px -10px; }
+@media (min-width: 1080px) and (max-width: 1220px) { .ak-bar .ak-logo { width: 46px; height: 46px; margin: -9px -4px -9px -8px; } }
+@media (max-width: 1079px) { .ak-bar .ak-logo { width: 48px; height: 48px; margin: -10px -4px -10px -9px; } }
+.kaki-brand-nama .ak-logo { width: 46px; height: 46px; margin: -8px -2px -8px -8px; }
+@media (min-width: 1080px) { .cari-input { width: clamp(124px, 10vw, 140px); } }
+@media (min-width: 1080px) and (max-width: 1219px) { .cari-input { width: 108px; } }
