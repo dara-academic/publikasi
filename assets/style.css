@@ -5218,3 +5218,8 @@ body.ada-tanya .ke-atas { bottom: 78px; right: 20px; }
   .tanya-tombol, .tanya-tombol:hover { transition: none; transform: none; }
 }
 @media print { .tanya-tombol, .tanya-panel { display: none !important; } }
+
+/* FOTO PROFIL TEGAK (tentang.html) 9 DES 2026 */
+.profile .photo.foto-tegak { width: 168px; height: 260px; border-radius: 18px; box-shadow: 0 22px 40px -24px rgba(10,60,66,.55); }
+.profile .photo.foto-tegak img { object-position: 50% 22%; }
+@media (max-width: 560px) { .profile .photo.foto-tegak { width: 140px; height: 216px; } }
