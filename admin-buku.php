@@ -157,6 +157,7 @@ $jml  = count($buku);
   <a href="admin-materi.php">Materi kuliah</a>
   <a href="admin-bedah.php">Bedah paper</a>
   <a href="admin-buku.php" class="active">Buku</a>
+  <a href="admin-galeri.php">Galeri</a>
   <a href="admin-statistik.php">Statistik</a>
   <a href="admin-komentar.php">Tanya jawab</a>
   <a href="admin-cadangan.php">Cadangan</a>

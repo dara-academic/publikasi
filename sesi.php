@@ -26,6 +26,8 @@ const BERKAS_BUKU      = __DIR__ . '/data/buku.json';
 const BERKAS_STATISTIK = __DIR__ . '/data/statistik.json';
 const BERKAS_KOMENTAR  = __DIR__ . '/data/komentar.json';
 const BERKAS_MATKUL    = __DIR__ . '/data/matkul.json';
+const BERKAS_GALERI    = __DIR__ . '/data/galeri.json';
+const DIR_GALERI       = __DIR__ . '/unggahan/galeri';
 
 /* ------------------------------------------------------------------
    Semester berjalan. SATU tempat acuan untuk seluruh situs: pilihan di
@@ -435,6 +437,83 @@ function hapus_buku(int $id): ?array {
         json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
         LOCK_EX);
     return $baris;
+}
+
+/* ================= galeri kegiatan ================= */
+
+/* Manifes kegiatan: judul, tanggal, tempat, narasi, dan daftar foto.
+   Foto disimpan di unggahan/galeri/<slug>/ (di luar Git, ikut cadangan).
+   Urutan tampil: tanggal kegiatan terbaru lebih dulu. */
+function muat_galeri(): array {
+    if (!is_file(BERKAS_GALERI)) return [];
+    $a = json_decode((string) file_get_contents(BERKAS_GALERI), true);
+    if (!is_array($a)) return [];
+    usort($a, fn($x, $y) => strcmp((string) ($y['tanggal'] ?? ''), (string) ($x['tanggal'] ?? '')));
+    return $a;
+}
+
+function galeri_satu(string $slug): ?array {
+    foreach (muat_galeri() as $k) if (($k['slug'] ?? '') === $slug) return $k;
+    return null;
+}
+
+/* Ubah manifes dengan kunci berkas, supaya unggahan foto beruntun
+   (satu permintaan per foto) tidak saling menimpa. $fn menerima daftar
+   dan mengembalikan daftar baru. */
+function ubah_galeri(callable $fn): array {
+    $dir = dirname(BERKAS_GALERI);
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $h = fopen(BERKAS_GALERI, 'c+');
+    if (!$h) return [];
+    flock($h, LOCK_EX);
+    $isi = stream_get_contents($h);
+    $a = json_decode((string) $isi, true);
+    if (!is_array($a)) $a = [];
+    $a = array_values($fn($a));
+    ftruncate($h, 0);
+    rewind($h);
+    fwrite($h, json_encode($a, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    fflush($h);
+    flock($h, LOCK_UN);
+    fclose($h);
+    return $a;
+}
+
+/* Foto unggahan diubah ke WebP dalam dua ukuran: besar (sisi panjang
+   maks. 1600 px) untuk tampilan penuh dan kecil (maks. 560 px) untuk
+   kisi. Orientasi EXIF dari kamera HP diluruskan bila fungsinya ada.
+   Mengembalikan [besar, kecil] atau null bila gagal. */
+function galeri_olah_foto(string $src, string $mime, string $dir): ?array {
+    if (!function_exists('imagewebp')) return null;
+    $img = null;
+    if ($mime === 'image/jpeg' && function_exists('imagecreatefromjpeg')) $img = @imagecreatefromjpeg($src);
+    elseif ($mime === 'image/png' && function_exists('imagecreatefrompng')) $img = @imagecreatefrompng($src);
+    elseif ($mime === 'image/webp' && function_exists('imagecreatefromwebp')) $img = @imagecreatefromwebp($src);
+    if (!$img) return null;
+    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+        $ex = @exif_read_data($src);
+        $o = (int) ($ex['Orientation'] ?? 1);
+        $putar = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+        if ($putar) { $r = imagerotate($img, $putar, 0); if ($r) { imagedestroy($img); $img = $r; } }
+    }
+    $dasar = bin2hex(random_bytes(6));
+    $hasil = [];
+    foreach (['' => 1600, 'k-' => 560] as $awal => $maks) {
+        $w = imagesx($img); $h = imagesy($img);
+        $skala = min(1, $maks / max($w, $h));
+        $nw = max(1, (int) round($w * $skala)); $nh = max(1, (int) round($h * $skala));
+        $kanvas = imagecreatetruecolor($nw, $nh);
+        imagecopyresampled($kanvas, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        $nama = $awal . $dasar . '.webp';
+        $ok = @imagewebp($kanvas, $dir . '/' . $nama, $awal ? 74 : 80);
+        imagedestroy($kanvas);
+        if (!$ok) { imagedestroy($img); return null; }
+        @chmod($dir . '/' . $nama, 0644);
+        $hasil[] = $nama;
+        if (!$awal) { $hasil[] = $nw; $hasil[] = $nh; }
+    }
+    imagedestroy($img);
+    return ['f' => $hasil[0], 'w' => $hasil[1], 'h' => $hasil[2], 'k' => $hasil[3]];
 }
 
 /* ================= statistik (baca, unduh, kunjungan) ================= */

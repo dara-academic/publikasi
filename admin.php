@@ -22,6 +22,7 @@ $rekap_b = muat_mhs();
 $materi  = muat_materi();
 $paper   = muat_paper();
 $buku    = muat_buku();
+$galeri  = muat_galeri();
 $stat    = baca_statistik();
 $total_lihat = 0; foreach ($stat as $k => $v) if (strncmp($k, 'lihat:', 6) === 0) $total_lihat += (int) $v;
 $komentar_pending = count(array_filter(komentar_semua(), fn($k) => ($k['status'] ?? '') !== 'setuju'));
@@ -99,6 +100,14 @@ $komentar_pending = count(array_filter(komentar_semua(), fn($k) => ($k['status']
       <b>Buku</b>
       <span class="admin-pintu-ket">Tambahkan buku Dara yang sudah terbit dan kelola daftarnya.</span>
       <span class="admin-pintu-tanda"><?= count($buku) ?> buku terdaftar</span>
+      <span class="admin-pintu-panah" aria-hidden="true">&rarr;</span>
+    </a>
+
+    <a class="admin-pintu" href="admin-galeri.php">
+      <span class="admin-pintu-ikon" aria-hidden="true">&#128247;</span>
+      <b>Galeri kegiatan</b>
+      <span class="admin-pintu-ket">Unggah foto kegiatan beserta judul dan narasinya.</span>
+      <span class="admin-pintu-tanda"><?= count($galeri) ?> kegiatan &middot; <?= array_sum(array_map(fn($g) => count($g['foto'] ?? []), $galeri)) ?> foto</span>
       <span class="admin-pintu-panah" aria-hidden="true">&rarr;</span>
     </a>
 
