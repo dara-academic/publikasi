@@ -5369,3 +5369,80 @@ body.ak .ak-utama .hal-hero { margin-bottom: 40px; }
 }
 body.ak .ak-utama .section:has(.hal-hero) { padding-bottom: 0; }
 @media (max-width: 720px) { body.ak .ak-utama .section:has(.hal-hero) + .section { padding-top: 4px; } }
+
+/* ---------- LAPORAN PENELITIAN VISUAL (9 Des 2026): peta riset dan jejak tahap di tiap kartu ---------- */
+:root { --rp-terbit: #1b6f6b; --rp-akhir: #7fb9ae; --rp-jalan: #d29a2e; --rp-redup: #e3ebe9; }
+:root[data-theme="dark"] { --rp-terbit: #7cc4b9; --rp-akhir: #3d7f77; --rp-jalan: #e0b65e; --rp-redup: #26393b; }
+.rp-peta { margin: 34px 0 10px; }
+.rp-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; margin-bottom: 16px; }
+body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
+.rp-kepala p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+.rp-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
+.rp-panel { margin: 0; padding: 22px 22px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--kartu); min-width: 0; }
+.rp-panel figcaption { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 18px; }
+
+/* lini waktu */
+.rp-sumbu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative; }
+.rp-sumbu::before { content: ""; position: absolute; left: 0; right: 0; top: 37px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--rp-terbit), var(--rp-akhir) 55%, var(--rp-jalan)); opacity: .55; }
+.rp-sumbu li { margin: 0; padding: 0 10px 0 0; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.rp-thn { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1; margin-bottom: 18px; }
+.rp-sumbu li::after { content: ""; position: absolute; left: 0; top: 31px; width: 15px; height: 15px; border-radius: 50%; background: var(--kartu); border: 3px solid var(--rp-terbit); box-sizing: border-box; }
+.rp-titik { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); text-decoration: none; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--rp-redup) 55%, transparent); }
+.rp-titik::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: var(--rp-terbit); }
+.rp-titik.akhir::before { background: var(--rp-akhir); }
+.rp-titik.berjalan::before { background: var(--rp-jalan); }
+.rp-titik:hover { background: var(--rp-redup); color: var(--ink); }
+
+/* donat peran */
+.rp-donat { --ukuran: 132px; width: var(--ukuran); height: var(--ukuran); margin: 0 auto 18px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--kartu) 70%, transparent 71%), conic-gradient(var(--rp-terbit) 0 75%, var(--rp-akhir) 75% 100%); }
+.rp-donat b { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--ink); }
+.rp-donat b small { font-size: 17px; color: var(--ink-muted); font-weight: 700; }
+.rp-donat span { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); margin-top: 4px; }
+
+/* batang tahap */
+.rp-batang { display: flex; height: 44px; border-radius: 12px; overflow: hidden; gap: 3px; margin: 10px 0 20px; }
+.rp-batang span { display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff; }
+.rp-batang .berjalan { background: var(--rp-jalan); color: #2a1e05; }
+.rp-batang .akhir { background: var(--rp-akhir); color: #0f2e2c; }
+.rp-batang .terbit { background: var(--rp-terbit); }
+:root[data-theme="dark"] .rp-batang .terbit { color: #0f1718; }
+:root[data-theme="dark"] .rp-batang .akhir { color: #fff; }
+
+.rp-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.rp-legenda li { margin: 0; display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--ink-soft); }
+.rp-legenda b { margin-left: auto; color: var(--ink); font-size: 15px; }
+.rp-legenda i { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.rp-legenda i.ketua, .rp-legenda i.terbit { background: var(--rp-terbit); }
+.rp-legenda i.anggota, .rp-legenda i.akhir { background: var(--rp-akhir); }
+.rp-legenda i.berjalan { background: var(--rp-jalan); }
+
+/* jejak tahap dan data di kartu */
+.rs-jejak { display: flex; gap: 4px; margin-top: 6px; max-width: 460px; }
+.rs-jejak > span { flex: 1; position: relative; padding-top: 12px; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+.rs-jejak > span::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 6px; background: var(--rp-redup); }
+.rs-jejak > span.isi { color: var(--ink); }
+.rs-jejak > span.isi::before { background: var(--rp-terbit); }
+.rs-jejak[data-tahap="1"] > span.isi::before { background: var(--rp-jalan); }
+.rs-jejak[data-tahap="2"] > span.isi::before { background: var(--rp-akhir); }
+.rs-data { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.rs-chip { display: inline-flex; gap: 5px; align-items: baseline; padding: 5px 11px; border-radius: 999px; font-size: 13px; color: var(--ink-soft); background: color-mix(in srgb, var(--rp-redup) 70%, transparent); }
+.rs-chip b { font-size: 14px; color: var(--ink); font-weight: 800; }
+.rs-meter { display: grid; gap: 6px; width: 100%; max-width: 460px; }
+.rs-meter-teks { font-size: 13px; color: var(--ink-soft); }
+.rs-meter-teks b { font-size: 15px; color: var(--ink); }
+.rs-meter-jalur { display: block; height: 8px; border-radius: 8px; background: var(--rp-redup); overflow: hidden; }
+.rs-meter-jalur > span { display: block; height: 100%; border-radius: 8px; background: var(--rp-jalan); }
+
+@media (max-width: 1000px) {
+  .rp-grid { grid-template-columns: 1fr 1fr; }
+  .rp-waktu { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .rp-grid { grid-template-columns: 1fr; }
+  .rp-sumbu { grid-template-columns: 1fr; gap: 18px; padding-left: 26px; }
+  .rp-sumbu::before { left: 6px; right: auto; top: 6px; bottom: 6px; width: 3px; height: auto; background: linear-gradient(180deg, var(--rp-terbit), var(--rp-akhir) 55%, var(--rp-jalan)); }
+  .rp-sumbu li::after { left: -26px; top: 2px; }
+  .rp-thn { font-size: 20px; margin-bottom: 4px; }
+}
