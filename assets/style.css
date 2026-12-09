@@ -5311,3 +5311,61 @@ body.ak .ak-utama .section:has(+ .section .sk-rak) { padding-bottom: 0; }
 :root[data-theme="dark"] .bim-tahan.lama { background: rgba(230,110,90,0.18); color: #f4b4a6; }
 .stat-sub { margin: 4px 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
 .stat-kosongkan { margin-top: 14px; }
+
+/* ---------- TANYA JAWAB RINGKAS: satu baris ajakan, formulir dibuka saat diklik ---------- */
+.komentar-wrap.ringkas { padding: 22px 26px; border: 1px solid var(--line); border-radius: 20px; background: var(--kartu); }
+body.ak .komentar-wrap.ringkas h2 { font-size: 21px; margin: 0 0 6px; }
+.kf-ringkas { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.kf-ringkas[hidden], .komentar-form[hidden] { display: none; }
+.kf-ringkas p { margin: 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.55; }
+.kf-buka { flex: none; padding: 10px 20px; border-radius: 999px; border: 1.5px solid #1b6f6b; background: transparent;
+  color: #1b6f6b; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.kf-buka:hover { background: #1b6f6b; color: #fff; }
+:root[data-theme="dark"] .kf-buka { border-color: #7cc4b9; color: #7cc4b9; }
+:root[data-theme="dark"] .kf-buka:hover { background: #7cc4b9; color: #0f1718; }
+.komentar-wrap.ringkas .komentar-form { margin: 14px 0 0; max-width: 620px; }
+.komentar-wrap.ringkas .komentar-form .masuk-tombol { width: auto; padding-left: 26px; padding-right: 26px; }
+.komentar-wrap.ringkas .komentar-daftar:not(:empty) { margin-top: 18px; }
+
+/* ---------- NAVIGASI ANTAR PERTEMUAN: kartu sebelum/sesudah dan deret nomor ---------- */
+.mt-navigasi { display: block; margin-top: 34px; }
+.mt-arah-baris { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mt-arah-kartu { display: flex; flex-direction: column; gap: 5px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--kartu); color: var(--ink); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.mt-arah-kartu:hover { border-color: #1b6f6b; transform: translateY(-2px); }
+.mt-arah-kartu small { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: #1b6f6b; }
+.mt-arah-kartu b { font-size: 16px; line-height: 1.4; font-weight: 700; }
+.mt-arah-kartu.mt-kanan { grid-column: 2; text-align: right; align-items: flex-end; }
+:root[data-theme="dark"] .mt-arah-kartu small { color: #7cc4b9; }
+:root[data-theme="dark"] .mt-arah-kartu:hover { border-color: #7cc4b9; }
+.mt-semua { margin: 22px 0 10px !important; font-size: 13.5px !important; font-weight: 700; color: var(--ink-muted); }
+.mt-semua a { color: inherit; }
+.mt-nomor { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mt-nomor li { margin: 0; padding: 0; }
+.mt-nomor a, .mt-nomor span { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 8px; border-radius: 12px;
+  border: 1px solid var(--line); font-size: 14.5px; font-weight: 700; color: var(--ink-soft); text-decoration: none; background: var(--kartu); }
+.mt-nomor a:hover { border-color: #1b6f6b; color: #1b6f6b; }
+.mt-nomor span[aria-current] { background: #1b6f6b; border-color: #1b6f6b; color: #fff; }
+:root[data-theme="dark"] .mt-nomor span[aria-current] { background: #7cc4b9; border-color: #7cc4b9; color: #0f1718; }
+@media (max-width: 640px) {
+  .mt-arah-baris { grid-template-columns: 1fr; }
+  .mt-arah-kartu.mt-kanan { grid-column: 1; text-align: left; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .mt-arah-kartu { transition: none; } .mt-arah-kartu:hover { transform: none; } }
+
+/* ---------- TATA LETAK LEBIH LEGA (9 Des 2026): bingkai lebih lebar, jarak antarbagian lebih longgar ---------- */
+@media (min-width: 1180px) {
+  :root { --bingkai2: 1280px; }
+  body.ak .ak-halaman.dk { column-gap: 76px; }
+}
+body.ak .ak-utama .hal-bagian { margin-top: 64px; }
+body.ak .ak-utama .section { padding: 48px 0 32px; }
+body.ak .ak-utama .section:first-of-type { padding-top: 0; }
+body.ak .ak-utama .hal-hero { margin-bottom: 40px; }
+@media (max-width: 720px) {
+  body.ak .ak-utama .hal-bagian { margin-top: 48px; }
+  body.ak .ak-utama .section { padding: 36px 0 24px; }
+  body.ak .ak-utama .hal-hero { margin-bottom: 28px; }
+}
+body.ak .ak-utama .section:has(.hal-hero) { padding-bottom: 0; }
+@media (max-width: 720px) { body.ak .ak-utama .section:has(.hal-hero) + .section { padding-top: 4px; } }

@@ -382,10 +382,27 @@
   var form = wrap.querySelector('.komentar-form');
   var pesan = wrap.querySelector('.kf-pesan');
   var esc = function (x) { var t = document.createElement('div'); t.textContent = x == null ? '' : x; return t.innerHTML; };
+  /* Bentuk ringkas: satu baris ajakan; formulir baru terbuka saat diklik.
+     Tanpa JavaScript, formulir tetap tampil utuh seperti biasa. */
+  (function () {
+    var sub = wrap.querySelector('.komentar-sub');
+    var baris = document.createElement('div');
+    baris.className = 'kf-ringkas';
+    baris.innerHTML = '<p>Ada pertanyaan soal halaman ini? Pertanyaan tampil setelah ditinjau.</p>'
+      + '<button type="button" class="kf-buka" aria-expanded="false">Tulis pertanyaan</button>';
+    form.parentNode.insertBefore(baris, form);
+    if (sub) sub.hidden = true;
+    form.hidden = true;
+    wrap.classList.add('ringkas');
+    baris.querySelector('.kf-buka').addEventListener('click', function () {
+      form.hidden = false; baris.hidden = true; this.setAttribute('aria-expanded', 'true');
+      var n = form.querySelector('.kf-nama'); if (n) n.focus();
+    });
+  })();
   var token = '';
   fetch(naik + 'komentar.php?hal=' + encodeURIComponent(hal)).then(function (r) { return r.json(); }).then(function (d) {
     token = d.token || '';
-    if (!d.komentar || !d.komentar.length) { daftar.innerHTML = '<p class="komentar-kosong">Belum ada pertanyaan. Jadilah yang pertama.</p>'; return; }
+    if (!d.komentar || !d.komentar.length) { daftar.innerHTML = ''; return; }
     daftar.innerHTML = d.komentar.map(function (k) {
       var bal = k.balasan ? '<div class="komentar-balas"><b>Dr. Dara menjawab</b><p>' + esc(k.balasan) + '</p></div>' : '';
       return '<div class="komentar-item"><p class="komentar-kepala"><b>' + esc(k.nama) + '</b><span>' + esc(k.waktu) + '</span></p><p class="komentar-isi">' + esc(k.isi) + '</p>' + bal + '</div>';
