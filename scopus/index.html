@@ -32,7 +32,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../assets/style.css?v=051b61ac">
+<link rel="stylesheet" href="../assets/style.css?v=98830f6b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Beranda","item":"https://despinurdara.id/"},{"@type":"ListItem","position":2,"name":"Publikasi Scopus","item":"https://despinurdara.id/scopus/"}]}</script>
 </head>
 <body class="ak" data-grup="bedah-publikasi">
@@ -104,9 +104,21 @@
 
   <section class="section">
     <div class="container">
+      <div class="sk-ringkas">
+        <div><b>6</b><span>paper terindeks Scopus</span></div>
+        <div><b>3</b><span>di jurnal Q1</span></div>
+        <div><b>5</b><span>terbit tanpa biaya APC</span></div>
+        <div><b>4</b><span>di penerbit Emerald</span></div>
+      </div>
       <h2 class="sr-only">Daftar paper Scopus</h2>
-      <div class="card-grid">
-        <a class="card" href="ebhrm-ai-governance.html">
+      <div class="sk-saring" role="group" aria-label="Saring menurut kuartil">
+        <button type="button" data-saring="semua" aria-pressed="true">Semua <span>6</span></button>
+        <button type="button" data-saring="q1" aria-pressed="false">Q1 <span>3</span></button>
+        <button type="button" data-saring="q2" aria-pressed="false">Q2 <span>2</span></button>
+        <button type="button" data-saring="q3" aria-pressed="false">Q3 <span>1</span></button>
+      </div>
+      <div class="card-grid sk-rak">
+        <a class="card" data-q="q2" href="ebhrm-ai-governance.html">
           <div class="card-flex">
             <div>
               <div class="meta-row">
@@ -121,7 +133,7 @@
             <div class="cover-sm"><img src="../assets/covers/ebhrm.webp?v=81534641" alt="Sampul EBHRM" onerror="this.parentElement.style.display='none'" width="400" height="552" loading="lazy" decoding="async"></div>
           </div>
         </a>
-        <a class="card" href="burnout-latency-ijoa.html">
+        <a class="card" data-q="q1" href="burnout-latency-ijoa.html">
           <div class="card-flex">
             <div>
             <div class="meta-row">
@@ -137,7 +149,7 @@
             <div class="cover-sm"><img src="../assets/covers/ijoa.webp?v=e5303db3" alt="Sampul IJOA" onerror="this.parentElement.style.display='none'" width="400" height="546" loading="lazy" decoding="async"></div>
           </div>
         </a>
-        <a class="card" href="work-readiness-heswbl.html">
+        <a class="card" data-q="q1" href="work-readiness-heswbl.html">
           <div class="card-flex">
             <div>
             <div class="meta-row">
@@ -153,7 +165,7 @@
             <div class="cover-sm"><img src="../assets/covers/heswbl.webp?v=d63a2a0c" alt="Sampul HESWBL" onerror="this.parentElement.style.display='none'" width="286" height="381" loading="lazy" decoding="async"></div>
           </div>
         </a>
-        <a class="card" href="hybrid-work-jwam.html">
+        <a class="card" data-q="q1" href="hybrid-work-jwam.html">
           <div class="card-flex">
             <div>
             <div class="meta-row">
@@ -169,7 +181,7 @@
             <div class="cover-sm"><img src="../assets/covers/jwam.webp?v=72ce0f16" alt="Sampul JWAM" onerror="this.parentElement.style.display='none'" width="400" height="552" loading="lazy" decoding="async"></div>
           </div>
         </a>
-        <a class="card" href="kepuasan-kerja-jieb.html">
+        <a class="card" data-q="q2" href="kepuasan-kerja-jieb.html">
           <div class="card-flex">
             <div>
             <div class="meta-row">
@@ -185,7 +197,7 @@
             <div class="cover-sm"><img src="../assets/covers/jieb.webp?v=1e8cbd9f" alt="Sampul JIEB" onerror="this.parentElement.style.display='none'" width="400" height="400" loading="lazy" decoding="async"></div>
           </div>
         </a>
-        <a class="card" href="wellbeing-asn-cogent.html">
+        <a class="card" data-q="q3" href="wellbeing-asn-cogent.html">
           <div class="card-flex">
             <div>
             <div class="meta-row">
@@ -310,5 +322,17 @@ document.querySelectorAll('.backlink').forEach(function (a) {
 </script>
 <script src="../assets/cari.js?v=e924cf17" defer></script>
 <script src="../assets/tanya.js?v=0615449b" defer></script>
+<script>
+(function () {
+  var t = document.querySelectorAll('.sk-saring button'), k = document.querySelectorAll('.sk-rak .card');
+  [].forEach.call(t, function (b) {
+    b.addEventListener('click', function () {
+      var q = b.getAttribute('data-saring');
+      [].forEach.call(t, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      [].forEach.call(k, function (c) { c.hidden = q !== 'semua' && c.getAttribute('data-q') !== q; });
+    });
+  });
+})();
+</script>
 </body>
 </html>
