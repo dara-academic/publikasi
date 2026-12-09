@@ -5250,3 +5250,13 @@ body.ada-tanya .ke-atas { bottom: 78px; right: 20px; }
 .video-blok { margin: 0 0 34px; }
 .video-blok h3 { font-size: 17px; margin: 0 0 4px; }
 .video-blok .hal-sub { margin: 0 0 14px; max-width: 620px; }
+
+/* ===== SAMPUL FOTO MATA KULIAH TAMBAHAN 9 DES 2026 (assets/cari.js) =====
+   Foto bebas lisensi di assets/mk/<slug>.webp, judul ditulis di atasnya. */
+.materi-sampul-foto { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #16424a; }
+.materi-sampul-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.materi-sampul-foto::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(14,37,40,0) 30%, rgba(14,37,40,.55) 62%, rgba(14,37,40,.9) 100%); }
+.materi-sampul-foto .materi-sampul-judul { position: absolute; left: 16px; right: 16px; bottom: 13px; z-index: 1;
+  color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); font-size: 16px; }
+:root[data-theme="dark"] .materi-sampul-foto .materi-sampul-judul { color: #fff; }

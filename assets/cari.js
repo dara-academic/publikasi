@@ -612,9 +612,16 @@
     function kartuTambahan(t, n) {
       var a = el('a', 'materi-kartu');
       a.href = 'mata-kuliah.php?mk=' + encodeURIComponent(t.slug);
-      var sampul = el('span', 'materi-sampul materi-sampul-kosong');
+      var foto = t.sampul && /^assets\/mk\/[a-z0-9-]+\.webp(\?v=\d+)?$/.test(t.sampul);
+      var sampul = el('span', foto ? 'materi-sampul materi-sampul-foto' : 'materi-sampul materi-sampul-kosong');
       sampul.setAttribute('aria-hidden', 'true');
-      sampul.innerHTML = IKON_MK;
+      if (foto) {
+        var im = el('img'); im.src = t.sampul; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+        im.width = 640; im.height = 360;
+        sampul.appendChild(im);
+      } else {
+        sampul.innerHTML = IKON_MK;
+      }
       /* nama mata kuliah ditulis di ubinnya, meniru sampul asli yang memuat judul */
       var sj = el('span', 'materi-sampul-judul'); sj.textContent = t.nama || t.slug;
       sampul.appendChild(sj);
@@ -625,7 +632,14 @@
       a.appendChild(jml);
       return a;
     }
-    var tambahan = (d.tambahan || []).filter(function (t) { return t && t.slug; });
+    /* Mata kuliah tambahan yang slug-nya sama dengan kartu statis tidak
+       dibuatkan kartu lagi; jumlah materinya sudah ditambahkan ke kartu statis. */
+    var slugStatis = {};
+    [].forEach.call(grid.querySelectorAll('.materi-kartu'), function (c) {
+      var m0 = (c.getAttribute('href') || '').match(/mata-kuliah\/([a-z0-9\-]+)\.html/);
+      if (m0) slugStatis[m0[1]] = true;
+    });
+    var tambahan = (d.tambahan || []).filter(function (t) { return t && t.slug && !slugStatis[t.slug]; });
     tambahan.forEach(function (t) {
       var nLalu = (kuliah[t.slug] && kuliah[t.slug][SEM_LALU_V]) || 0;
       if (nLalu > 0) grid.appendChild(kartuTambahan(t, nLalu));
