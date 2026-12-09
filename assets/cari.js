@@ -824,9 +824,19 @@
       var a = document.createElement('a');
       a.className = 'mk-ubin'; a.href = '../mata-kuliah.php?mk=' + encodeURIComponent(t.slug);
       a.setAttribute('data-semester', d.sem_ini || '');
-      var s = document.createElement('span'); s.className = 'mk-sampul materi-sampul-kosong'; s.setAttribute('aria-hidden', 'true');
-      var sj = document.createElement('span'); sj.className = 'materi-sampul-judul'; sj.textContent = t.nama || t.slug;
-      s.appendChild(sj); a.appendChild(s);
+      var s = document.createElement('span');
+      if (t.sampul) {
+        s.className = 'mk-sampul';
+        var im = document.createElement('img');
+        im.src = '../' + t.sampul; im.alt = 'Sampul ' + (t.nama || t.slug);
+        im.width = 640; im.height = 360; im.loading = 'lazy'; im.decoding = 'async';
+        s.appendChild(im);
+      } else {
+        s.className = 'mk-sampul materi-sampul-kosong'; s.setAttribute('aria-hidden', 'true');
+        var sj = document.createElement('span'); sj.className = 'materi-sampul-judul'; sj.textContent = t.nama || t.slug;
+        s.appendChild(sj);
+      }
+      a.appendChild(s);
       var isi = document.createElement('span'); isi.className = 'mk-isi';
       var b = document.createElement('b'); b.textContent = t.nama || t.slug; isi.appendChild(b);
       var k = document.createElement('span'); k.className = 'mk-kode'; k.textContent = 'Semester ' + (d.sem_ini || '') + ' · baru'; isi.appendChild(k);
