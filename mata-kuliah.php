@@ -52,6 +52,8 @@ $masuk = pengguna_sekarang();
 <title><?= ee($judul_mk) ?>, Materi Kuliah</title>
 <meta name="description" content="Materi mata kuliah <?= ee($judul_mk) ?> dari Dr. Despinur Dara, bisa diunduh bebas dengan menyebut sumbernya.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">

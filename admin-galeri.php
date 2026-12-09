@@ -196,6 +196,8 @@ $jml    = count($semua);
 <meta name="robots" content="noindex, nofollow">
 <title>Kelola Galeri Kegiatan, Portal Dr. Despinur Dara</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 <link rel="stylesheet" href="assets/galeri.css?v=<?= filemtime(__DIR__ . '/assets/galeri.css') ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

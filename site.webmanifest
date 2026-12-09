@@ -1,22 +1,22 @@
 {
- "name": "Bedah Publikasi | Dr. Despinur Dara",
- "short_name": "BedahPublikasi",
- "description": "Etalase dan media pembelajaran publikasi ilmiah: paper Scopus dan SINTA dibedah lengkap dengan catatan reviewer aslinya.",
+ "name": "Dr. Despinur Dara, Belajar Bersama",
+ "short_name": "Dara",
+ "description": "Materi kuliah, bimbingan karya ilmiah, dan bedah publikasi Scopus Dr. Despinur Dara, FEB Universitas Negeri Jakarta.",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
- "background_color": "#f7f5f0",
- "theme_color": "#0f4c5c",
+ "background_color": "#fdfcfa",
+ "theme_color": "#16424a",
  "lang": "id",
  "icons": [
   {
-   "src": "assets/icon-192.png",
+   "src": "/assets/icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "assets/icon-512.png",
+   "src": "/assets/icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"

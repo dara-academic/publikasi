@@ -26,6 +26,8 @@ function tgl_indo(string $t, array $B): string {
 <meta name="description" content="<?= count($lulus) ?> mahasiswa S1, S2, dan S3 yang lulus di bawah bimbingan Dr. Despinur Dara, beserta judul penelitiannya.">
 <link rel="canonical" href="https://despinurdara.id/bimbingan/lulus.php">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="../assets/style.css?v=<?= filemtime(__DIR__ . '/../assets/style.css') ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">

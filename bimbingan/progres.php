@@ -63,6 +63,8 @@ $diperbarui = tanggal_id(tanggal_data_mhs());
 <meta name="description" content="Monitoring bimbingan tugas akhir <?= $total ?> mahasiswa S1, S2, dan S3 Dr. Despinur Dara: <?= $n_lulus ?> lulus. Nama, judul, dan status diperbarui langsung.">
 <link rel="canonical" href="https://despinurdara.id/bimbingan/progres.php">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/monitoring.css?v=<?= $ver('monitoring.css') ?>">
