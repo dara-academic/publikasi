@@ -5303,3 +5303,11 @@ body.ak .ak-utama .section:has(.sk-rak) { padding-top: 0; }
 body.ak .ak-utama .section:has(+ .section .sk-rak) { padding-bottom: 0; }
 .mk-yakin { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
 :root[data-theme="dark"] .sk-saring button[aria-pressed="true"] { color: #0f1718; }
+
+/* penanda mahasiswa yang lama tidak berganti tahap (panel admin bimbingan) */
+.bim-tahan { display: inline-block; margin: 4px 0 0 6px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fdf2d0; color: #7a5d06; }
+.bim-tahan.lama { background: #fde4de; color: #9b2c1c; }
+:root[data-theme="dark"] .bim-tahan { background: rgba(216,178,96,0.16); color: #ead39e; }
+:root[data-theme="dark"] .bim-tahan.lama { background: rgba(230,110,90,0.18); color: #f4b4a6; }
+.stat-sub { margin: 4px 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+.stat-kosongkan { margin-top: 14px; }

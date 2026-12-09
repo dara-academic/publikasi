@@ -26,6 +26,7 @@ const BERKAS_BUKU      = __DIR__ . '/data/buku.json';
 const BERKAS_STATISTIK = __DIR__ . '/data/statistik.json';
 const BERKAS_KOMENTAR  = __DIR__ . '/data/komentar.json';
 const BERKAS_MATKUL    = __DIR__ . '/data/matkul.json';
+const BERKAS_TANYA     = __DIR__ . '/data/tanya.json';
 const BERKAS_GALERI    = __DIR__ . '/data/galeri.json';
 const DIR_GALERI       = __DIR__ . '/unggahan/galeri';
 
@@ -536,6 +537,38 @@ function catat_statistik(string $kunci): int {
     file_put_contents(BERKAS_STATISTIK, json_encode($s, JSON_UNESCAPED_UNICODE), LOCK_EX);
     return $s[$kunci];
 }
+
+/* Catatan pertanyaan fitur Tanya situs, digabung per teks pertanyaan.
+   Tanpa IP, tanpa cookie, tanpa jam: hanya teks, jumlah, hasil pencocokan
+   terakhir (niat, halaman, kosong), dan tanggal pertama/terakhir ditanya.
+   Paling banyak 1500 entri; yang paling lama tidak ditanya dibuang. */
+function muat_tanya(): array {
+    if (!is_file(BERKAS_TANYA)) return [];
+    $d = json_decode((string) file_get_contents(BERKAS_TANYA), true);
+    return is_array($d) ? $d : [];
+}
+function catat_tanya(string $q, string $h): void {
+    $q = trim(preg_replace('/\s+/u', ' ', strip_tags($q)));
+    if (mb_strlen($q) < 3 || mb_strlen($q) > 200 || preg_match('#https?://|www\.#i', $q)) return;
+    if (!in_array($h, ['niat', 'halaman', 'kosong'], true)) return;
+    $kunci = mb_strtolower($q);
+    $fp = @fopen(BERKAS_TANYA, 'c+');
+    if (!$fp) return;
+    if (flock($fp, LOCK_EX)) {
+        $isi = stream_get_contents($fp);
+        $d = json_decode($isi ?: '[]', true); if (!is_array($d)) $d = [];
+        $hari = date('Y-m-d');
+        $e = $d[$kunci] ?? ['t' => $q, 'n' => 0, 'a' => $hari];
+        $e['n'] = (int) $e['n'] + 1; $e['h'] = $h; $e['z'] = $hari;
+        $d[$kunci] = $e;
+        if (count($d) > 1500) { uasort($d, fn($x, $y) => strcmp((string) $y['z'], (string) $x['z'])); $d = array_slice($d, 0, 1500, true); }
+        ftruncate($fp, 0); rewind($fp);
+        fwrite($fp, json_encode($d, JSON_UNESCAPED_UNICODE));
+        fflush($fp); flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+}
+function hapus_catatan_tanya(): void { if (is_file(BERKAS_TANYA)) @unlink(BERKAS_TANYA); }
 
 function nilai_statistik(string $kunci): int {
     return (int) (baca_statistik()[$kunci] ?? 0);

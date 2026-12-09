@@ -27,6 +27,19 @@ $n_lulus = count(array_filter($mhs, 'sudah_lulus'));
 $rasio = $total ? (int) round($n_lulus / $total * 100) : 0;
 $per_j = [];
 foreach (JENJANG as $j => $_) $per_j[$j] = count(array_filter($mhs, fn($m) => $m['jenjang'] === $j));
+/* Kemajuan 30 hari terakhir: berapa mahasiswa yang naik tahap (dan berapa di
+   antaranya lulus). Hanya angka agregat; tanggal per mahasiswa tidak dikirim. */
+$batas_gerak = date('Y-m-d', strtotime('-30 days'));
+$n_naik = 0; $n_lulus_baru = 0;
+foreach ($mhs as $m) {
+    $naik = false;
+    foreach ($m['riwayat'] ?? [] as $r) {
+        if (($r['tgl'] ?? '') < $batas_gerak || ($r['dari'] ?? '') === '') continue;
+        if (urut_status($m['jenjang'], (string) $r['ke']) > urut_status($m['jenjang'], (string) $r['dari'])) $naik = true;
+    }
+    if ($naik) { $n_naik++; if (sudah_lulus($m)) $n_lulus_baru++; }
+}
+
 usort($mhs, fn($a, $b) => [$a['jenjang'], $a['kelompok'], $a['nama']] <=> [$b['jenjang'], $b['kelompok'], $b['nama']]);
 
 /* Data publik untuk dashboard: tanpa NIM, surel, akun, dan catatan. */
@@ -123,6 +136,9 @@ $diperbarui = tanggal_id(tanggal_data_mhs());
       </div>
     </div>
 
+<?php if ($n_naik > 0): ?>
+    <p class="db-gerak"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span><b><?= $n_naik ?> mahasiswa naik tahap</b> dalam 30 hari terakhir<?= $n_lulus_baru ? ', ' . $n_lulus_baru . ' di antaranya lulus' : '' ?>.</span></p>
+<?php endif; ?>
     <section class="db-kpi-baris" aria-label="Angka utama">
       <div class="db-kartu db-kpi"><span class="db-kpi-label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/></svg></i>Mahasiswa</span><b class="db-kpi-angka" id="k-total"><?= $total ?></b><span class="db-kpi-ket" id="k-total-ket">S1 <?= $per_j['S1'] ?> · S2 <?= $per_j['S2'] ?> · S3 <?= $per_j['S3'] ?></span></div>
       <div class="db-kartu db-kpi"><span class="db-kpi-label"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></i>Sedang berjalan</span><b class="db-kpi-angka" id="k-jalan"><?= $total - $n_lulus ?></b><span class="db-kpi-ket">belum sampai tahap akhir</span></div>

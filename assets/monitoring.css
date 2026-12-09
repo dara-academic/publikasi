@@ -212,3 +212,10 @@ body.db-badan { margin: 0; background: var(--bidang, #f7f6f2); }
   .db-samping, .db-saring, .db-atas-kanan, .db-tabel-kaki, .db-ajak { display: none; }
   .db-kartu { box-shadow: none; break-inside: avoid; }
 }
+
+/* kemajuan 30 hari terakhir (angka agregat) */
+.db-gerak { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 11px 16px; border-radius: 14px;
+  background: color-mix(in srgb, var(--seri-jalan) 10%, var(--kartu)); border: 1px solid color-mix(in srgb, var(--seri-jalan) 28%, transparent);
+  color: var(--tinta); font-size: 14.5px; }
+.db-gerak svg { flex: none; color: var(--brand-2); }
+.db-gerak b { color: var(--brand-2); }

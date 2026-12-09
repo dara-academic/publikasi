@@ -1,8 +1,10 @@
 /* Tanya situs: asisten pencarian tanpa AI.
    Pertanyaan pengunjung dicocokkan dengan daftar pertanyaan umum (tanya.json)
    dan indeks isi situs (cari.json), lalu dijawab singkat dengan tautan ke
-   halaman yang paling relevan. Semua berjalan di peramban; pertanyaan tidak
-   dikirim ke server mana pun. */
+   halaman yang paling relevan. Pencocokan berjalan di peramban. Teks
+   pertanyaan yang diketik (bukan tombol saran) dicatat tanpa identitas lewat
+   tanya-catat.php, bersama tanda terjawab atau tidak, supaya Dara tahu isi
+   apa yang paling dicari dan belum tersedia. */
 (function () {
   'use strict';
   if (window.__tanyaSitus) return;
@@ -108,12 +110,15 @@
   }
   function judul(b) { return b.j.replace(/, (Dr\. )?Despinur Dara$/, '').replace(/, Karya Dr\. Despinur Dara$/, ''); }
 
+  var hasilTerakhir = 'kosong';
   function jawab(q) {
+    hasilTerakhir = 'kosong';
     var qt = token(q), n = cocokNiat(q, qt), hal = cariHalaman(qt);
     if (n && n.n.id === 'salam' && qt.length > 2 && hal.length) n = null;
     var html = '';
     /* pertanyaan spesifik ("materi kepemimpinan"): halaman yang judulnya cocok didahulukan */
     if (n && n.n.id !== 'salam' && n.cakup <= 0.5 && hal.length && hal[0].s >= 5) {
+      hasilTerakhir = 'halaman';
       html = '<p>Ini halaman yang paling cocok dengan pertanyaan Anda:</p>' + kartu(hal);
       var sisa = n.n.tautan.filter(function (t) { return !hal.some(function (h) { return h.b.u === t[1].split('#')[0]; }); });
       if (sisa.length) html += '<p class="tanya-sub">Lihat juga</p><div class="tanya-tautan">' + sisa.map(function (t) {
@@ -122,6 +127,7 @@
       return html;
     }
     if (n) {
+      hasilTerakhir = 'niat';
       html += '<p>' + esc(n.n.jawab).replace(/dara@unj\.ac\.id/g, '<a href="mailto:dara@unj.ac.id">dara@unj.ac.id</a>') + '</p>';
       var dipakai = {};
       if (n.n.tautan.length) {
@@ -134,6 +140,7 @@
       if (lain.length && n.n.id !== 'salam') html += '<p class="tanya-sub">Halaman terkait</p>' + kartu(lain);
       return html;
     }
+    if (hal.length) { hasilTerakhir = 'halaman'; }
     if (hal.length) return '<p>Ini halaman yang paling cocok dengan pertanyaan Anda:</p>' + kartu(hal);
     return '<p>Saya belum menemukan halaman yang cocok. Coba kata kunci lain, misalnya nama mata kuliah, "bimbingan skripsi", atau "memilih jurnal". ' +
       'Untuk pertanyaan pribadi, hubungi Dr. Dara lewat surel <a href="mailto:dara@unj.ac.id">dara@unj.ac.id</a>.</p>';
@@ -164,7 +171,7 @@
     panel.setAttribute('aria-label', 'Tanya isi situs');
     panel.hidden = true;
     panel.innerHTML =
-      '<header class="tanya-kepala"><div><b>Tanya situs</b><small>Jawaban diambil dari isi situs ini</small></div>' +
+      '<header class="tanya-kepala"><div><b>Tanya situs</b><small>Jawaban diambil dari isi situs ini. Pertanyaan dicatat tanpa identitas untuk melengkapi isi.</small></div>' +
       '<button type="button" class="tanya-tutup" aria-label="Tutup">&times;</button></header>' +
       '<div class="tanya-log" role="log" aria-live="polite"></div>' +
       '<form class="tanya-form" autocomplete="off"><label class="sr-only" for="tanya-isian">Pertanyaan</label>' +
@@ -187,7 +194,7 @@
     panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { tutup(); } });
     log.addEventListener('click', function (e) {
       var s = e.target.closest('.tanya-saran button');
-      if (s) tanya(s.textContent);
+      if (s) tanya(s.textContent, true);
     });
 
     pulihkan();
@@ -222,7 +229,15 @@
     log.scrollTop = log.scrollHeight;
     if (!tanpaSimpan) simpan(siapa, html);
   }
-  function tanya(q) {
+  /* catatan tanpa identitas: hanya teks pertanyaan dan hasil pencocokan */
+  function catat(q, h) {
+    try {
+      if (!navigator.sendBeacon || !/^https?:$/.test(location.protocol)) return;
+      var fd = new FormData(); fd.append('q', q.slice(0, 200)); fd.append('h', h);
+      navigator.sendBeacon(AKAR + 'tanya-catat.php', fd);
+    } catch (e) {}
+  }
+  function tanya(q, dariSaran) {
     tambah('saya', '<p>' + esc(q) + '</p>');
     var tunggu = document.createElement('div');
     tunggu.className = 'tanya-pesan tanya-bot tanya-tunggu';
@@ -234,6 +249,7 @@
       setTimeout(function () {
         tunggu.remove();
         tambah('bot', jawab(q));
+        if (!dariSaran) catat(q, hasilTerakhir);
       }, 250);
     });
   }

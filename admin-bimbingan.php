@@ -23,6 +23,15 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 function pesan(string $t): void { $_SESSION['pesan_bim'] = $t; }
 $HARI = date('Y-m-d');
 
+/* Lama di tahap sekarang (hari), dari tanggal status terakhir atau entri
+   riwayat terakhir. Hanya untuk admin; tidak pernah dikirim ke halaman publik. */
+function hari_di_tahap(array $m): int {
+    $t = (string) ($m['tgl_status'] ?? '');
+    if ($t === '' && !empty($m['riwayat'])) $t = (string) (end($m['riwayat'])['tgl'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $t)) return 0;
+    return max(0, (int) floor((strtotime(date('Y-m-d')) - strtotime($t)) / 86400));
+}
+
 /* Baca satu baris tempelan massal: Nama | NIM | Jenjang | Angkatan | Judul.
    Pemisah boleh tab (tempel dari Excel), garis tegak, atau titik koma. */
 function baca_baris_massal(string $baris): ?array {
@@ -402,6 +411,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
         <option value="aktif">Belum lulus</option>
         <option value="lulus">Sudah lulus</option>
         <option value="kurang">Belum lengkap (tanpa NIM atau judul)</option>
+        <option value="tahan">Tertahan 3 bulan atau lebih</option>
       </select>
       <span class="bim-hitung" id="bim-hitung"></span>
     </div>
@@ -428,8 +438,9 @@ function tebak_tujuan(array $calon, array $kandidat): int {
       <thead><tr><th><input type="checkbox" id="bim-semua" aria-label="Centang semua yang tampil"></th><th>Mahasiswa</th><th>Judul</th><th>Status</th><th></th></tr></thead>
       <tbody>
 <?php foreach ($mhs as $m): $mid = (int) $m['id']; $lulus = sudah_lulus($m); $kurang = $m['nim'] === '' || $m['judul'] === '';
+      $hari = $lulus ? 0 : hari_di_tahap($m); $tahan = $hari >= 90;
       $cari = mb_strtolower($m['nama'] . ' ' . $m['nim'] . ' ' . $m['judul']); ?>
-        <tr class="bim-baris-m" id="m<?= $mid ?>" data-jenjang="<?= e($m['jenjang']) ?>" data-lulus="<?= $lulus ? '1' : '0' ?>" data-kurang="<?= $kurang ? '1' : '0' ?>" data-cari="<?= e($cari) ?>">
+        <tr class="bim-baris-m" id="m<?= $mid ?>" data-jenjang="<?= e($m['jenjang']) ?>" data-lulus="<?= $lulus ? '1' : '0' ?>" data-kurang="<?= $kurang ? '1' : '0' ?>" data-tahan="<?= $tahan ? '1' : '0' ?>" data-cari="<?= e($cari) ?>">
           <td><input type="checkbox" name="pilih[]" value="<?= $mid ?>" form="form-massal" aria-label="Pilih <?= e($m['nama']) ?>"></td>
           <td><b><?= e($m['nama']) ?></b>
             <small class="bim-kecil"><?= e($m['jenjang']) ?> &middot; <?= e($m['kelompok']) ?><?= $m['nim'] !== '' ? ' &middot; NIM ' . e($m['nim']) : '' ?><?= $m['akun'] !== '' ? ' &middot; akun &#10003;' : '' ?></small><?php if ($kurang): ?><span class="bim-kurang">data belum lengkap</span><?php endif; ?></td>
@@ -442,7 +453,8 @@ function tebak_tujuan(array $calon, array $kandidat): int {
               <input class="masuk-input" name="catatan" maxlength="300" placeholder="Catatan" aria-label="Catatan">
               <button class="akun-tombol setuju" type="submit">Simpan</button>
             </form>
-            <small class="bim-kecil"><?= $lulus ? '&#127891; ' : '' ?><?= e(label_status($m['jenjang'], $m['status'])) ?><?= $m['tgl_status'] !== '' ? ' sejak ' . e($m['tgl_status']) : '' ?></small>
+            <small class="bim-kecil"><?= $lulus ? '&#127891; ' : '' ?><?= e(label_status($m['jenjang'], $m['status'])) ?><?= $m['tgl_status'] !== '' ? ' sejak ' . e($m['tgl_status']) : '' ?></small><?php if ($tahan): ?>
+            <span class="bim-tahan<?= $hari >= 180 ? ' lama' : '' ?>" title="Belum ada perubahan status selama <?= $hari ?> hari">tertahan <?= (int) floor($hari / 30) ?> bulan</span><?php endif; ?>
           </td>
           <td><button type="button" class="akun-tombol" data-buka="d<?= $mid ?>">Ubah</button></td>
         </tr>
@@ -533,7 +545,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     var q = cari.value.toLowerCase().trim(), n = 0;
     baris.forEach(function (b) {
       var ok = (!q || b.dataset.cari.indexOf(q) !== -1) && (!fj.value || b.dataset.jenjang === fj.value)
-            && (!ft.value || (ft.value === 'kurang' ? b.dataset.kurang === '1' : (ft.value === 'lulus') === (b.dataset.lulus === '1')));
+            && (!ft.value || (ft.value === 'kurang' ? b.dataset.kurang === '1' : ft.value === 'tahan' ? b.dataset.tahan === '1' : (ft.value === 'lulus') === (b.dataset.lulus === '1')));
       b.hidden = !ok; if (!ok) { var d = b.nextElementSibling; if (d) d.hidden = true; }
       if (ok) n++;
     });

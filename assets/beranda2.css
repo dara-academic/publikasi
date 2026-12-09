@@ -1004,3 +1004,30 @@ a.kr-sel:hover .kr-av3 { transform: translateX(6px); }
 :root[data-theme="dark"] .b2-mitra .mitra-bulat img { height: 36px; }
 :root[data-theme="dark"] .b2-mitra a:hover, :root[data-theme="dark"] .b2-mitra a:focus-visible { background: #eef3f2; box-shadow: none; }
 :root[data-theme="dark"] .b2-mitra a:hover img, :root[data-theme="dark"] .b2-mitra a:focus-visible img { filter: none; opacity: 1; }
+
+/* ---------- JALUR PENGUNJUNG: tiga pintu sesuai kebutuhan tamu ---------- */
+.jl-pita { padding: 72px 0 8px; }
+.jl-rak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.jl-kartu { display: flex; flex-direction: column; gap: 10px; padding: 26px 26px 22px; border-radius: 22px; border: 1px solid var(--line);
+  background: var(--kartu); box-shadow: inset 0 4px 0 var(--jl-warna, var(--b2-teal)); overflow: hidden; }
+.jl-kartu.jl-kuliah { --jl-warna: #1b6f6b; }
+.jl-kartu.jl-bimbingan { --jl-warna: #b7791f; }
+.jl-kartu.jl-mitra { --jl-warna: #3e6fa3; }
+.jl-ikon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: var(--jl-warna);
+  background: color-mix(in srgb, var(--jl-warna) 12%, var(--campur)); }
+.jl-ikon .ikon { width: 24px; height: 24px; }
+.jl-kartu h3 { margin: 6px 0 0; font-family: var(--display); font-size: 20px; line-height: 1.25; color: var(--ink); }
+.jl-kartu p { margin: 0 0 8px; color: var(--b2-redup); font-size: 15px; line-height: 1.55; }
+.jl-kartu ul { list-style: none; margin: auto 0 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.jl-kartu li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line);
+  color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+.jl-kartu li:last-child a { border-bottom: 0; padding-bottom: 2px; }
+.jl-kartu li a .ikon { width: 16px; height: 16px; color: var(--jl-warna); transition: transform .2s ease; flex: none; }
+.jl-kartu li a:hover { color: var(--jl-warna); }
+.jl-kartu li a:hover .ikon { transform: translateX(3px); }
+:root[data-theme="dark"] .jl-kartu.jl-kuliah { --jl-warna: #7cc4b9; }
+:root[data-theme="dark"] .jl-kartu.jl-bimbingan { --jl-warna: #e0b866; }
+:root[data-theme="dark"] .jl-kartu.jl-mitra { --jl-warna: #8fb4de; }
+@media (max-width: 900px) { .jl-rak { grid-template-columns: 1fr; gap: 14px; } .jl-pita { padding: 56px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .jl-kartu li a .ikon { transition: none; } }
+.jl-kartu li a { min-height: 44px; }

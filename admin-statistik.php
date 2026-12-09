@@ -15,6 +15,17 @@ if ($pengguna['peran'] !== 'admin') {
 
 function ee($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 
+/* Catatan Tanya situs: kosongkan atas permintaan admin (CSRF wajib). */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'kosongkan_tanya' && csrf_sah()) {
+    hapus_catatan_tanya();
+    header('Location: /admin-statistik.php#tanya');
+    exit;
+}
+$tanya = muat_tanya();
+uasort($tanya, fn($x, $y) => [(int) $y['n'], (string) $y['z']] <=> [(int) $x['n'], (string) $x['z']]);
+$tanya_kosong = array_filter($tanya, fn($x) => ($x['h'] ?? '') === 'kosong');
+$total_tanya = array_sum(array_map(fn($x) => (int) $x['n'], $tanya));
+
 $stat = baca_statistik();
 $lihat = $unduh = $buka = [];
 foreach ($stat as $k => $v) {
@@ -229,6 +240,37 @@ function hari_pendek(string $ymd): string {
       </section>
     </div>
   <?php endif; ?>
+
+  <section class="admin-kartu" id="tanya">
+    <h2>Pertanyaan di Tanya situs</h2>
+    <?php if (!$tanya): ?><p class="admin-kosong">Belum ada pertanyaan tercatat. Pertanyaan yang diketik pengunjung di tombol Tanya akan muncul di sini.</p><?php else: ?>
+    <p class="stat-catatan"><?= number_format($total_tanya, 0, ',', '.') ?> pertanyaan dari <?= count($tanya) ?> teks berbeda. Dicatat tanpa identitas penanya.</p>
+    <div class="admin-kolom2">
+      <div>
+        <h3 class="stat-sub">Belum terjawab</h3>
+        <?php if (!$tanya_kosong): ?><p class="admin-kosong">Semua pertanyaan menemukan jawaban.</p><?php else: ?>
+        <table class="stat-tabel"><tbody>
+          <?php $i = 0; foreach ($tanya_kosong as $x): if (++$i > 20) break; ?>
+            <tr><td><?= ee($x['t']) ?> <span class="stat-kecil"><?= ee($x['z']) ?></span></td><td class="stat-n"><?= (int) $x['n'] ?></td></tr>
+          <?php endforeach; ?>
+        </tbody></table>
+        <?php endif; ?>
+      </div>
+      <div>
+        <h3 class="stat-sub">Paling sering ditanya</h3>
+        <table class="stat-tabel"><tbody>
+          <?php $i = 0; foreach ($tanya as $x): if (++$i > 20) break; ?>
+            <tr><td><?= ee($x['t']) ?><?= ($x['h'] ?? '') === 'kosong' ? ' <span class="stat-kecil">belum terjawab</span>' : '' ?></td><td class="stat-n"><?= (int) $x['n'] ?></td></tr>
+          <?php endforeach; ?>
+        </tbody></table>
+      </div>
+    </div>
+    <form method="post" class="stat-kosongkan" onsubmit="return confirm('Kosongkan semua catatan pertanyaan? Tindakan ini tidak bisa dibatalkan.');">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars(token_csrf(), ENT_QUOTES) ?>"><input type="hidden" name="aksi" value="kosongkan_tanya">
+      <button type="submit" class="akun-tombol">Kosongkan catatan</button>
+    </form>
+    <?php endif; ?>
+  </section>
 
   <p class="admin-pulang"><a href="admin.php">&larr; Kembali ke panel admin</a></p>
 </main>
