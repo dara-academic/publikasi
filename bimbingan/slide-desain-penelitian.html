@@ -850,6 +850,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   window.addEventListener('afterprint', tampil);
   window.addEventListener('load', function () {
     try { new QRCode(document.getElementById('qr'), { text: 'https://despinurdara.id/bimbingan/desain-penelitian.html', width: 260, height: 260, colorDark: '#0a5458', colorLight: '#ffffff' }); } catch (e) {}
+    /* kode QR dibaca sebagai satu gambar berlabel; gambar buatan pustaka disembunyikan dari pembaca layar */
+    (function (q) { if (!q) return; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'Kode QR ke halaman Desain Penelitian'); setTimeout(function () { q.querySelectorAll('img, canvas').forEach(function (x) { x.setAttribute('alt', ''); x.setAttribute('aria-hidden', 'true'); }); }, 60); })(document.getElementById('qr'));
   });
   function dariHash() { var h = parseInt((location.hash || '').slice(1), 10); return isNaN(h) ? 0 : h - 1; }
   window.addEventListener('hashchange', function () { var n = dariHash(); if (n !== i) ke(n); });

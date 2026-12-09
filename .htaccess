@@ -24,6 +24,11 @@ ErrorDocument 404 /404.html
 RedirectMatch 404 /\.git
 RedirectMatch 404 ^/data/
 
+# Berkas PHP yang bukan halaman: pustaka yang hanya di-require (sesi, bimbingan-inti),
+# alat migrasi database yang tidak dipakai, dan laporan kunjungan lama yang sudah
+# digantikan admin-statistik.php. Tidak perlu dibuka langsung dari peramban.
+RedirectMatch 404 ^/(sesi|bimbingan-inti|migrasi|laporan)\.php$
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
