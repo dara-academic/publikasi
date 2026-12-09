@@ -40,11 +40,29 @@ foreach (baca_statistik() as $k => $n) {
 }
 usort($per, fn($a, $b) => $b['n'] <=> $a['n']);
 
+/* Kegiatan terbaru untuk pita beranda: tiga kegiatan berfoto, terbaru dulu.
+   Hanya judul, tanggal, tempat, alamat halaman, dan foto sampul kecil. */
+$bulan = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+$kegiatan = [];
+foreach (muat_galeri() as $g) {
+    if (empty($g['foto']) || count($kegiatan) >= 3) continue;
+    $sp = $g['foto'][(int) ($g['sampul'] ?? 0)] ?? $g['foto'][0];
+    $t  = explode('-', (string) ($g['tanggal'] ?? ''));
+    $kegiatan[] = [
+        'j' => (string) $g['judul'],
+        't' => count($t) === 3 ? ((int) $t[2]) . ' ' . $bulan[(int) $t[1]] . ' ' . $t[0] : '',
+        'p' => (string) ($g['tempat'] ?? ''),
+        'u' => 'galeri.php?k=' . rawurlencode((string) $g['slug']),
+        'f' => 'unggahan/galeri/' . rawurlencode((string) $g['slug']) . '/' . rawurlencode((string) $sp['k']),
+    ];
+}
+
 $bim = muat_mhs();
 $bim_lulus = count(array_filter($bim, 'sudah_lulus'));
 echo json_encode([
     'bimbingan' => ['aktif' => count($bim) - $bim_lulus, 'lulus' => $bim_lulus],
     'materi'  => count($peta) + count($unggah),
     'unduhan' => $total,
+    'kegiatan' => $kegiatan,
     'populer' => array_slice(array_values(array_filter($per, fn($x) => $x['n'] >= 2)), 0, 5),
 ], JSON_UNESCAPED_UNICODE);

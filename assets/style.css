@@ -5301,3 +5301,5 @@ body.ak .ak-utama .section:has(.sk-rak) { padding-top: 0; }
   .sk-ringkas span { font-size: 12.5px; line-height: 1.35; }
 }
 body.ak .ak-utama .section:has(+ .section .sk-rak) { padding-bottom: 0; }
+.mk-yakin { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+:root[data-theme="dark"] .sk-saring button[aria-pressed="true"] { color: #0f1718; }

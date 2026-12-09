@@ -112,6 +112,19 @@ function simpan_pdf(array $f, string $dir, string $dasar, ?string &$galat = null
 $pesan = $_SESSION['pesan_materi'] ?? '';
 unset($_SESSION['pesan_materi']);
 $galat = '';
+$isi_nama_mk = '';
+
+/* Mata kuliah yang namanya nyaris sama (jarak ketik kecil antar slug).
+   Mengembalikan nama mata kuliah yang mirip, atau '' bila tidak ada. */
+function mk_mirip(string $nama): string {
+    $baru = slug_mk($nama);
+    if ($baru === '') return '';
+    foreach (mk_nama() as $slug => $label) {
+        $batas = max(2, (int) floor(min(strlen($baru), strlen((string) $slug)) * 0.12));
+        if (strlen($baru) < 250 && strlen((string) $slug) < 250 && levenshtein($baru, (string) $slug) <= $batas) return (string) $label;
+    }
+    return '';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_sah()) {
@@ -127,6 +140,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $galat = 'Nama mata kuliah tidak sah, pakai huruf atau angka.';
             } elseif (array_key_exists(slug_mk($nama_mk), mk_nama())) {
                 $galat = 'Mata kuliah dengan nama itu sudah ada.';
+            } elseif (($mirip = mk_mirip($nama_mk)) !== '' && empty($_POST['yakin_beda'])) {
+                /* Nama hampir sama dengan mata kuliah yang sudah ada, misalnya salah
+                   ketik satu huruf. Minta konfirmasi supaya tidak lahir kartu ganda. */
+                $galat = 'Nama ini mirip mata kuliah yang sudah ada: "' . $mirip . '". Kalau maksudnya mata kuliah itu, tidak perlu ditambah; materinya cukup diunggah ke sana. Kalau memang berbeda, centang konfirmasi lalu klik Tambah lagi.';
+                $isi_nama_mk = $nama_mk;
             } else {
                 tambah_matkul($nama_mk);
                 $_SESSION['pesan_materi'] = 'Mata kuliah "' . $nama_mk . '" ditambahkan. Sekarang bisa diisi materi.';
@@ -393,9 +411,12 @@ $jml = count($materi);
       <input type="hidden" name="aksi" value="tambah_mk">
       <label class="masuk-label" for="nama_mk">Nama mata kuliah baru</label>
       <div class="mk-tambah-baris">
-        <input class="masuk-input" id="nama_mk" name="nama_mk" type="text" maxlength="100" placeholder="Misalnya: Manajemen Talenta" required>
+        <input class="masuk-input" id="nama_mk" name="nama_mk" type="text" maxlength="100" placeholder="Misalnya: Manajemen Talenta" value="<?= ee($isi_nama_mk) ?>" required>
         <button class="masuk-tombol" type="submit">Tambah</button>
       </div>
+      <?php if ($isi_nama_mk !== ''): ?>
+        <label class="mk-yakin"><input type="checkbox" name="yakin_beda" value="1"> Ya, ini mata kuliah yang berbeda</label>
+      <?php endif; ?>
     </form>
     <?php $mk_tambahan = muat_matkul(); ?>
     <?php if ($mk_tambahan): ?>
