@@ -5294,9 +5294,10 @@ body.ada-tanya .ke-atas { bottom: 78px; right: 20px; }
   .sk-ringkas b { font-size: 24px; }
 }
 @media print { .sk-saring { display: none; } .sk-rak { grid-template-columns: 1fr; } }
-.section:has(.sk-rak) { padding-top: 0; }
+body.ak .ak-utama .section:has(.sk-rak) { padding-top: 0; }
 @media (max-width: 560px) {
   .sk-ringkas { gap: 10px; margin-bottom: 20px; }
   .sk-ringkas > div { padding: 12px 14px; }
   .sk-ringkas span { font-size: 12.5px; line-height: 1.35; }
 }
+body.ak .ak-utama .section:has(+ .section .sk-rak) { padding-bottom: 0; }
