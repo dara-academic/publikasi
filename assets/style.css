@@ -1604,7 +1604,7 @@ body.ak .ak-utama .mk-ubin p { max-width: none; }
    hanya setinggi barisnya. Di layar sentuh itu terlalu tipis untuk jempol,
    jadi diberi ruang tekan tanpa mengubah alur kalimatnya. */
 @media (max-width: 620px) {
-  .ak-utama p > a:not([class]) { display: inline-block; padding-block: 5px; }
+  .ak-utama p > a:not([class]) { display: inline; padding-block: 5px; }
 }
 
 /* ------------------------------------------------------------------
@@ -5817,3 +5817,68 @@ body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
 }
 @media (prefers-reduced-motion: reduce) { .bim-pintu a, .bm-cakupan .bm-kartu { transition: none; transform: none !important; } }
 :root[data-theme="dark"] .bm-cakupan .bm-kartu, :root[data-theme="dark"] .bpr-kartu { border-color: var(--line); }
+/* ================= GELOMBANG 1: PERBAIKAN BERSAMA (10 Des 2026) ================= */
+/* A9: ukuran teks tidak diubah otomatis oleh peramban HP */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* A1: garis tepi kartu di mode gelap mengikuti token garis, bukan putih */
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .mt-kartu, :root[data-theme="dark"] .book, :root[data-theme="dark"] .bm-kartu,
+:root[data-theme="dark"] .rs-kartu, :root[data-theme="dark"] .ws-kartu, :root[data-theme="dark"] .ak-sumber, :root[data-theme="dark"] .glos-item,
+:root[data-theme="dark"] .mk-ubin, :root[data-theme="dark"] .ak-pintu, :root[data-theme="dark"] .masuk-kartu, :root[data-theme="dark"] .prog-pil {
+  border-color: var(--line); }
+
+/* A6: warna pastel kembali ke palet (hijau toska, krem emas, abu hangat) */
+:root { --pastel-mint: #e6f1ee; --pastel-butter: #fbf3dd; --pastel-gray: #f0eee8; }
+:root[data-theme="dark"] { --pastel-mint: #12302e; --pastel-butter: #29230f; --pastel-gray: #1c2a2c; }
+.glos-tutup { border-color: rgba(27,111,107,.18); }
+.glos-tutup p { color: #2b4f4b; }
+.glos-tutup a { color: #195f5c; }
+:root[data-theme="dark"] .glos-tutup p { color: #cfe3df; }
+:root[data-theme="dark"] .glos-tutup a { color: #7cc4b9; }
+
+/* A2: jejak lokasi tidak meluber; tombol Simpan selalu terlihat */
+body.ak .ak-utama .remah { min-width: 0; flex-wrap: nowrap; }
+body.ak .ak-utama .remah > a, body.ak .ak-utama .remah > .remah-pisah { flex: none; white-space: nowrap; }
+body.ak .ak-utama .remah > .remah-kini { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ak .ak-utama .remah > .simpan-remah { flex: none; margin-left: auto; }
+body.ak .ak-utama .remah > a:not(:first-child) { flex: 0 .12 auto; min-width: 2.5em; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+body.ak .ak-utama .remah > .simpan-remah { margin-left: auto; }
+body.ak .ak-utama .remah-kini { padding-right: 12px; }
+
+/* A3: tabel lebih dari dua kolom ditumpuk jadi kartu di HP (kelas dipasang oleh cari.js) */
+@media (max-width: 640px) {
+  table.tabel-tumpuk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  table.tabel-tumpuk, table.tabel-tumpuk tbody, table.tabel-tumpuk tr, table.tabel-tumpuk td { display: block; width: 100%; }
+  table.tabel-tumpuk { border: 0 !important; background: none !important; }
+  table.tabel-tumpuk tr { margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
+  table.tabel-tumpuk td { border: 0 !important; padding: 7px 0 !important; white-space: normal !important; text-align: left !important; }
+  table.tabel-tumpuk td + td { border-top: 1px dashed var(--line) !important; }
+  table.tabel-tumpuk td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: 11.5px; font-weight: 800;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+  table.tabel-tumpuk td:first-child { font-size: 16px; font-weight: 700; color: var(--ink); }
+  table.tabel-tumpuk td:first-child::before { display: none; }
+  .dp-tabel-wadah, .tabel-wrap { overflow: visible; }
+  table.tabel-tumpuk { min-width: 0 !important; width: 100% !important; }
+  table.tabel-tumpuk tbody th { display: block; width: 100% !important; padding: 2px 0 8px !important; border: 0 !important; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .dp-tabel-wadah:has(> table.tabel-tumpuk) { border: 0; background: none; border-radius: 0; }
+  table.tabel-tumpuk tbody th + td { border-top: 1px solid var(--line) !important; }
+}
+
+/* A4: Lanjut membaca mengisi baris penuh, label hijau toska, kartu berpanah */
+body.ak .lanjut ul { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+body.ak .lanjut h2 { color: #1b6f6b; }
+:root[data-theme="dark"] body.ak .lanjut h2 { color: #7cc4b9; }
+body.ak .lanjut li { padding-right: 46px; }
+body.ak .lanjut li::after { content: "\2192"; position: absolute; right: 18px; top: 15px; font-weight: 700; color: #1b6f6b; transition: transform .18s ease; }
+body.ak .lanjut li:hover::after { transform: translateX(3px); }
+:root[data-theme="dark"] body.ak .lanjut li::after { color: #7cc4b9; }
+body.ak .container:has(> aside.lanjut) + .section { padding-top: 36px; }
+
+/* A5: ruang kosong sebelum kaki halaman dipangkas */
+body.ak .ak-halaman { padding-bottom: 24px; }
+body.ak .site-footer { margin-top: 48px; }
+body.ak .ak-utama > .section:last-child { padding-bottom: 0; }
+@media (max-width: 860px) { body.ak .ak-halaman { padding-bottom: 20px; } body.ak .site-footer { margin-top: 40px; } }
+
+/* A10: tulisan merek di kaki halaman muat di layar HP */
+.site-footer::after { font-size: clamp(26px, 9.2vw, 148px); }

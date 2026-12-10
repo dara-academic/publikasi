@@ -970,3 +970,15 @@
     terap(hitung[awal] ? awal : '');
   });
 })();
+/* Tabel lebar (lebih dari dua kolom) diberi label per sel, supaya di HP bisa ditumpuk menjadi kartu. */
+(function () {
+  [].forEach.call(document.querySelectorAll('main table'), function (t) {
+    var kepala = t.querySelectorAll('thead th');
+    if (kepala.length < 3 || t.closest('.slide, .sd-slide')) return;
+    var label = [].map.call(kepala, function (th) { return th.textContent.replace(/\s+/g, ' ').trim(); });
+    [].forEach.call(t.querySelectorAll('tbody tr'), function (tr) {
+      [].forEach.call(tr.children, function (td, i) { if (label[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', label[i]); });
+    });
+    t.classList.add('tabel-tumpuk');
+  });
+})();
