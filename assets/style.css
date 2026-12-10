@@ -5882,3 +5882,40 @@ body.ak .ak-utama > .section:last-child { padding-bottom: 0; }
 
 /* A10: tulisan merek di kaki halaman muat di layar HP */
 .site-footer::after { font-size: clamp(26px, 9.2vw, 148px); }
+/* ================= GELOMBANG 2: PERBAIKAN PER HALAMAN (10 Des 2026) ================= */
+/* linimasa review di halaman paper: simpul hijau toska, garis tegas; tegak di HP */
+.timeline { margin: 28px 0; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--kartu); overflow: visible; }
+.tl-step { min-width: 0; }
+.tl-step .dot { width: 18px; height: 18px; margin-bottom: 12px; background: #1b6f6b; box-shadow: 0 0 0 5px color-mix(in srgb, #1b6f6b 14%, transparent); }
+.tl-step.final .dot { background: #b8862b; outline: 0; box-shadow: 0 0 0 5px rgba(216,178,96,.28); }
+.tl-step:not(:last-child)::after { top: 8px; height: 2px; background: linear-gradient(90deg, #1b6f6b, color-mix(in srgb, #1b6f6b 35%, var(--line))); }
+.tl-step .tl-label { font-size: 14.5px; font-weight: 700; line-height: 1.3; padding: 0 4px; }
+.tl-step .tl-date { margin-top: 3px; font-size: 12.5px; }
+.tl-step.final .tl-label { color: #85600f; }
+:root[data-theme="dark"] .tl-step .dot { background: #7cc4b9; box-shadow: 0 0 0 5px rgba(124,196,185,.16); }
+:root[data-theme="dark"] .tl-step.final .dot { background: #e0b65e; box-shadow: 0 0 0 5px rgba(224,182,94,.2); }
+:root[data-theme="dark"] .tl-step:not(:last-child)::after { background: linear-gradient(90deg, #7cc4b9, rgba(124,196,185,.25)); }
+:root[data-theme="dark"] .tl-step.final .tl-label { color: #e0b65e; }
+@media (max-width: 640px) {
+  .timeline { flex-direction: column; gap: 0; padding: 18px 18px 6px; }
+  .tl-step { display: grid; grid-template-columns: 18px 1fr; column-gap: 14px; text-align: left; padding-bottom: 18px; }
+  .tl-step .dot { grid-row: span 2; margin: 2px 0 0; }
+  .tl-step .tl-label, .tl-step .tl-date { grid-column: 2; padding: 0; margin: 0; }
+  .tl-step:not(:last-child)::after { top: 20px; left: 8px; width: 2px; height: calc(100% - 18px); background: linear-gradient(180deg, #1b6f6b, color-mix(in srgb, #1b6f6b 30%, var(--line))); }
+  :root[data-theme="dark"] .tl-step:not(:last-child)::after { background: linear-gradient(180deg, #7cc4b9, rgba(124,196,185,.25)); }
+}
+/* keadaan kosong (Paper berjalan): kartu tenang, bukan angka raksasa 404 */
+.kosong-kartu { max-width: 720px; margin: 8px 0 0; padding: 26px 28px; border: 1px dashed color-mix(in srgb, #1b6f6b 35%, var(--line)); border-radius: 20px; background: color-mix(in srgb, #1b6f6b 4%, var(--kartu)); }
+.kosong-label { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 5px 12px 5px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #1b6f6b; background: color-mix(in srgb, #1b6f6b 10%, transparent); }
+.kosong-label svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kosong-kartu h3 { margin: 0 0 8px; font-size: 21px; line-height: 1.3; color: var(--ink); }
+.kosong-kartu p:not(.kosong-label) { margin: 0 0 14px; color: var(--ink-soft); font-size: 16px; line-height: 1.65; }
+.kosong-kartu p:last-child { margin-bottom: 0; }
+.kosong-kartu a { color: #1b6f6b; font-weight: 600; }
+:root[data-theme="dark"] .kosong-kartu { border-color: rgba(124,196,185,.3); background: rgba(124,196,185,.05); }
+:root[data-theme="dark"] .kosong-label, :root[data-theme="dark"] .kosong-kartu a { color: #7cc4b9; }
+:root[data-theme="dark"] .kosong-label { background: rgba(124,196,185,.12); }
+/* daftar "Di halaman ini" tidak ditampilkan bila halaman sudah punya deret chip lompat sendiri (Menulis per bagian) */
+body.ak .ak-utama:has(.glos-chips) .isi-hal { display: none; }
+/* ilustrasi 404 di mode gelap: warna dibalik supaya garis angka terbaca, rona hijau toska dipertahankan */
+:root[data-theme="dark"] .nf .kode-gambar img { filter: invert(.92) hue-rotate(180deg) brightness(1.05); }

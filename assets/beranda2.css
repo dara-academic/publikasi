@@ -1005,3 +1005,8 @@ a.kr-sel:hover .kr-av3 { transform: translateX(6px); }
 :root[data-theme="dark"] .b2-mitra a:hover, :root[data-theme="dark"] .b2-mitra a:focus-visible { background: #eef3f2; box-shadow: none; }
 :root[data-theme="dark"] .b2-mitra a:hover img, :root[data-theme="dark"] .b2-mitra a:focus-visible img { filter: none; opacity: 1; }
 
+/* gelombang 2: ubin tema aktif di mode gelap = rona gelap bertepi warna tema, bukan lempeng pastel terang */
+:root[data-theme="dark"] .tm-kartu[aria-selected="true"] { background: color-mix(in srgb, var(--tm) 20%, #172427); border-color: var(--tm); color: var(--ink); box-shadow: 0 22px 44px -30px color-mix(in srgb, var(--tm) 60%, transparent); }
+:root[data-theme="dark"] .tm-kartu[aria-selected="true"] .tm-ikon { color: var(--tm); background: color-mix(in srgb, var(--tm) 18%, transparent); }
+:root[data-theme="dark"] .tm-kartu[aria-selected="true"] .tm-hitung { color: var(--ink-soft); }
+:root[data-theme="dark"] .tm-kartu[aria-selected="true"]::after { background: color-mix(in srgb, var(--tm) 20%, #172427); border: solid var(--tm); border-width: 0 1px 1px 0; }

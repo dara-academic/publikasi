@@ -275,6 +275,9 @@ a{color:var(--teal)}
 .progres{position:fixed;left:0;bottom:var(--bar);height:3px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .35s ease;z-index:11}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:900px){.sesi-nav,.judul-dek{display:none}.kendali .teks{display:none}}
+/* panggung selalu di tengah layar, juga saat lebih lebar dari layar (HP) */
+.layar .panggung{position:absolute;left:50%;top:50%}
+@media (max-width:600px){.bilah{gap:8px;padding:0 10px}.bilah .merek{font-size:0;gap:0}.kendali{margin-left:auto;gap:5px}.hitung{min-width:46px}}
 @media (prefers-reduced-motion:reduce){.sl,.r{transition:none}}
 /* cetak: satu slide satu halaman, semua isi tampil */
 @media print{
@@ -807,7 +810,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function skala() {
     var w = window.innerWidth - 24, h = window.innerHeight - 56 - 24;
     var k = Math.min(w / 1280, h / 720);
-    panggung.style.transform = 'scale(' + k + ')';
+    panggung.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
   }
   function tampil() {
     slide.forEach(function (s, n) {
