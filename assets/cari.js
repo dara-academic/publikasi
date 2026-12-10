@@ -821,6 +821,8 @@
   fetch('../materi-ringkas.php', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
     (d && d.tambahan || []).forEach(function (t) {
       if (!t || !t.slug || !(t.jml > 0)) return;
+      /* mata kuliah yang sudah punya ubin sendiri di rak semester tidak diulang */
+      if (document.querySelector('.mk-ubin[href="' + t.slug + '.html"]')) return;
       var a = document.createElement('a');
       a.className = 'mk-ubin'; a.href = '../mata-kuliah.php?mk=' + encodeURIComponent(t.slug);
       a.setAttribute('data-semester', d.sem_ini || '');
