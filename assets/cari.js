@@ -858,7 +858,7 @@
 (function () {
   var wadah = document.querySelector('.ak-halaman');
   var main = wadah && wadah.querySelector('main.ak-utama');
-  if (!main || document.querySelector('.paper-body, .admin-band, .masuk-panggung, .mk-rak, .glos-item')) return;
+  if (!main || document.querySelector('.paper-body, .admin-band, .masuk-panggung, .mk-rak, .glos-item, .tj-tata')) return;
   var lewati = /^(Lanjut membaca|Tanya jawab|Rujukan)$/i;
   var judul = Array.prototype.filter.call(main.querySelectorAll('h2'), function (h) {
     return !h.closest('aside, .lanjut, .dp-rujukan, .sr-only, .hal-hero') && !h.classList.contains('sr-only') && !lewati.test(h.textContent.trim());

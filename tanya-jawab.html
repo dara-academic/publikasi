@@ -31,7 +31,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=f2033a2b">
+<link rel="stylesheet" href="assets/style.css?v=3e246feb">
 
 <script type="application/ld+json">{
  "@context": "https://schema.org",
@@ -226,155 +226,242 @@
   <nav class="remah" aria-label="Jejak lokasi"><a href="index.html">Beranda</a><span class="remah-pisah">&rsaquo;</span><span class="remah-kini">Tanya Jawab</span></nav>
   <section class="section">
     <div class="container">
-      <header class="hal-hero">
+      <header class="hal-hero glos-hero">
       <p class="kicker">Tanya jawab</p>
       <h1>Tanya jawab publikasi</h1>
       <p class="hal-lead">15 pertanyaan yang paling sering diajukan tentang publikasi, dengan contoh dari paper di situs ini.</p>
+      <aside class="glos-acak tj-acak" data-glos-acak hidden>
+        <p class="glos-acak-label">Pertanyaan acak</p>
+        <a class="glos-acak-judul" href="#"></a>
+        <p class="glos-acak-isi"></p>
+        <button type="button" class="glos-acak-lagi">Pertanyaan lain</button>
+      </aside>
     </header>
     </div>
   </section>
 
   <div class="container glos-wrap">
-    <div class="glos-tool">
+    <div class="glos-tata tj-tata">
+      <aside class="glos-rel" aria-label="Telusuri tanya jawab">
+        <p class="glos-rel-judul">Telusuri</p>
+        <div class="glos-tool">
       <div class="glos-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
-        <input id="glos-cari" type="search" placeholder="Cari pertanyaan, misalnya APC atau major revision" aria-label="Cari pertanyaan" autocomplete="off">
+        <input id="glos-cari" type="search" placeholder="Cari pertanyaan" aria-label="Cari pertanyaan" autocomplete="off">
+        <kbd class="glos-kbd" aria-hidden="true">/</kbd>
         <button id="glos-hapus" type="button" aria-label="Hapus pencarian">&times;</button>
       </div>
-      <p id="glos-hitung" class="glos-hitung">15 pertanyaan</p>
+      <p id="glos-hitung" class="glos-hitung" aria-live="polite">15 pertanyaan</p>
     </div>
-
-    <nav class="glos-chips" aria-label="Lompat ke kelompok pertanyaan">
-        <a class="glos-chip" href="#biaya">Biaya dan akses</a>
-        <a class="glos-chip" href="#review">Menghadapi hasil review</a>
-        <a class="glos-chip" href="#proses">Lama proses dan tata cara</a>
-        <a class="glos-chip" href="#jurnal">Memilih jurnal</a>
-        <a class="glos-chip" href="#paper">Menyiapkan paper</a>
-    </nav>
+        <nav class="glos-chips" aria-label="Lompat ke kelompok pertanyaan">
+          <a class="glos-chip" href="#biaya" data-warna="1"><span class="glos-chip-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M15.5 14.5h2"/></svg></span><span class="glos-chip-teks">Biaya dan akses</span><b class="glos-chip-jml">2</b></a>
+          <a class="glos-chip" href="#review" data-warna="2"><span class="glos-chip-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4"/></svg></span><span class="glos-chip-teks">Menghadapi hasil review</span><b class="glos-chip-jml">4</b></a>
+          <a class="glos-chip" href="#proses" data-warna="3"><span class="glos-chip-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span class="glos-chip-teks">Lama proses dan tata cara</span><b class="glos-chip-jml">3</b></a>
+          <a class="glos-chip" href="#jurnal" data-warna="4"><span class="glos-chip-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20"/><path d="M8.5 7.5h7M8.5 11h5"/></svg></span><span class="glos-chip-teks">Memilih jurnal</span><b class="glos-chip-jml">4</b></a>
+          <a class="glos-chip" href="#paper" data-warna="5"><span class="glos-chip-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M13.5 6.5l3 3"/></svg></span><span class="glos-chip-teks">Menyiapkan paper</span><b class="glos-chip-jml">2</b></a>
+        </nav>
+        <div class="tj-rel-ekstra">
+          <p class="glos-rel-judul glos-rel-abjad">Pencarian cepat</p>
+          <div class="tj-cepat" role="group" aria-label="Pencarian cepat">
+            <button type="button" data-q="APC" aria-pressed="false">APC</button>
+            <button type="button" data-q="major revision" aria-pressed="false">major revision</button>
+            <button type="button" data-q="desk reject" aria-pressed="false">desk reject</button>
+            <button type="button" data-q="predator" aria-pressed="false">predator</button>
+            <button type="button" data-q="Q1" aria-pressed="false">Q1</button>
+            <button type="button" data-q="SINTA" aria-pressed="false">SINTA</button>
+            <button type="button" data-q="etika" aria-pressed="false">etika</button>
+          </div>
+          <div class="tj-aksi">
+            <button type="button" class="tj-bukasemua" aria-pressed="false">Buka semua jawaban</button>
+            <a class="tj-kirim" href="#kontak">Kirim pertanyaan lain</a>
+          </div>
+        </div>
+      </aside>
+      <div class="glos-isi">
 
     <p id="glos-kosong" class="glos-kosong" hidden>Tidak ada pertanyaan yang cocok. Coba kata kunci yang lebih pendek, atau kirimkan pertanyaan Anda lewat tautan di bawah.</p>
 
-      <section class="tj-grup" id="biaya">
-        <h2>Biaya dan akses</h2>
-        <details class="tj-item" data-cari="apakah terbit di jurnal scopus harus bayar? tidak. ini salah paham yang paling sering membuat orang mundur sebelum mencoba. dari tujuh karya di situs ini, enam paper scopus dan satu jurnal sinta, hanya satu yang mengeluarkan biaya apc . enam sisanya nol rupiah. ada empat model akses jurnal dan hanya satu yang mewajibkan penulis membayar. dua paper di sini terbit lewat jalur berlangganan, satu lewat jalur hibrida tanpa membayar, dan tiga lewat jurnal akses terbuka yang memang tidak memungut biaya sama sekali. ">
-          <summary>Apakah terbit di jurnal Scopus harus bayar?</summary>
+      <section class="tj-grup glos-group" id="biaya" data-warna="1">
+        <header class="glos-kepala">
+          <span class="glos-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M15.5 14.5h2"/></svg></span>
+          <div><p class="glos-no">Kelompok 1 dari 5 &middot; 2 pertanyaan</p><h2>Biaya dan akses</h2></div>
+        </header>
+        <details class="tj-item" id="tanya-apakah-terbit-di-jurnal-scopus-harus" data-cari="apakah terbit di jurnal scopus harus bayar? tidak. ini salah paham yang paling sering membuat orang mundur sebelum mencoba. dari tujuh karya di situs ini, enam paper scopus dan satu jurnal sinta, hanya satu yang mengeluarkan biaya apc . enam sisanya nol rupiah. ada empat model akses jurnal dan hanya satu yang mewajibkan penulis membayar. dua paper di sini terbit lewat jalur berlangganan, satu lewat jalur hibrida tanpa membayar, dan tiga lewat jurnal akses terbuka yang memang tidak memungut biaya sama sekali. ">
+          <summary><span class="tj-no" aria-hidden="true">01</span><span class="tj-tanya">Apakah terbit di jurnal Scopus harus bayar?</span></summary>
           <div class="tj-jawab">
             <p>Tidak. Ini salah paham yang paling sering membuat orang mundur sebelum mencoba. Dari tujuh karya di situs ini, enam paper Scopus dan satu jurnal SINTA, <strong>hanya satu yang mengeluarkan biaya APC</strong>. Enam sisanya nol rupiah.</p><p>Ada empat model akses jurnal dan hanya satu yang mewajibkan penulis membayar. Dua paper di sini terbit lewat jalur berlangganan, satu lewat jalur hibrida tanpa membayar, dan tiga lewat jurnal akses terbuka yang memang tidak memungut biaya sama sekali.</p>
-            <p class="tj-lanjut"><a href="panduan-jurnal.html">Baca empat model akses jurnal &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="panduan-jurnal.html">Baca empat model akses jurnal &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="kalau akses terbuka, bukankah pasti bayar? tidak selalu. ada kelompok jurnal yang biayanya sudah ditanggung lembaga penyelenggaranya, biasanya universitas, kementerian, atau penerbitnya sendiri. artikelnya terbuka bagi siapa saja, sementara penulis tidak diminta sepeser pun. jurnal semacam ini memang tidak selalu muncul di hasil pencarian teratas, jadi harus dicari dengan sengaja. tiga karya di situs ini terbit lewat jalur itu. ">
-          <summary>Kalau akses terbuka, bukankah pasti bayar?</summary>
+        <details class="tj-item" id="tanya-kalau-akses-terbuka-bukankah-pasti-bayar" data-cari="kalau akses terbuka, bukankah pasti bayar? tidak selalu. ada kelompok jurnal yang biayanya sudah ditanggung lembaga penyelenggaranya, biasanya universitas, kementerian, atau penerbitnya sendiri. artikelnya terbuka bagi siapa saja, sementara penulis tidak diminta sepeser pun. jurnal semacam ini memang tidak selalu muncul di hasil pencarian teratas, jadi harus dicari dengan sengaja. tiga karya di situs ini terbit lewat jalur itu. ">
+          <summary><span class="tj-no" aria-hidden="true">02</span><span class="tj-tanya">Kalau akses terbuka, bukankah pasti bayar?</span></summary>
           <div class="tj-jawab">
             <p>Tidak selalu. Ada kelompok jurnal yang biayanya sudah ditanggung lembaga penyelenggaranya, biasanya universitas, kementerian, atau penerbitnya sendiri. Artikelnya terbuka bagi siapa saja dan penulis tidak dikenai biaya.</p><p>Jurnal semacam ini memang tidak selalu muncul di hasil pencarian teratas, jadi harus dicari dengan sengaja. Tiga karya di situs ini terbit lewat jalur itu.</p>
-            <p class="tj-lanjut"><a href="glosarium.html#biaya">Lihat penjelasan istilahnya &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="glosarium.html#biaya">Lihat penjelasan istilahnya &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
       </section>
 
-      <section class="tj-grup" id="review">
-        <h2>Menghadapi hasil review</h2>
-        <details class="tj-item" data-cari="paper saya dapat major revision. apakah itu tanda akan ditolak? bukan. major revision berarti paper dinilai punya potensi, tetapi ada persoalan mendasar yang harus dibereskan lebih dulu. papernya akan dinilai ulang setelah anda merevisi. menerima major revision dua kali berturut-turut pun masih wajar. paper evidence-based hrm di situs ini melewati dua ronde major revision, baru kemudian satu ronde minor, sebelum akhirnya diterima. ">
-          <summary>Paper saya dapat major revision. Apakah itu tanda akan ditolak?</summary>
+      <section class="tj-grup glos-group" id="review" data-warna="2">
+        <header class="glos-kepala">
+          <span class="glos-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4"/></svg></span>
+          <div><p class="glos-no">Kelompok 2 dari 5 &middot; 4 pertanyaan</p><h2>Menghadapi hasil review</h2></div>
+        </header>
+        <details class="tj-item" id="tanya-paper-saya-dapat-major-revision-apakah" data-cari="paper saya dapat major revision. apakah itu tanda akan ditolak? bukan. major revision berarti paper dinilai punya potensi, tetapi ada persoalan mendasar yang harus dibereskan lebih dulu. papernya akan dinilai ulang setelah anda merevisi. menerima major revision dua kali berturut-turut pun masih wajar. paper evidence-based hrm di situs ini melewati dua ronde major revision, baru kemudian satu ronde minor, sebelum akhirnya diterima. ">
+          <summary><span class="tj-no" aria-hidden="true">03</span><span class="tj-tanya">Paper saya dapat major revision. Apakah itu tanda akan ditolak?</span></summary>
           <div class="tj-jawab">
             <p>Bukan. Major revision berarti paper dinilai punya potensi, tetapi ada persoalan mendasar yang harus dibereskan lebih dulu. Papernya akan dinilai ulang setelah Anda merevisi.</p><p>Menerima major revision dua kali berturut-turut pun masih wajar. Paper Evidence-based HRM di situs ini melewati dua ronde major revision, baru kemudian satu ronde minor, sebelum akhirnya diterima.</p>
-            <p class="tj-lanjut"><a href="scopus/ebhrm-ai-governance.html">Lihat kasusnya &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="scopus/ebhrm-ai-governance.html">Lihat kasusnya &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="satu reviewer merekomendasikan ditolak. apakah masih ada harapan? masih, selama editor belum menolak. keputusan akhir ada di tangan editor. pada paper burnout latency di situs ini, satu reviewer terang-terangan merekomendasikan reject dengan kritik yang menyakitkan. editornya memperlakukan rekomendasi itu sebagai major revision dan mengundang penulis merevisi. papernya kini terbit di jurnal q1. ">
-          <summary>Satu reviewer merekomendasikan ditolak. Apakah masih ada harapan?</summary>
+        <details class="tj-item" id="tanya-satu-reviewer-merekomendasikan-ditolak-apakah-masih" data-cari="satu reviewer merekomendasikan ditolak. apakah masih ada harapan? masih, selama editor belum menolak. keputusan akhir ada di tangan editor. pada paper burnout latency di situs ini, satu reviewer terang-terangan merekomendasikan reject dengan kritik yang menyakitkan. editornya memperlakukan rekomendasi itu sebagai major revision dan mengundang penulis merevisi. papernya kini terbit di jurnal q1. ">
+          <summary><span class="tj-no" aria-hidden="true">04</span><span class="tj-tanya">Satu reviewer merekomendasikan ditolak. Apakah masih ada harapan?</span></summary>
           <div class="tj-jawab">
             <p>Masih, selama editor belum menolak. Keputusan akhir ada di tangan editor.</p><p>Pada paper burnout latency di situs ini, satu reviewer terang-terangan merekomendasikan reject dengan kritik yang menyakitkan. Editornya memperlakukan rekomendasi itu sebagai major revision dan mengundang penulis merevisi. Papernya kini terbit di jurnal Q1.</p>
-            <p class="tj-lanjut"><a href="scopus/burnout-latency-ijoa.html">Baca kasus dari reject ke accepted &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="scopus/burnout-latency-ijoa.html">Baca kasus dari reject ke accepted &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="dua reviewer memberi saran yang saling bertentangan. harus menuruti yang mana? anda tidak wajib menuruti keduanya. pilih satu, lalu jelaskan alasannya dengan sopan di surat jawaban reviewer. ini benar-benar terjadi pada paper cogent psychology di situs ini. satu reviewer meminta bagian keterbatasan diletakkan sebelum kesimpulan, reviewer lain memintanya setelah kesimpulan. penulis memilih satu dan menjelaskan alasannya, dan papernya diterima. ">
-          <summary>Dua reviewer memberi saran yang saling bertentangan. Harus menuruti yang mana?</summary>
+        <details class="tj-item" id="tanya-dua-reviewer-memberi-saran-yang-saling" data-cari="dua reviewer memberi saran yang saling bertentangan. harus menuruti yang mana? anda tidak wajib menuruti keduanya. pilih satu, lalu jelaskan alasannya dengan sopan di surat jawaban reviewer. ini benar-benar terjadi pada paper cogent psychology di situs ini. satu reviewer meminta bagian keterbatasan diletakkan sebelum kesimpulan, reviewer lain memintanya setelah kesimpulan. penulis memilih satu dan menjelaskan alasannya, dan papernya diterima. ">
+          <summary><span class="tj-no" aria-hidden="true">05</span><span class="tj-tanya">Dua reviewer memberi saran yang saling bertentangan. Harus menuruti yang mana?</span></summary>
           <div class="tj-jawab">
             <p>Anda tidak wajib menuruti keduanya. Pilih satu, lalu jelaskan alasannya dengan sopan di surat jawaban reviewer.</p><p>Ini terjadi pada paper Cogent Psychology di situs ini. Satu reviewer meminta bagian keterbatasan diletakkan sebelum kesimpulan, reviewer lain memintanya setelah kesimpulan. Penulis memilih satu dan menjelaskan alasannya, dan papernya diterima.</p>
-            <p class="tj-lanjut"><a href="lesson-learned.html">Lihat delapan pelajaran lainnya &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="lesson-learned.html">Lihat delapan pelajaran lainnya &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="paper saya kena desk reject. apa yang harus dilakukan? jangan langsung merombak isinya. desk reject biasanya bukan soal mutu riset, melainkan soal kecocokan cakupan, bahasa yang belum layak baca, atau format yang tidak mengikuti pedoman jurnal. periksa dulu apakah topik anda memang masuk dalam cakupan jurnal itu. kalau tidak, memindahkan paper ke jurnal yang lebih cocok sering lebih berhasil daripada menulis ulang. ">
-          <summary>Paper saya kena desk reject. Apa yang harus dilakukan?</summary>
+        <details class="tj-item" id="tanya-paper-saya-kena-desk-reject-apa" data-cari="paper saya kena desk reject. apa yang harus dilakukan? jangan langsung merombak isinya. desk reject biasanya bukan soal mutu riset, melainkan soal kecocokan cakupan, bahasa yang belum layak baca, atau format yang tidak mengikuti pedoman jurnal. periksa dulu apakah topik anda memang masuk dalam cakupan jurnal itu. kalau tidak, memindahkan paper ke jurnal yang lebih cocok sering lebih berhasil daripada menulis ulang. ">
+          <summary><span class="tj-no" aria-hidden="true">06</span><span class="tj-tanya">Paper saya kena desk reject. Apa yang harus dilakukan?</span></summary>
           <div class="tj-jawab">
             <p>Jangan langsung merombak isinya. Desk reject biasanya bukan soal mutu riset. Yang lebih sering jadi penyebab adalah cakupan yang tidak cocok, bahasa yang belum layak baca, atau format yang tidak mengikuti pedoman jurnal.</p><p>Periksa dulu apakah topik Anda memang masuk dalam cakupan jurnal itu. Kalau tidak, memindahkan paper ke jurnal yang lebih cocok sering lebih berhasil daripada menulis ulang.</p>
-            <p class="tj-lanjut"><a href="panduan-jurnal.html">Pelajari cara memilih jurnal &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="panduan-jurnal.html">Pelajari cara memilih jurnal &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
       </section>
 
-      <section class="tj-grup" id="proses">
-        <h2>Lama proses dan tata cara</h2>
-        <details class="tj-item" data-cari="berapa lama biasanya dari submit sampai terbit? sangat berbeda antar jurnal, dan itu bukan cerminan mutu paper anda. di situs ini rentangnya sangat lebar. yang tercepat diterima dalam lima minggu, yang terlama menempuh lima ronde review selama hampir setahun. yang perlu disiapkan mentalnya adalah masa menunggu keputusan pertama. pada paper evidence-based hrm, paper diserahkan 11 november dan keputusan pertama baru datang 2 maret, hampir empat bulan tanpa kabar apa pun. itu normal. ">
-          <summary>Berapa lama biasanya dari submit sampai terbit?</summary>
+      <section class="tj-grup glos-group" id="proses" data-warna="3">
+        <header class="glos-kepala">
+          <span class="glos-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+          <div><p class="glos-no">Kelompok 3 dari 5 &middot; 3 pertanyaan</p><h2>Lama proses dan tata cara</h2></div>
+        </header>
+        <details class="tj-item" id="tanya-berapa-lama-biasanya-dari-submit-sampai" data-cari="berapa lama biasanya dari submit sampai terbit? sangat berbeda antar jurnal, dan itu bukan cerminan mutu paper anda. di situs ini rentangnya sangat lebar. yang tercepat diterima dalam lima minggu, yang terlama menempuh lima ronde review selama hampir setahun. yang perlu disiapkan mentalnya adalah masa menunggu keputusan pertama. pada paper evidence-based hrm, paper diserahkan 11 november dan keputusan pertama baru datang 2 maret, hampir empat bulan tanpa kabar apa pun. itu normal. ">
+          <summary><span class="tj-no" aria-hidden="true">07</span><span class="tj-tanya">Berapa lama biasanya dari submit sampai terbit?</span></summary>
           <div class="tj-jawab">
             <p>Sangat berbeda antar jurnal, dan itu bukan cerminan mutu paper Anda. Di situs ini rentangnya sangat lebar. Yang tercepat diterima dalam lima minggu, yang terlama menempuh lima ronde review selama hampir setahun.</p><p>Yang perlu disiapkan mentalnya adalah masa menunggu keputusan pertama. Pada paper Evidence-based HRM, paper diserahkan 11 November dan keputusan pertama baru datang 2 Maret, hampir empat bulan tanpa kabar apa pun. Itu normal.</p>
-            <p class="tj-lanjut"><a href="proses-review.html">Lihat paper yang sedang berjalan &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="proses-review.html">Lihat paper yang sedang berjalan &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="berapa lama sebaiknya menunggu sebelum menanyakan status paper ke editor? periksa dulu sistem penyerahan jurnalnya. hampir semua penerbit besar menampilkan status paper secara langsung, jadi anda tidak perlu bertanya hanya untuk mengetahui posisinya. kalau statusnya tidak bergerak sama sekali lebih dari empat bulan, barulah wajar mengirim surat singkat dan sopan kepada editor. menanyakan sebelum itu biasanya tidak mempercepat apa pun. ">
-          <summary>Berapa lama sebaiknya menunggu sebelum menanyakan status paper ke editor?</summary>
+        <details class="tj-item" id="tanya-berapa-lama-sebaiknya-menunggu-sebelum-menanyakan" data-cari="berapa lama sebaiknya menunggu sebelum menanyakan status paper ke editor? periksa dulu sistem penyerahan jurnalnya. hampir semua penerbit besar menampilkan status paper secara langsung, jadi anda tidak perlu bertanya hanya untuk mengetahui posisinya. kalau statusnya tidak bergerak sama sekali lebih dari empat bulan, barulah wajar mengirim surat singkat dan sopan kepada editor. menanyakan sebelum itu biasanya tidak mempercepat apa pun. ">
+          <summary><span class="tj-no" aria-hidden="true">08</span><span class="tj-tanya">Berapa lama sebaiknya menunggu sebelum menanyakan status paper ke editor?</span></summary>
           <div class="tj-jawab">
             <p>Periksa dulu sistem penyerahan jurnalnya. Hampir semua penerbit besar menampilkan status paper secara langsung, jadi Anda tidak perlu bertanya hanya untuk mengetahui posisinya.</p><p>Kalau statusnya tidak bergerak sama sekali lebih dari empat bulan, barulah wajar mengirim surat singkat dan sopan kepada editor. Menanyakan sebelum itu biasanya tidak mempercepat apa pun.</p>
-            <p class="tj-lanjut"><a href="glosarium.html#penilaian">Pahami istilah proses penilaian &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="glosarium.html#penilaian">Pahami istilah proses penilaian &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="apakah boleh menyerahkan paper ke dua jurnal sekaligus? tidak boleh. menyerahkan paper yang sama ke lebih dari satu jurnal pada waktu bersamaan melanggar etika penerbitan, dan hampir semua jurnal meminta anda menyatakan secara tertulis bahwa paper tidak sedang dinilai di tempat lain. kalau ketahuan, paper bisa ditarik dari kedua jurnal dan catatannya melekat pada nama anda. tunggu keputusan satu jurnal selesai lebih dulu. ">
-          <summary>Apakah boleh menyerahkan paper ke dua jurnal sekaligus?</summary>
+        <details class="tj-item" id="tanya-apakah-boleh-menyerahkan-paper-ke-dua" data-cari="apakah boleh menyerahkan paper ke dua jurnal sekaligus? tidak boleh. menyerahkan paper yang sama ke lebih dari satu jurnal pada waktu bersamaan melanggar etika penerbitan, dan hampir semua jurnal meminta anda menyatakan secara tertulis bahwa paper tidak sedang dinilai di tempat lain. kalau ketahuan, paper bisa ditarik dari kedua jurnal dan catatannya melekat pada nama anda. tunggu keputusan satu jurnal selesai lebih dulu. ">
+          <summary><span class="tj-no" aria-hidden="true">09</span><span class="tj-tanya">Apakah boleh menyerahkan paper ke dua jurnal sekaligus?</span></summary>
           <div class="tj-jawab">
             <p>Tidak boleh. Menyerahkan paper yang sama ke lebih dari satu jurnal pada waktu bersamaan melanggar etika penerbitan, dan hampir semua jurnal meminta Anda menyatakan secara tertulis bahwa paper tidak sedang dinilai di tempat lain.</p><p>Kalau ketahuan, paper bisa ditarik dari kedua jurnal dan catatannya melekat pada nama Anda. Tunggu keputusan satu jurnal selesai lebih dulu.</p>
-            <p class="tj-lanjut"><a href="glosarium.html#etika">Baca istilah etika penerbitan &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="glosarium.html#etika">Baca istilah etika penerbitan &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
       </section>
 
-      <section class="tj-grup" id="jurnal">
-        <h2>Memilih jurnal</h2>
-        <details class="tj-item" data-cari="bagaimana cara tahu sebuah jurnal predator atau bukan? ada sepuluh tanda yang bisa diperiksa, dan empat langkah verifikasi yang semuanya gratis dan tidak sampai sepuluh menit. tanda yang paling mudah dikenali: mengajak lewat email dengan pujian berlebihan, menjanjikan terbit dalam hitungan hari, biaya yang baru disebut setelah paper diterima, dan ruang lingkup yang mencakup semua bidang sekaligus. ">
-          <summary>Bagaimana cara tahu sebuah jurnal predator atau bukan?</summary>
+      <section class="tj-grup glos-group" id="jurnal" data-warna="4">
+        <header class="glos-kepala">
+          <span class="glos-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20"/><path d="M8.5 7.5h7M8.5 11h5"/></svg></span>
+          <div><p class="glos-no">Kelompok 4 dari 5 &middot; 4 pertanyaan</p><h2>Memilih jurnal</h2></div>
+        </header>
+        <details class="tj-item" id="tanya-bagaimana-cara-tahu-sebuah-jurnal-predator" data-cari="bagaimana cara tahu sebuah jurnal predator atau bukan? ada sepuluh tanda yang bisa diperiksa, dan empat langkah verifikasi yang semuanya gratis dan tidak sampai sepuluh menit. tanda yang paling mudah dikenali: mengajak lewat email dengan pujian berlebihan, menjanjikan terbit dalam hitungan hari, biaya yang baru disebut setelah paper diterima, dan ruang lingkup yang mencakup semua bidang sekaligus. ">
+          <summary><span class="tj-no" aria-hidden="true">10</span><span class="tj-tanya">Bagaimana cara tahu sebuah jurnal predator atau bukan?</span></summary>
           <div class="tj-jawab">
             <p>Ada sepuluh tanda yang bisa diperiksa, dan empat langkah verifikasi yang semuanya gratis dan tidak sampai sepuluh menit.</p><p>Tanda yang paling mudah dikenali ada empat. Mengajak lewat email dengan pujian berlebihan. Menjanjikan terbit dalam hitungan hari. Biayanya baru disebut setelah paper diterima. Ruang lingkupnya mencakup semua bidang sekaligus.</p>
-            <p class="tj-lanjut"><a href="panduan-jurnal.html">Lihat sepuluh tanda dan cara memeriksanya &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="panduan-jurnal.html">Lihat sepuluh tanda dan cara memeriksanya &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="apa bedanya q1, q2, q3, q4, dan bagaimana mengeceknya? kuartil adalah pembagian jurnal dalam satu bidang menjadi empat kelompok berdasarkan tingkat pengutipannya. q1 adalah seperempat teratas, q4 seperempat terbawah. dua hal yang sering keliru dipahami. satu jurnal bisa punya kuartil berbeda di bidang yang berbeda, jadi sebutkan sekalian kategorinya. dan kuartil berubah setiap tahun. periksa langsung di scimagojr.com, jangan mengandalkan klaim di situs jurnalnya. ">
-          <summary>Apa bedanya Q1, Q2, Q3, Q4, dan bagaimana mengeceknya?</summary>
+        <details class="tj-item" id="tanya-apa-bedanya-q1-q2-q3-q4" data-cari="apa bedanya q1, q2, q3, q4, dan bagaimana mengeceknya? kuartil adalah pembagian jurnal dalam satu bidang menjadi empat kelompok berdasarkan tingkat pengutipannya. q1 adalah seperempat teratas, q4 seperempat terbawah. dua hal yang sering keliru dipahami. satu jurnal bisa punya kuartil berbeda di bidang yang berbeda, jadi sebutkan sekalian kategorinya. dan kuartil berubah setiap tahun. periksa langsung di scimagojr.com, jangan mengandalkan klaim di situs jurnalnya. ">
+          <summary><span class="tj-no" aria-hidden="true">11</span><span class="tj-tanya">Apa bedanya Q1, Q2, Q3, Q4, dan bagaimana mengeceknya?</span></summary>
           <div class="tj-jawab">
             <p>Kuartil adalah pembagian jurnal dalam satu bidang menjadi empat kelompok berdasarkan tingkat pengutipannya. Q1 adalah seperempat teratas, Q4 seperempat terbawah.</p><p>Dua hal yang sering keliru dipahami. Satu jurnal bisa punya kuartil berbeda di bidang yang berbeda, jadi sebutkan sekalian kategorinya. Dan kuartil berubah setiap tahun. Periksa langsung di scimagojr.com, jangan mengandalkan klaim di situs jurnalnya.</p>
-            <p class="tj-lanjut"><a href="panduan-jurnal.html">Baca cara membaca kuartil &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="panduan-jurnal.html">Baca cara membaca kuartil &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="lebih baik jurnal nasional sinta atau langsung internasional? yang lebih penting adalah apakah jurnal itu menjalankan telaah sejawat yang sungguhan. jurnal nasional yang baik punya tiga peran penting. ia tempat berlatih dengan tekanan yang lebih terkelola. ia menjangkau pembaca yang tepat, karena riset tentang kebijakan indonesia sering lebih berdampak bila dibaca pembuat kebijakan indonesia. dan sebagian jenjang karier memang mensyaratkannya. ">
-          <summary>Lebih baik jurnal nasional SINTA atau langsung internasional?</summary>
+        <details class="tj-item" id="tanya-lebih-baik-jurnal-nasional-sinta-atau" data-cari="lebih baik jurnal nasional sinta atau langsung internasional? yang lebih penting adalah apakah jurnal itu menjalankan telaah sejawat yang sungguhan. jurnal nasional yang baik punya tiga peran penting. ia tempat berlatih dengan tekanan yang lebih terkelola. ia menjangkau pembaca yang tepat, karena riset tentang kebijakan indonesia sering lebih berdampak bila dibaca pembuat kebijakan indonesia. dan sebagian jenjang karier memang mensyaratkannya. ">
+          <summary><span class="tj-no" aria-hidden="true">12</span><span class="tj-tanya">Lebih baik jurnal nasional SINTA atau langsung internasional?</span></summary>
           <div class="tj-jawab">
             <p>Pertanyaannya bukan nasional atau internasional, tetapi apakah jurnal itu menjalankan telaah yang sungguhan.</p><p>Jurnal nasional yang baik punya tiga peran yang tidak tergantikan. Ia tempat berlatih dengan tekanan yang lebih terkelola. Ia menjangkau pembaca yang tepat, karena riset tentang kebijakan Indonesia sering lebih berdampak bila dibaca pembuat kebijakan Indonesia. Dan sebagian jenjang karier memang mensyaratkannya.</p>
-            <p class="tj-lanjut"><a href="sinta/index.html">Lihat contoh paper SINTA 2 &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="sinta/index.html">Lihat contoh paper SINTA 2 &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="sampel saya kecil. apakah tetap bisa tembus jurnal q1? bisa. paper kerja hibrida di situs ini hanya memakai sepuluh informan dan terbit di jurnal q1. reviewer memang menyoroti keterbatasan sampelnya, tetapi papernya tetap lolos. kuncinya dua hal. klaim kontribusinya harus proporsional dengan bukti yang anda punya, dan keterbatasannya diakui terbuka. yang tidak bisa ditawar adalah kejelasan kerangka teori dan transparansi prosedur. ">
-          <summary>Sampel saya kecil. Apakah tetap bisa tembus jurnal Q1?</summary>
+        <details class="tj-item" id="tanya-sampel-saya-kecil-apakah-tetap-bisa" data-cari="sampel saya kecil. apakah tetap bisa tembus jurnal q1? bisa. paper kerja hibrida di situs ini hanya memakai sepuluh informan dan terbit di jurnal q1. reviewer memang menyoroti keterbatasan sampelnya, tetapi papernya tetap lolos. kuncinya dua hal. klaim kontribusinya harus proporsional dengan bukti yang anda punya, dan keterbatasannya diakui terbuka. yang tidak bisa ditawar adalah kejelasan kerangka teori dan transparansi prosedur. ">
+          <summary><span class="tj-no" aria-hidden="true">13</span><span class="tj-tanya">Sampel saya kecil. Apakah tetap bisa tembus jurnal Q1?</span></summary>
           <div class="tj-jawab">
             <p>Bisa. Paper kerja hibrida di situs ini hanya memakai sepuluh informan dan terbit di jurnal Q1. Reviewer memang menyoroti keterbatasan sampelnya, tetapi papernya tetap lolos.</p><p>Kuncinya dua hal. Klaim kontribusinya harus proporsional dengan bukti yang Anda punya, dan keterbatasannya diakui terbuka. Yang tidak bisa ditawar adalah kejelasan kerangka teori dan transparansi prosedur.</p>
-            <p class="tj-lanjut"><a href="scopus/hybrid-work-jwam.html">Baca bedah papernya &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="scopus/hybrid-work-jwam.html">Baca bedah papernya &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
       </section>
 
-      <section class="tj-grup" id="paper">
-        <h2>Menyiapkan paper</h2>
-        <details class="tj-item" data-cari="bagian mana yang paling sering ditegur reviewer? bagian diskusi atau pembahasan. ini keluhan nomor satu di seluruh dokumen review yang ada di situs ini. kesalahan yang paling sering terjadi adalah menulis pembahasan sebagai pengulangan hasil, atau menyandarkannya hanya pada satu sampai dua rujukan. pembahasan adalah tempat temuan anda diadu dengan temuan orang lain, jadi siapkan bagian ini sejak awal. ">
-          <summary>Bagian mana yang paling sering ditegur reviewer?</summary>
+      <section class="tj-grup glos-group" id="paper" data-warna="5">
+        <header class="glos-kepala">
+          <span class="glos-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M13.5 6.5l3 3"/></svg></span>
+          <div><p class="glos-no">Kelompok 5 dari 5 &middot; 2 pertanyaan</p><h2>Menyiapkan paper</h2></div>
+        </header>
+        <details class="tj-item" id="tanya-bagian-mana-yang-paling-sering-ditegur" data-cari="bagian mana yang paling sering ditegur reviewer? bagian diskusi atau pembahasan. ini keluhan nomor satu di seluruh dokumen review yang ada di situs ini. kesalahan yang paling sering terjadi adalah menulis pembahasan sebagai pengulangan hasil, atau menyandarkannya hanya pada satu sampai dua rujukan. pembahasan adalah tempat temuan anda diadu dengan temuan orang lain, jadi siapkan bagian ini sejak awal. ">
+          <summary><span class="tj-no" aria-hidden="true">14</span><span class="tj-tanya">Bagian mana yang paling sering ditegur reviewer?</span></summary>
           <div class="tj-jawab">
             <p>Bagian diskusi atau pembahasan. Ini keluhan nomor satu di seluruh dokumen review yang ada di situs ini.</p><p>Kesalahan yang paling sering terjadi adalah menulis pembahasan sebagai pengulangan hasil, atau menyandarkannya hanya pada satu sampai dua rujukan. Pembahasan adalah tempat temuan Anda diadu dengan temuan orang lain, jadi siapkan bagian ini sejak awal.</p>
-            <p class="tj-lanjut"><a href="tips.html">Lihat lima kesalahan yang paling sering ditegur &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="tips.html">Lihat lima kesalahan yang paling sering ditegur &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
-        <details class="tj-item" data-cari="apakah pernyataan etika riset benar-benar wajib? wajib, dan ini yang paling sering dilupakan penulis pemula. editor higher education, skills and work-based learning menyatakan terus terang bahwa jurnalnya tidak menerbitkan paper yang tidak dapat membuktikan kesesuaian dengan kebijakan etik institusi. siapkan keterangan ethical review sejak menyusun bagian metode, jangan menunggu diminta saat revisi. ">
-          <summary>Apakah pernyataan etika riset wajib?</summary>
+        <details class="tj-item" id="tanya-apakah-pernyataan-etika-riset-wajib" data-cari="apakah pernyataan etika riset benar-benar wajib? wajib, dan ini yang paling sering dilupakan penulis pemula. editor higher education, skills and work-based learning menyatakan terus terang bahwa jurnalnya tidak menerbitkan paper yang tidak dapat membuktikan kesesuaian dengan kebijakan etik institusi. siapkan keterangan ethical review sejak menyusun bagian metode, jangan menunggu diminta saat revisi. ">
+          <summary><span class="tj-no" aria-hidden="true">15</span><span class="tj-tanya">Apakah pernyataan etika riset wajib?</span></summary>
           <div class="tj-jawab">
             <p>Wajib, dan ini yang paling sering dilupakan penulis pemula. Editor Higher Education, Skills and Work-Based Learning menyatakan terus terang bahwa jurnalnya tidak menerbitkan paper yang tidak dapat membuktikan kesesuaian dengan kebijakan etik institusi.</p><p>Siapkan keterangan ethical review sejak menyusun bagian metode, jangan menunggu diminta saat revisi.</p>
-            <p class="tj-lanjut"><a href="tips.html">Ambil daftar periksa sebelum submit &rarr;</a></p>
+            <div class="tj-kaki">
+              <p class="tj-lanjut"><a href="tips.html">Ambil daftar periksa sebelum submit &rarr;</a></p>
+              <button type="button" class="tj-salin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Salin tautan</span></button>
+            </div>
           </div>
         </details>
       </section>
@@ -393,6 +480,8 @@
         <p>Batasan ini disebutkan agar tidak ada yang menunggu jawaban yang tidak akan datang.</p>
       </div>
     </section>
+      </div>
+    </div>
   </div>
 
   <div class="container"></div>
@@ -506,31 +595,157 @@ document.addEventListener('keydown', function (e) {
 });
 
 (function () {
+  /* Tanya jawab: cari dengan sorotan (jawaban yang cocok terbuka sendiri), pencarian cepat,
+     buka/tutup semua, kelompok aktif saat digulir, salin tautan per pertanyaan,
+     dan pertanyaan acak di kepala halaman. */
   var kotak = document.getElementById('glos-cari');
+  if (!kotak) return;
   var kosong = document.getElementById('glos-kosong');
   var hitung = document.getElementById('glos-hitung');
   var items = [].slice.call(document.querySelectorAll('.tj-item'));
   var grup = [].slice.call(document.querySelectorAll('.tj-grup'));
-  if (!kotak) return;
+  var chips = [].slice.call(document.querySelectorAll('.glos-chip'));
+  var cepat = [].slice.call(document.querySelectorAll('.tj-cepat button'));
+  var bukaSemua = document.querySelector('.tj-bukasemua');
+  var bagian = function (el) { return [el.querySelector('.tj-tanya')].concat([].slice.call(el.querySelectorAll('.tj-jawab > p:not(.tj-lanjut)'))); };
+  var asli = items.map(function (el) { return bagian(el).map(function (b) { return b.innerHTML; }); });
+
+  function sorot(akar, q) {
+    var jalan = document.createTreeWalker(akar, NodeFilter.SHOW_TEXT, null), simpul = [], n;
+    while ((n = jalan.nextNode())) simpul.push(n);
+    simpul.forEach(function (t) {
+      var teks = t.nodeValue, kecil = teks.toLowerCase(), i = kecil.indexOf(q);
+      if (i < 0) return;
+      var frag = document.createDocumentFragment(), awal = 0;
+      while (i >= 0) {
+        frag.appendChild(document.createTextNode(teks.slice(awal, i)));
+        var m = document.createElement('mark'); m.textContent = teks.slice(i, i + q.length); frag.appendChild(m);
+        awal = i + q.length; i = kecil.indexOf(q, awal);
+      }
+      frag.appendChild(document.createTextNode(teks.slice(awal)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+
   function saring() {
-    var q = kotak.value.trim().toLowerCase();
-    var tampil = 0;
-    items.forEach(function (el) {
+    var q = kotak.value.trim().toLowerCase(), tampil = 0;
+    items.forEach(function (el, k) {
       var cocok = !q || el.getAttribute('data-cari').indexOf(q) !== -1;
       el.hidden = !cocok;
+      bagian(el).forEach(function (b, j) { b.innerHTML = asli[k][j]; });
+      if (cocok && q.length > 1) {
+        bagian(el).forEach(function (b) { sorot(b, q); });
+        if (!el.open) { el.open = true; el.setAttribute('data-otomatis', ''); }
+      } else if (el.hasAttribute('data-otomatis')) {
+        el.open = false; el.removeAttribute('data-otomatis');
+      }
       if (cocok) tampil++;
     });
     grup.forEach(function (g) {
-      g.hidden = !g.querySelector('.tj-item:not([hidden])');
+      var n = g.querySelectorAll('.tj-item:not([hidden])').length;
+      g.hidden = n === 0;
+      var chip = document.querySelector('.glos-chip[href="#' + g.id + '"]');
+      if (chip) { chip.querySelector('.glos-chip-jml').textContent = n; chip.classList.toggle('glos-chip-nol', n === 0); }
     });
+    cepat.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-q').toLowerCase() === q)); });
     kosong.hidden = tampil !== 0;
     hitung.textContent = q ? tampil + ' pertanyaan cocok' : items.length + ' pertanyaan';
+    perbaruiTombol();
   }
-  kotak.addEventListener('input', saring);
-  document.getElementById('glos-hapus').addEventListener('click', function () {
-    kotak.value = ''; saring(); kotak.focus();
+
+  function perbaruiTombol() {
+    if (!bukaSemua) return;
+    var terlihat = items.filter(function (el) { return !el.hidden; });
+    var semua = terlihat.length && terlihat.every(function (el) { return el.open; });
+    bukaSemua.textContent = semua ? 'Tutup semua jawaban' : 'Buka semua jawaban';
+    bukaSemua.setAttribute('aria-pressed', String(!!semua));
+  }
+
+  var isiKolom = document.querySelector('.glos-isi');
+  function keAtas() { if (isiKolom && isiKolom.getBoundingClientRect().top < 0) isiKolom.scrollIntoView({ block: 'start' }); }
+  kotak.addEventListener('input', function () { saring(); keAtas(); });
+  kotak.addEventListener('keydown', function (e) { if (e.key === 'Escape' && kotak.value) { e.stopPropagation(); kotak.value = ''; saring(); } });
+  document.getElementById('glos-hapus').addEventListener('click', function () { kotak.value = ''; saring(); kotak.focus(); });
+  cepat.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var q = b.getAttribute('data-q');
+      kotak.value = kotak.value.trim().toLowerCase() === q.toLowerCase() ? '' : q;
+      saring(); keAtas();
+    });
   });
+  if (bukaSemua) bukaSemua.addEventListener('click', function () {
+    var buka = bukaSemua.getAttribute('aria-pressed') !== 'true';
+    items.forEach(function (el) { if (!el.hidden) { el.open = buka; el.removeAttribute('data-otomatis'); } });
+    perbaruiTombol();
+  });
+  items.forEach(function (el) {
+    el.addEventListener('toggle', function () { if (!el.open) el.removeAttribute('data-otomatis'); perbaruiTombol(); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); kotak.focus(); kotak.select();
+  });
+
+  /* kelompok aktif saat digulir */
+  if ('IntersectionObserver' in window) {
+    var terlihat = {};
+    var io = new IntersectionObserver(function (entri) {
+      entri.forEach(function (x) { terlihat[x.target.id] = x.isIntersecting; });
+      var aktif = grup.filter(function (g) { return terlihat[g.id] && !g.hidden; })[0];
+      chips.forEach(function (c) {
+        var ya = !!aktif && c.getAttribute('href') === '#' + aktif.id;
+        c.classList.toggle('aktif', ya);
+        if (ya) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-120px 0px -55% 0px' });
+    grup.forEach(function (g) { io.observe(g); });
+  }
+
+  function tandai(id) {
+    items.forEach(function (el) { el.classList.toggle('glos-sasaran', el.id === id); });
+    var el = document.getElementById(id);
+    if (el) { el.hidden = false; el.open = true; }
+  }
+
+  /* salin tautan pertanyaan */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.tj-salin');
+    if (!b) return;
+    var id = b.closest('.tj-item').id, url = location.href.split('#')[0] + '#' + id;
+    try { history.replaceState(null, '', '#' + id); } catch (er) {}
+    tandai(id);
+    var label = b.querySelector('span');
+    var beres = function () { b.classList.add('tersalin'); label.textContent = 'Tautan disalin'; setTimeout(function () { b.classList.remove('tersalin'); label.textContent = 'Salin tautan'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(beres, beres); else beres();
+  });
+
+  /* pertanyaan acak */
+  var acak = document.querySelector('[data-glos-acak]');
+  if (acak) {
+    var judul = acak.querySelector('.glos-acak-judul'), isi = acak.querySelector('.glos-acak-isi'), kini = -1;
+    var pilih = function () {
+      var k; do { k = Math.floor(Math.random() * items.length); } while (k === kini && items.length > 1);
+      kini = k;
+      var el = items[k], p = el.querySelector('.tj-jawab > p').textContent.trim();
+      judul.textContent = el.querySelector('.tj-tanya').textContent.trim();
+      judul.setAttribute('href', '#' + el.id);
+      isi.textContent = p.length > 140 ? p.slice(0, p.lastIndexOf(' ', 140)) + ' ...' : p;
+    };
+    pilih(); acak.hidden = false;
+    acak.querySelector('.glos-acak-lagi').addEventListener('click', pilih);
+    judul.addEventListener('click', function () {
+      if (kotak.value) { kotak.value = ''; saring(); }
+      tandai(judul.getAttribute('href').slice(1));
+    });
+  }
+
   saring();
+  if (/^#tanya-/.test(location.hash) && document.getElementById(location.hash.slice(1))) {
+    tandai(location.hash.slice(1));
+    document.getElementById(location.hash.slice(1)).scrollIntoView();
+  }
 })();
 document.querySelectorAll('.backlink').forEach(function (a) {
   a.addEventListener('click', function (e) {
@@ -542,7 +757,7 @@ document.querySelectorAll('.backlink').forEach(function (a) {
   });
 });
 </script>
-<script src="assets/cari.js?v=b4aba1aa" defer></script>
+<script src="assets/cari.js?v=53550a8b" defer></script>
 <script src="assets/tanya.js?v=932a49b0" defer></script>
 </body>
 </html>

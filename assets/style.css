@@ -5626,3 +5626,63 @@ body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
 .glos-group[data-warna="4"], .glos-chip[data-warna="4"] { --gw: #85600f; }
 :root[data-theme="dark"] .bt-kartu small, :root[data-theme="dark"] .glos-acak-label { color: #e0b65e; }
 :root[data-theme="dark"] .glos-group[data-warna="4"], :root[data-theme="dark"] .glos-chip[data-warna="4"] { --gw: #e0b65e; }
+/* ---------- TANYA JAWAB: TELUSUR LEBIH ENAK (10 Des 2026) ---------- */
+.tj-acak .glos-acak-judul { font-size: 19px; line-height: 1.35; }
+.tj-tata .tj-grup { margin: 0 0 48px; }
+.tj-tata .tj-item { position: relative; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  overflow: visible; scroll-margin-top: 96px; transition: border-color .2s ease, box-shadow .2s ease; }
+.tj-tata .tj-item:hover { border-color: color-mix(in srgb, var(--gw) 40%, var(--line)); }
+.tj-tata .tj-item[open] { border-color: color-mix(in srgb, var(--gw) 45%, var(--line));
+  box-shadow: inset 4px 0 0 var(--gw), 0 18px 34px -28px rgba(15,76,92,.55); }
+.tj-tata .tj-item > summary { display: flex; align-items: flex-start; gap: 14px; padding: 16px 58px 16px 18px; color: var(--ink); border-radius: 16px; }
+.tj-tata .tj-item > summary:hover { background: transparent; }
+.tj-tata .tj-item > summary:hover .tj-tanya { color: var(--gw); }
+.tj-tata .tj-item > summary::after { right: 24px; top: 28px; border-color: var(--ink-muted); }
+.tj-tata .tj-item[open] > summary::after { top: 32px; border-color: var(--gw); }
+.tj-no { flex: none; min-width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  font-variant-numeric: tabular-nums; color: var(--gw); background: color-mix(in srgb, var(--gw) 12%, transparent); transition: background .2s ease, color .2s ease; }
+.tj-tata .tj-item[open] .tj-no { color: #fff; background: var(--gw); }
+:root[data-theme="dark"] .tj-tata .tj-item[open] .tj-no { color: #0f1718; }
+.tj-tanya { flex: 1; min-width: 0; padding-top: 5px; font-size: 16.5px; font-weight: 700; line-height: 1.45; transition: color .15s ease; }
+.tj-tata .tj-jawab { padding: 0 26px 18px 66px; border-top: 0; }
+.tj-tata .tj-jawab p { font-size: 15px; line-height: 1.72; margin-top: 10px; }
+.tj-kaki { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.tj-tata .tj-kaki .tj-lanjut { margin: 0; }
+.tj-tata .tj-lanjut a { color: var(--gw); }
+.tj-salin { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink-muted); cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+.tj-salin svg { width: 15px; height: 15px; }
+.tj-salin:hover, .tj-salin.tersalin { color: var(--gw); border-color: var(--gw); }
+.tj-item mark { background: rgba(216,178,96,.42); color: inherit; border-radius: 3px; padding: 0 1px; }
+:root[data-theme="dark"] .tj-item mark { background: rgba(224,182,94,.35); }
+.tj-tata .tj-item.glos-sasaran { border-color: var(--gw); box-shadow: inset 4px 0 0 var(--gw), 0 0 0 3px color-mix(in srgb, var(--gw) 22%, transparent); }
+.tj-cepat { display: flex; flex-wrap: wrap; gap: 6px; }
+.tj-cepat button { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.tj-cepat button:hover { border-color: #1b6f6b; color: #1b6f6b; }
+.tj-cepat button[aria-pressed="true"] { background: #1b6f6b; border-color: #1b6f6b; color: #fff; }
+:root[data-theme="dark"] .tj-cepat button:hover { border-color: #7cc4b9; color: #7cc4b9; }
+:root[data-theme="dark"] .tj-cepat button[aria-pressed="true"] { background: #7cc4b9; border-color: #7cc4b9; color: #0f1718; }
+.tj-aksi { display: grid; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.tj-bukasemua { font: inherit; font-size: 13.5px; font-weight: 700; padding: 9px 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--accent-dark); }
+.tj-bukasemua:hover { border-color: var(--accent-dark); }
+.tj-kirim { display: block; text-align: center; font-size: 13.5px; font-weight: 700; padding: 9px 12px; border-radius: 12px;
+  background: #1b6f6b; color: #fff; text-decoration: none; }
+.tj-kirim:hover { background: #15524f; }
+:root[data-theme="dark"] .tj-kirim { background: #7cc4b9; color: #0f1718; }
+.tj-tata .tj-kontak { margin-top: 10px; }
+@media (max-width: 999px) {
+  .tj-rel-ekstra { display: none; }
+  .tj-tata .tj-item { scroll-margin-top: 220px; }
+}
+@media (max-width: 640px) {
+  .tj-tata .tj-item > summary { gap: 12px; padding: 14px 46px 14px 14px; }
+  .tj-tata .tj-item > summary::after { right: 20px; top: 25px; }
+  .tj-tata .tj-item[open] > summary::after { top: 29px; }
+  .tj-no { min-width: 30px; height: 30px; border-radius: 10px; font-size: 12px; }
+  .tj-tanya { font-size: 16px; padding-top: 4px; }
+  .tj-tata .tj-jawab { padding: 0 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .tj-tata .tj-item, .tj-no, .tj-tanya { transition: none; } }
+@media print { .tj-salin, .tj-rel-ekstra { display: none !important; } .tj-tata .tj-jawab { padding: 0 0 8pt; } }
