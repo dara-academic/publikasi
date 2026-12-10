@@ -938,3 +938,35 @@
     });
   });
 })();
+/* ------------------------------------------------------------------
+   Saring tahun pada rak karya: setiap wadah [data-saring-tahun] yang anaknya
+   bertanda data-tahun mendapat deretan tombol tahun. Tombol dibangun dari data,
+   jadi tahun baru ikut muncul sendiri. Pilihan tersimpan di alamat (?tahun=).
+   ------------------------------------------------------------------ */
+(function () {
+  var rak = [].slice.call(document.querySelectorAll('[data-saring-tahun]'));
+  if (!rak.length) return;
+  var awal = (location.search.match(/[?&]tahun=(\d{4})/) || [])[1] || '';
+  rak.forEach(function (r) {
+    var butir = [].slice.call(r.querySelectorAll(':scope > [data-tahun]'));
+    var hitung = {};
+    butir.forEach(function (b) { var t = b.getAttribute('data-tahun'); hitung[t] = (hitung[t] || 0) + 1; });
+    var tahun = Object.keys(hitung).sort().reverse();
+    if (tahun.length < 2) return;
+    var jenis = r.getAttribute('data-saring-tahun') || 'karya';
+    var bar = document.createElement('div');
+    bar.className = 'ks-tahun saring-tahun';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Saring ' + jenis + ' menurut tahun');
+    var tb = function (t, label, n) { return '<button type="button" data-th="' + t + '" aria-pressed="false">' + label + '<b>' + n + '</b></button>'; };
+    bar.innerHTML = tb('', 'Semua', butir.length) + tahun.map(function (t) { return tb(t, t, hitung[t]); }).join('');
+    r.parentNode.insertBefore(bar, r);
+    var tombol = [].slice.call(bar.querySelectorAll('button'));
+    function terap(t) {
+      butir.forEach(function (b) { b.hidden = !!t && b.getAttribute('data-tahun') !== t; });
+      tombol.forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-th') === t)); });
+    }
+    tombol.forEach(function (x) { x.addEventListener('click', function () { terap(x.getAttribute('data-th')); }); });
+    terap(hitung[awal] ? awal : '');
+  });
+})();

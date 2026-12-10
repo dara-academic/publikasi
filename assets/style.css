@@ -5713,3 +5713,8 @@ body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
 @media (max-width: 999px) { .kolab-saring { top: 98px; } }
 @media (max-width: 640px) { .kolab-saring { top: 92px; padding: 8px; gap: 8px; } .ks-hasil { display: none; } .ks-cari { flex-basis: 100%; } }
 @media print { .kolab-saring { display: none !important; } }
+/* ---------- RAK KARYA: SARING TAHUN (10 Des 2026) ---------- */
+.saring-tahun { margin: 4px 0 18px; padding-bottom: 2px; }
+[data-saring-tahun] > [hidden] { display: none !important; }
+.karya-tahun { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--ink-muted); }
+@media print { .saring-tahun { display: none !important; } }
