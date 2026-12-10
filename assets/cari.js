@@ -982,3 +982,120 @@
     t.classList.add('tabel-tumpuk');
   });
 })();
+
+/* ------------------------------------------------------------------
+   Halaman mata kuliah (gelombang 3): panel samping berisi kemajuan belajar
+   dan lompat ke pertemuan, penanda nomor pertemuan yang terlewati, dan
+   satu tanda "Baru" bila seluruh materi mata kuliah itu baru.
+   Dibangun ulang saat materi unggahan masuk atau tab semester berganti.
+   ------------------------------------------------------------------ */
+(function () {
+  var cocok = location.pathname.match(/\/mata-kuliah\/([a-z0-9\-]+)\.html$/);
+  if (!cocok || cocok[1] === 'index') return;
+  var wrap = document.querySelector('main .glos-wrap');
+  if (!wrap || !wrap.querySelector('.tl')) return;
+  var kepala = wrap.querySelector('.section-head');
+  wrap.classList.add('mk-tata');
+
+  var panel = document.createElement('aside');
+  panel.className = 'mk-panel';
+  panel.setAttribute('aria-label', 'Navigasi materi');
+  panel.innerHTML = '<div class="mkp-blok mkp-maju"></div>' +
+    '<div class="mkp-blok mkp-lompat-blok"><p class="mkp-judul">Lompat ke pertemuan</p><nav class="mkp-lompat" aria-label="Lompat ke pertemuan"></nav></div>';
+  var maju = panel.querySelector('.mkp-maju');
+  var progres = wrap.querySelector('.materi-progres');
+  if (progres) maju.appendChild(progres); else maju.remove();
+  var kuis = document.querySelector('main aside.lanjut a[href*="kuis.html"]');
+  if (kuis) {
+    var bk = document.createElement('div'); bk.className = 'mkp-blok';
+    var ak = document.createElement('a'); ak.className = 'mkp-kuis'; ak.href = kuis.getAttribute('href');
+    ak.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span></span>';
+    ak.querySelector('span').textContent = kuis.textContent;
+    bk.appendChild(ak); panel.appendChild(bk);
+  }
+  var nav = panel.querySelector('.mkp-lompat');
+
+  function nomor(li) {
+    var t = ((li.querySelector('.tl-no') || {}).textContent || '').trim();
+    var x = /^P(\d+)$/.exec(t); return x ? +x[1] : null;
+  }
+  function terlihat(li) { var p = li.closest('.sem-panel'); return !p || !p.hidden; }
+  function labelJeda(a, b) { return a === b ? 'P' + a : (b - a === 1 ? 'P' + a + ' dan P' + b : 'P' + a + ' sampai P' + b); }
+  var pengamat = null;
+
+  function bangun() {
+    if (kepala && panel.previousElementSibling !== kepala) kepala.after(panel);
+    else if (!kepala && !panel.parentNode) wrap.insertBefore(panel, wrap.firstChild);
+
+    /* nomor pertemuan yang terlewati */
+    [].forEach.call(wrap.querySelectorAll('.tl-jeda'), function (e) { e.remove(); });
+    [].forEach.call(wrap.querySelectorAll('.tl'), function (ol) {
+      var lalu = null;
+      [].slice.call(ol.children).forEach(function (li) {
+        if (!li.classList.contains('tl-butir')) return;
+        var n = nomor(li);
+        if (lalu !== null && n !== null && n - lalu > 1) {
+          var j = document.createElement('li'); j.className = 'tl-jeda';
+          j.textContent = 'Tidak ada materi untuk ' + labelJeda(lalu + 1, n - 1);
+          ol.insertBefore(j, li);
+        }
+        if (n !== null) lalu = n;
+      });
+      /* seluruh materi baru: tanda per butir disembunyikan, cukup satu di judul */
+      var butir = ol.querySelectorAll(':scope > .tl-butir');
+      var baru = ol.querySelectorAll(':scope > .tl-butir .tanda-baru');
+      ol.classList.toggle('tl-semua-baru', butir.length > 1 && baru.length === butir.length);
+    });
+    var semua = wrap.querySelector('.tl-semua-baru');
+    var h2 = kepala && kepala.querySelector('h2');
+    if (semua && h2 && !h2.querySelector('.mkp-baru')) {
+      var contoh = semua.querySelector('.tanda-baru');
+      var t = document.createElement('span'); t.className = 'tanda-baru mkp-baru'; t.textContent = 'Semua materi baru';
+      if (contoh && contoh.getAttribute('data-baru-hingga')) t.setAttribute('data-baru-hingga', contoh.getAttribute('data-baru-hingga'));
+      h2.appendChild(t);
+    }
+
+    /* lompat ke pertemuan */
+    nav.innerHTML = '';
+    var daftar = [].filter.call(wrap.querySelectorAll('.tl-butir'), terlihat);
+    var sudah = {};
+    daftar.forEach(function (li, i) {
+      var n = nomor(li);
+      if (!li.id) {
+        var dasar = n !== null ? 'pertemuan-' + n : 'materi-' + (i + 1), id = dasar, k = 2;
+        while (document.getElementById(id)) id = dasar + '-' + (k++);
+        li.id = id;
+      }
+      var label = ((li.querySelector('.tl-no') || {}).textContent || String(i + 1)).trim();
+      if (sudah[label]) { if (!li.classList.contains('tl-selesai')) sudah[label].classList.remove('selesai'); return; }
+      var a = document.createElement('a');
+      sudah[label] = a;
+      a.href = '#' + li.id;
+      a.textContent = ((li.querySelector('.tl-no') || {}).textContent || String(i + 1)).trim();
+      var judul = li.querySelector('.tl-teks b'); if (judul) a.title = judul.textContent;
+      if (li.classList.contains('tl-selesai')) a.classList.add('selesai');
+      nav.appendChild(a);
+    });
+    panel.querySelector('.mkp-lompat-blok').hidden = daftar.length < 2;
+
+    /* sorot pertemuan yang sedang dibaca */
+    if (pengamat) pengamat.disconnect();
+    if ('IntersectionObserver' in window && daftar.length > 1) {
+      pengamat = new IntersectionObserver(function (isi) {
+        isi.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var label = ((e.target.querySelector('.tl-no') || {}).textContent || '').trim();
+          [].forEach.call(nav.children, function (a) { a.classList.toggle('kini', a === sudah[label]); });
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      daftar.forEach(function (li) { pengamat.observe(li); });
+    }
+  }
+
+  bangun();
+  document.addEventListener('materi:terpasang', function () { setTimeout(bangun, 0); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.sem-tab')) setTimeout(bangun, 0);
+    else if (e.target.closest('.tl-butir .pk-unduh')) setTimeout(bangun, 60);
+  });
+})();
