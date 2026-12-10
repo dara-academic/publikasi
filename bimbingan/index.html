@@ -17,7 +17,7 @@
 <link rel="icon" href="../assets/favicon.svg?v=e5aa5466" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6cab7011">
 <link rel="manifest" href="/site.webmanifest?v=4c52ff1e">
-<link rel="stylesheet" href="../assets/style.css?v=81a542b8">
+<link rel="stylesheet" href="../assets/style.css?v=9b911341">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://despinurdara.id/"}, {"@type": "ListItem", "position": 2, "name": "Mengajar", "item": "https://despinurdara.id/mengajar.html"}, {"@type": "ListItem", "position": 3, "name": "Membimbing karya ilmiah, dari skripsi sampai disertasi", "item": "https://despinurdara.id/bimbingan/"}]}</script>
@@ -110,7 +110,7 @@
     <div class="container">
       <div class="section-head"><h2>Monitoring bimbingan</h2></div>
       <p>Status bimbingan tiap mahasiswa S1, S2, dan S3 diperbarui langsung oleh Dr. Dara dan tampil di papan monitoring.</p>
-      <div class="bim-cta">
+      <div class="bim-pusat">
         <a class="cta-monitor" href="progres.php">
           <span class="cta-monitor-ikon" aria-hidden="true"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
           <span class="cta-monitor-teks">
@@ -119,10 +119,10 @@
           </span>
           <span class="cta-monitor-panah" aria-hidden="true">&rarr;</span>
         </a>
-      </div>
-      <div class="pd-pintu">
-        <a href="panduan.html"><b>Panduan mahasiswa bimbingan</b><span>Alur bimbingan, cara daftar akun, dan aturan.</span></a>
-        <a href="daftar.php"><b>Daftar akun</b><span>Untuk mahasiswa bimbingan baru, dengan NIM.</span></a>
+        <div class="pd-pintu bim-pintu">
+          <a href="panduan.html"><span class="bp-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg></span><span class="bp-teks"><b>Panduan mahasiswa bimbingan</b><span>Alur bimbingan, cara daftar akun, dan aturan.</span></span><span class="bp-panah" aria-hidden="true">&rarr;</span></a>
+          <a href="daftar.php"><span class="bp-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M15 20c0-3-2.7-5.5-6-5.5S3 17 3 20"/><path d="M19 8v6M16 11h6"/></svg></span><span class="bp-teks"><b>Daftar akun</b><span>Untuk mahasiswa bimbingan baru, dengan NIM.</span></span><span class="bp-panah" aria-hidden="true">&rarr;</span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -130,58 +130,59 @@
 
   <div class="container glos-wrap">
     <div class="section-head"><h2>Cakupan bimbingan</h2></div>
-    <div class="bm-grid">
-        <div class="bm-kartu">
-          <span class="bm-jenjang">Sarjana (S1)</span>
+    <div class="bm-grid bm-cakupan">
+        <div class="bm-kartu" data-jenjang="s1">
+          <span class="bm-kepala"><span class="bm-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="bm-jenjang">Sarjana (S1)</span></span>
           <h3>Skripsi</h3>
           <p>Pembimbingan skripsi mahasiswa Program Studi Manajemen, termasuk kelas Rekognisi Pembelajaran Lampau bagi peserta dari kalangan aparatur.</p>
         </div>
-        <div class="bm-kartu">
-          <span class="bm-jenjang">Sarjana (S1)</span>
+        <div class="bm-kartu" data-jenjang="s1">
+          <span class="bm-kepala"><span class="bm-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span><span class="bm-jenjang">Sarjana (S1)</span></span>
           <h3>Praktik Kerja Lapangan</h3>
           <p>Pembimbingan PKL, mulai dari penentuan tempat sampai penyusunan laporan akhir.</p>
         </div>
-        <div class="bm-kartu">
-          <span class="bm-jenjang">Sarjana (S1)</span>
+        <div class="bm-kartu" data-jenjang="s1">
+          <span class="bm-kepala"><span class="bm-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="bm-jenjang">Sarjana (S1)</span></span>
           <h3>Pembimbing Akademik</h3>
           <p>Pendampingan rencana studi dan perkembangan akademik mahasiswa sepanjang masa kuliah.</p>
         </div>
-        <div class="bm-kartu">
-          <span class="bm-jenjang">Magister (S2)</span>
+        <div class="bm-kartu" data-jenjang="s2">
+          <span class="bm-kepala"><span class="bm-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20"/><path d="M8.5 7.5h7M8.5 11h5"/></svg></span><span class="bm-jenjang">Magister (S2)</span></span>
           <h3>Tesis</h3>
           <p>Keanggotaan komisi pembimbing tesis pada Program Studi Manajemen Pascasarjana.</p>
         </div>
-        <div class="bm-kartu">
-          <span class="bm-jenjang">Doktor (S3)</span>
+        <div class="bm-kartu" data-jenjang="s3">
+          <span class="bm-kepala"><span class="bm-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg></span><span class="bm-jenjang">Doktor (S3)</span></span>
           <h3>Disertasi</h3>
           <p>Co-Promotor pada Program Studi Doktor Ilmu Manajemen, mendampingi penyusunan disertasi bersama Promotor.</p>
         </div>
     </div>
 
     <div class="section-head"><h2>Aturan bimbingan</h2></div>
-    <article class="prose">
-      <p>Tujuan bimbingan adalah kemampuan menulis mahasiswa. Karena itu umpan balik selalu menyebutkan letak masalah dan alasannya, tanpa teks pengganti untuk disalin. Mahasiswa yang paham letak kesalahannya bisa memperbaikinya sendiri di naskah berikutnya.</p>
-      <p>Pertemuan tatap muka digunakan untuk membahas isinya: kerangka berpikir, ketepatan metode, dan kekuatan argumen. Format, ejaan, dan sitasi sebaiknya sudah rapi sebelum bertemu. Kalau hal itu baru dibereskan di ruang bimbingan, waktu pertemuan habis untuk pekerjaan yang bisa diselesaikan sendiri.</p>
-      <p>Keputusan akademik, termasuk penilaian kelayakan sebuah naskah untuk maju ke tahap berikutnya, sepenuhnya berada di tangan dosen pembimbing. Tidak ada alat bantu apa pun yang menggantikan pertimbangan itu.</p>
-    </article>
+    <div class="bim-prinsip">
+      <div class="bpr-kartu"><span class="bpr-kepala"><span class="bpr-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></span><span class="bpr-no">01</span></span><b>Umpan balik</b><p>Tujuan bimbingan adalah kemampuan menulis mahasiswa. Karena itu umpan balik selalu menyebutkan letak masalah dan alasannya, tanpa teks pengganti untuk disalin. Mahasiswa yang paham letak kesalahannya bisa memperbaikinya sendiri di naskah berikutnya.</p></div>
+      <div class="bpr-kartu"><span class="bpr-kepala"><span class="bpr-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="3"/><circle cx="16.5" cy="8.5" r="3"/><path d="M2.5 19.5c.6-3 2.8-4.7 5.5-4.7 1.6 0 3 .6 4 1.7 1-1.1 2.4-1.7 4-1.7 2.7 0 4.9 1.7 5.5 4.7"/></svg></span><span class="bpr-no">02</span></span><b>Pertemuan tatap muka</b><p>Pertemuan tatap muka digunakan untuk membahas isinya: kerangka berpikir, ketepatan metode, dan kekuatan argumen. Format, ejaan, dan sitasi sebaiknya sudah rapi sebelum bertemu. Kalau hal itu baru dibereskan di ruang bimbingan, waktu pertemuan habis untuk pekerjaan yang bisa diselesaikan sendiri.</p></div>
+      <div class="bpr-kartu"><span class="bpr-kepala"><span class="bpr-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-8.5 8.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg></span><span class="bpr-no">03</span></span><b>Keputusan akademik</b><p>Keputusan akademik, termasuk penilaian kelayakan sebuah naskah untuk maju ke tahap berikutnya, sepenuhnya berada di tangan dosen pembimbing. Tidak ada alat bantu apa pun yang menggantikan pertimbangan itu.</p></div>
+    </div>
 
     <div class="section-head" id="panduan-penulisan"><h2>Panduan penulisan resmi</h2></div>
-    <article class="prose">
+    <div class="bim-dokumen"><span class="bd-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg><small>PDF</small></span><div class="bd-teks">
       <p>Panduan penulisan tesis yang berlaku di Fakultas Ekonomi dan Bisnis Universitas Negeri Jakarta, ditetapkan lewat Surat Keputusan Dekan. Isinya mencakup ketentuan proposal tesis dan susunan tesis dari bagian awal sampai bagian akhir. Ada juga ketentuan umum penulisan: sampul, jenis huruf, margin, spasi, penomoran halaman, serta tata cara kutipan dan daftar pustaka yang mengikuti gaya American Psychological Association.</p>
       <p>Panduan ini mengatur penulisan tesis jenjang magister. Ketentuan untuk skripsi dan disertasi diatur terpisah dan belum dimuat di sini. Dokumen ini milik Fakultas Ekonomi UNJ, ditampilkan sebagai rujukan bagi mahasiswa bimbingan, bukan karya penulis situs ini.</p>
-      <p><a class="btn outline" href="../assets/panduan/panduan-penulisan-tesis-feb-unj.pdf?v=975e560e" download>Unduh panduan penulisan tesis, PDF 1,3 MB, 39 halaman</a></p>
-    </article>
+      <p><a class="btn bd-unduh" href="../assets/panduan/panduan-penulisan-tesis-feb-unj.pdf?v=975e560e" download>Unduh panduan penulisan tesis, PDF 1,3 MB, 39 halaman</a></p>
+    </div></div>
 
     <div class="section-head"><h2>Tentang karya mahasiswa</h2></div>
-    <article class="prose">
+    <div class="bim-privasi"><span class="bpv-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div>
       <p>Papan monitoring menampilkan nama, judul penelitian, dan status bimbingan. Mahasiswa menyetujui penampilan data ini saat mendaftar akun. NIM, surel, dan catatan bimbingan tidak ditampilkan.</p>
       <p>Naskah lengkap tugas akhir adalah milik mahasiswa penulisnya dan tidak dipublikasikan di sini.</p>
-    </article>
+    </div></div>
 
-    <div class="bm-segera">
+    <div class="bm-segera"><span class="bs-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg></span><div>
       <b>Asisten pemeriksa naskah, sedang disiapkan</b>
       <p>Sedang dibangun alat bantu yang memeriksa hal-hal formal sebelum mahasiswa bertemu dosen: format penulisan, sitasi, ejaan, dan alur tulisan. Dengan begitu mahasiswa bisa membereskannya sendiri lebih dulu. Alat ini menandai letak dan alasan kekeliruan, tidak menuliskan ulang naskah, dan tidak pernah memberi vonis kelayakan.</p>
       <p>Pendaftaran belum dibuka. Bagian ini akan diumumkan di sini setelah mutu pemeriksaannya terbukti pada naskah sungguhan.</p>
+    </div>
     </div>
 
   </div>
