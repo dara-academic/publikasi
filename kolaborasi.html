@@ -32,7 +32,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=3e246feb">
+<link rel="stylesheet" href="assets/style.css?v=ca606c44">
 
 
 <script type="application/ld+json">
@@ -168,6 +168,8 @@
 
   <section class="section">
     <div class="container">
+      <div class="kolab-saring" data-kolab-saring hidden></div>
+
       <div class="tahun-blok">
         <h2 class="sr-only">Karya bersama tahun 2026</h2>
         <div class="tahun-label">
@@ -651,6 +653,62 @@ document.querySelectorAll('.backlink').forEach(function (a) {
     }
   });
 });
+</script>
+<script>
+(function () {
+  /* Kolaborasi: saring per tahun dan cari judul, penulis, atau jurnal.
+     Tombol tahun dibangun dari blok tahun di halaman, jadi tahun baru ikut muncul sendiri. */
+  var wadah = document.querySelector('[data-kolab-saring]');
+  if (!wadah) return;
+  var blok = [].slice.call(document.querySelectorAll('.tahun-blok'));
+  if (!blok.length) return;
+  var data = blok.map(function (b) {
+    return { el: b, th: b.querySelector('.tahun-label .angka').textContent.trim(), hitung: b.querySelector('.tahun-label .hitung'),
+      butir: [].slice.call(b.querySelectorAll('.kolab')).map(function (a) { return { el: a, teks: a.textContent.replace(/\s+/g, ' ').toLowerCase() }; }) };
+  });
+  var total = data.reduce(function (n, d) { return n + d.butir.length; }, 0);
+  function tombol(th, label, n) {
+    return '<button type="button" data-th="' + th + '" aria-pressed="false">' + label + '<b>' + n + '</b></button>';
+  }
+  wadah.innerHTML =
+    '<div class="ks-tahun" role="group" aria-label="Saring menurut tahun">' + tombol('', 'Semua', total) +
+      data.map(function (d) { return tombol(d.th, d.th, d.butir.length); }).join('') + '</div>' +
+    '<label class="ks-cari"><span class="sr-only">Cari judul, penulis, atau jurnal</span>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>' +
+      '<input type="search" placeholder="Cari judul, penulis, jurnal" autocomplete="off"></label>' +
+    '<p class="ks-hasil" aria-live="polite"></p>';
+  wadah.hidden = false;
+  var tombolTh = [].slice.call(wadah.querySelectorAll('.ks-tahun button'));
+  var kotak = wadah.querySelector('input');
+  var hasil = wadah.querySelector('.ks-hasil');
+  var kosong = document.createElement('p');
+  kosong.className = 'ks-kosong'; kosong.hidden = true;
+  kosong.textContent = 'Tidak ada karya yang cocok. Coba kata kunci lain atau pilih Semua tahun.';
+  blok[blok.length - 1].after(kosong);
+  var pilih = '';
+
+  function terap(geser) {
+    var q = kotak.value.trim().toLowerCase(), n = 0;
+    data.forEach(function (d) {
+      var m = 0;
+      d.butir.forEach(function (b) { var ok = !q || b.teks.indexOf(q) !== -1; b.el.hidden = !ok; if (ok) m++; });
+      d.el.hidden = (pilih && pilih !== d.th) || m === 0;
+      d.hitung.textContent = q ? m + ' dari ' + d.butir.length + ' publikasi' : d.butir.length + ' publikasi';
+      if (!d.el.hidden) n += m;
+    });
+    tombolTh.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-th') === pilih)); });
+    kosong.hidden = n !== 0;
+    hasil.textContent = (pilih || q) ? n + ' karya' + (pilih ? ' tahun ' + pilih : '') + (q ? ' cocok' : '') : total + ' karya, ' + data.length + ' tahun';
+    try { history.replaceState(null, '', pilih ? '?tahun=' + pilih : location.pathname); } catch (e) {}
+    if (geser && wadah.getBoundingClientRect().top < 0) wadah.scrollIntoView({ block: 'start' });
+  }
+  tombolTh.forEach(function (b) { b.addEventListener('click', function () { pilih = b.getAttribute('data-th'); terap(true); }); });
+  kotak.addEventListener('input', function () { terap(true); });
+  kotak.addEventListener('keydown', function (e) { if (e.key === 'Escape' && kotak.value) { e.stopPropagation(); kotak.value = ''; terap(); } });
+  var awal = (location.search.match(/[?&]tahun=(\d{4})/) || [])[1];
+  if (awal && data.some(function (d) { return d.th === awal; })) pilih = awal;
+  terap();
+})();
 </script>
 <script src="assets/cari.js?v=53550a8b" defer></script>
 <script src="assets/tanya.js?v=932a49b0" defer></script>

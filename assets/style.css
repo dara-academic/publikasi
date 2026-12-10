@@ -5686,3 +5686,30 @@ body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
 }
 @media (prefers-reduced-motion: reduce) { .tj-tata .tj-item, .tj-no, .tj-tanya { transition: none; } }
 @media print { .tj-salin, .tj-rel-ekstra { display: none !important; } .tj-tata .tj-jawab { padding: 0 0 8pt; } }
+/* ---------- KOLABORASI: SARING TAHUN (10 Des 2026) ---------- */
+.kolab-saring { position: sticky; top: 76px; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin: 6px 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--kartu);
+  box-shadow: 0 14px 28px -24px rgba(15,76,92,.55); }
+.ks-tahun { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.ks-tahun::-webkit-scrollbar { display: none; }
+.ks-tahun button { flex: none; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700;
+  padding: 7px 8px 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.ks-tahun button b { min-width: 24px; padding: 2px 7px; border-radius: 999px; font-size: 12px; text-align: center; color: var(--ink-muted); background: var(--bg); }
+.ks-tahun button:hover { border-color: #1b6f6b; color: #1b6f6b; }
+.ks-tahun button[aria-pressed="true"] { background: #1b6f6b; border-color: #1b6f6b; color: #fff; }
+.ks-tahun button[aria-pressed="true"] b { background: rgba(255,255,255,.2); color: #fff; }
+:root[data-theme="dark"] .ks-tahun button:hover { border-color: #7cc4b9; color: #7cc4b9; }
+:root[data-theme="dark"] .ks-tahun button[aria-pressed="true"] { background: #7cc4b9; border-color: #7cc4b9; color: #0f1718; }
+:root[data-theme="dark"] .ks-tahun button[aria-pressed="true"] b { background: rgba(15,23,24,.18); color: #0f1718; }
+.ks-cari { flex: 1 1 220px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.ks-cari:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(62,111,163,.14); }
+.ks-cari svg { flex: none; width: 16px; height: 16px; color: var(--ink-muted); }
+.ks-cari input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--ink); padding: 8px 4px; }
+.ks-hasil { margin: 0; font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
+.ks-kosong { margin: 26px 0; padding: 14px 17px; border-radius: 12px; font-size: 14px; background: var(--pastel-butter); color: #6b5a0a; }
+:root[data-theme="dark"] .ks-kosong { color: #eedb94; }
+.kolaborasi-tahun .tahun-label { scroll-margin-top: 160px; }
+@media (max-width: 999px) { .kolab-saring { top: 98px; } }
+@media (max-width: 640px) { .kolab-saring { top: 92px; padding: 8px; gap: 8px; } .ks-hasil { display: none; } .ks-cari { flex-basis: 100%; } }
+@media print { .kolab-saring { display: none !important; } }
