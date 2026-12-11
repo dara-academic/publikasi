@@ -6118,3 +6118,141 @@ a.lp-tautan::after { content: "\2192"; position: absolute; right: 16px; top: 14p
 a.lp-tautan b { font-size: 15px; line-height: 1.4; }
 .tpk-mk .tpk-isi, .tpk-buku .tpk-isi { align-self: center; }
 .tpk-paper .tpk-isi { padding-top: 2px; }
+
+/* ===== GELOMBANG 3D: PANDUAN DAN BIMBINGAN ===== */
+/* Butir bernomor (Tips, Lesson learned) */
+.nb-daftar { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 12px; }
+.nb-butir { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 18px; padding: 20px 24px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
+.nb-no { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: #e3efed; color: #1b6f6b; font-family: var(--display); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+body.ak .ak-utama .nb-butir h3 { font-family: var(--display); font-size: 17.5px; line-height: 1.35; margin: 0 0 6px; color: var(--ink); }
+body.ak .ak-utama .nb-butir p { margin: 0; max-width: none; font-size: 15px; line-height: 1.72; color: var(--ink-soft); }
+body.ak .ak-utama .nb-butir p a { color: #1b6f6b; font-weight: 600; }
+:root[data-theme="dark"] .nb-no { background: rgba(124,196,185,.14); color: #7cc4b9; }
+:root[data-theme="dark"] body.ak .ak-utama .nb-butir p a { color: #7cc4b9; }
+@media (max-width: 640px) {
+  .nb-butir { grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .nb-no { width: 34px; height: 34px; border-radius: 10px; font-size: 13.5px; }
+}
+
+/* Panduan jurnal: sepuluh tanda (peringatan) */
+.tanda-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start;
+  background: var(--kartu); border-radius: 16px; padding: 18px 20px; }
+.tanda-item .no { width: 40px; height: 40px; margin: 0; border-radius: 12px; display: grid; place-items: center;
+  background: #f6e6df; color: #9a4b31; font-family: var(--display); font-size: 15px; font-weight: 800; letter-spacing: 0; }
+.tanda-item .no::after { display: none; }
+body.ak .ak-utama .tanda-item h3 { font-family: var(--display); font-size: 16.5px; margin: 1px 0 5px; }
+:root[data-theme="dark"] .tanda-item .no { background: rgba(236,164,135,.14); color: #eca487; }
+@media (max-width: 640px) { .tanda-item { grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px; } .tanda-item .no { width: 34px; height: 34px; } }
+
+/* Panduan jurnal: empat langkah (palet teal) */
+.langkah-item { background: var(--kartu); border: 1px solid var(--line); border-left: 4px solid #1b6f6b;
+  border-radius: 16px; padding: 18px 20px 18px 64px; color: var(--ink); }
+.langkah-item::before { left: 20px; top: 18px; width: 30px; height: 30px; background: #1b6f6b; font-family: var(--display); }
+body.ak .ak-utama .langkah-item h3 { font-family: var(--display); font-size: 16.5px; color: var(--ink); margin: 2px 0 5px; }
+body.ak .ak-utama .langkah-item p { color: var(--ink-soft); }
+.langkah-item a { color: #1b6f6b; }
+:root[data-theme="dark"] .langkah-item { border-left-color: #7cc4b9; color: var(--ink); }
+:root[data-theme="dark"] .langkah-item::before { background: #7cc4b9; color: #10201f; }
+:root[data-theme="dark"] .langkah-item h3 { color: var(--ink); }
+:root[data-theme="dark"] .langkah-item p { color: var(--ink-soft); }
+:root[data-theme="dark"] .langkah-item a { color: #7cc4b9; }
+
+/* Menulis per bagian: nomor sebaris dengan judul, kotak ke palet */
+.mb-kepala { align-items: center; gap: 16px; }
+body.ak .ak-utama .mb-kepala h2 { margin: 0 0 3px; font-size: clamp(21px, 2.3vw, 25px); }
+.mb-nomor { width: 44px; height: 44px; line-height: 44px; border-radius: 13px; background: #1b6f6b;
+  font-family: var(--display); font-size: 18px; font-weight: 800; }
+.mb-kunci { background: #e3efed; border: 0; border-left: 4px solid #1b6f6b; border-radius: 4px 14px 14px 4px; }
+.mb-kunci p { color: #18413f; }
+.mb-langkah { background: #f1f6f5; border: 1px solid #d3e6e2; border-radius: 12px; }
+.mb-label { color: #1b6f6b; }
+.mb-langkah p { color: var(--ink); }
+.mb-butir { border-radius: 16px; background: var(--kartu); }
+:root[data-theme="dark"] .mb-nomor { background: #7cc4b9; color: #10201f; }
+:root[data-theme="dark"] .mb-kunci { background: rgba(124,196,185,.12); border-left-color: #7cc4b9; }
+:root[data-theme="dark"] .mb-kunci p { color: var(--ink); }
+:root[data-theme="dark"] .mb-langkah { background: rgba(124,196,185,.08); border-color: rgba(124,196,185,.22); }
+:root[data-theme="dark"] .mb-label { color: #7cc4b9; }
+:root[data-theme="dark"] .mb-langkah p { color: var(--ink); }
+@media (max-width: 640px) { .mb-nomor { width: 36px; height: 36px; line-height: 36px; border-radius: 11px; font-size: 16px; } .mb-kepala { gap: 12px; } }
+
+/* Mulai dari sini: tiap jalur punya warna */
+.jalur-wrap, .section:has(> .container > .jalur) { counter-reset: jl; }
+.jalur { --jl: #1b6f6b; --jl-tipis: #e3efed; counter-increment: jl; position: relative;
+  background: var(--kartu); border-top: 4px solid var(--jl); border-radius: 18px; padding: 24px 26px 26px; }
+.jalur:nth-of-type(2) { --jl: #85600f; --jl-tipis: #f4e8c8; }
+.jalur:nth-of-type(3) { --jl: #9a4b31; --jl-tipis: #f6e6df; }
+.jalur::before { content: "Jalur " counter(jl); display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--jl-tipis); color: var(--jl); }
+body.ak .ak-utama .jalur > h2 { margin: 0 0 6px; color: var(--ink); }
+.jalur-langkah { background: var(--bg); border: 1px solid var(--line); }
+.jalur-langkah:hover { background: var(--jl-tipis); border-color: var(--jl); }
+.jalur-langkah .nomor { background: var(--jl); }
+.jalur-langkah strong { color: var(--ink); }
+:root[data-theme="dark"] .jalur { --jl: #7cc4b9; --jl-tipis: rgba(124,196,185,.13); }
+:root[data-theme="dark"] .jalur:nth-of-type(2) { --jl: #e0b65e; --jl-tipis: rgba(224,182,94,.13); }
+:root[data-theme="dark"] .jalur:nth-of-type(3) { --jl: #eca487; --jl-tipis: rgba(236,164,135,.13); }
+:root[data-theme="dark"] .jalur-langkah .nomor { color: #10201f; }
+@media (max-width: 640px) { .jalur { padding: 18px 16px 20px; } }
+
+/* Panduan bimbingan: jenjang sebagai penanda tahap, istilah dan aturan sebagai kartu */
+.pd-jenjang { padding: 18px 18px 14px; border-radius: 16px; }
+.pd-jenjang > b { font-size: 17px; color: #1b6f6b; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.pd-jenjang ol { list-style: none; padding: 0; gap: 0; counter-reset: pj; }
+.pd-jenjang li { counter-increment: pj; position: relative; padding: 0 0 10px 30px; line-height: 1.45; }
+.pd-jenjang li::before { content: counter(pj); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #e3efed; color: #1b6f6b; }
+.pd-jenjang li:not(:last-child)::after { content: ""; position: absolute; left: 9.5px; top: 22px; bottom: 2px; width: 1px; background: var(--line); }
+.pd-jenjang li.akhir::before { background: #1b6f6b; color: #fff; }
+.pd-istilah { padding: 6px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu);
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 0 20px; }
+.pd-istilah dt, .pd-istilah dd { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pd-istilah dt:last-of-type, .pd-istilah dd:last-of-type { border-bottom: 0; }
+.pd-aturan { list-style: none; padding: 0; counter-reset: pa; gap: 10px; }
+.pd-aturan > li { counter-increment: pa; position: relative; padding: 14px 18px 14px 62px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--kartu); line-height: 1.65; }
+.pd-aturan > li::before { content: counter(pa, decimal-leading-zero); position: absolute; left: 16px; top: 13px; width: 32px; height: 32px;
+  border-radius: 10px; display: grid; place-items: center; font-family: var(--display); font-size: 13px; font-weight: 800;
+  background: #f4e8c8; color: #684a07; }
+:root[data-theme="dark"] .pd-jenjang > b { color: #7cc4b9; }
+:root[data-theme="dark"] .pd-jenjang li::before { background: rgba(124,196,185,.14); color: #7cc4b9; }
+:root[data-theme="dark"] .pd-jenjang li.akhir::before { background: #7cc4b9; color: #10201f; }
+:root[data-theme="dark"] .pd-jenjang li.akhir { color: #7cc4b9; }
+:root[data-theme="dark"] .pd-aturan > li::before { background: rgba(224,182,94,.15); color: #e0b65e; }
+@media (max-width: 640px) {
+  .pd-istilah { grid-template-columns: minmax(0, 1fr); padding: 4px 16px; }
+  .pd-istilah dt { padding-bottom: 2px; border-bottom: 0; }
+  .pd-istilah dd { padding-top: 0; }
+  .pd-aturan > li { padding: 14px 16px 14px 56px; }
+  .pd-aturan > li::before { left: 13px; }
+}
+
+/* Desain penelitian: unduhan selebar kolom, alur sebagai linimasa */
+body.ak .ak-utama .container > ul.dp-unduh, body.ak .ak-utama .container > ol.dp-alur { max-width: none; }
+.dp-alur { grid-template-columns: minmax(0, 1fr); gap: 12px; position: relative; }
+.dp-alur::before { content: ""; position: absolute; left: 17px; top: 22px; bottom: 22px; width: 2px; border-radius: 2px;
+  background: linear-gradient(#1b6f6b, var(--line)); }
+.dp-tahap { margin-left: 58px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 6px;
+  padding: 18px 22px; box-shadow: none; border-radius: 16px; }
+.dp-tahap::before { position: absolute; left: -58px; top: 14px; width: 36px; height: 36px; box-shadow: 0 0 0 5px var(--bg); }
+.dp-tahap > b, .dp-tahap > p { grid-column: 1 / -1; }
+.dp-tahap > p { max-width: 70ch; }
+.dp-keluaran { grid-column: 1; margin-top: 6px; }
+.dp-bab { grid-column: 2; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); align-self: start; white-space: nowrap; }
+:root[data-theme="dark"] .dp-tahap::before { background: #7cc4b9; color: #10201f; }
+:root[data-theme="dark"] .dp-alur::before { background: linear-gradient(#7cc4b9, var(--line)); }
+:root[data-theme="dark"] .dp-cek input, :root[data-theme="dark"] .pd-setuju input { color-scheme: dark; accent-color: #7cc4b9; }
+@media (max-width: 640px) {
+  .dp-alur::before { left: 14px; }
+  .dp-tahap { margin-left: 44px; padding: 16px; }
+  .dp-tahap::before { left: -44px; width: 30px; height: 30px; font-size: 13px; }
+}
+body.ak .ak-utama .container > ol.nb-daftar { max-width: none; }
+body.ak .ak-utama .nb-butir p { max-width: 76ch; }
+/* A12: jarak antarbagian lebih rapat */
+body.ak .ak-utama .section { padding: 40px 0 16px; }
+body.ak .ak-utama .section:first-of-type { padding-top: 0; }
+@media (max-width: 720px) { body.ak .ak-utama .section { padding: 30px 0 14px; } body.ak .ak-utama .section:first-of-type { padding-top: 0; } }
+.nb-isi { min-width: 0; }
