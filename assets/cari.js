@@ -1099,3 +1099,46 @@
     else if (e.target.closest('.tl-butir .pk-unduh')) setTimeout(bangun, 60);
   });
 })();
+
+/* ------------------------------------------------------------------
+   Halaman bedah paper (gelombang 3): isi dikelompokkan per bagian
+   bernomor, tiga bagian inti argumen diberi kartu sorotan, kontribusi
+   dipecah per paragraf, dan kotak akses dibuat seragam untuk paper
+   berlangganan maupun akses terbuka. Kata-kata tidak diubah.
+   ------------------------------------------------------------------ */
+(function () {
+  var prose = document.querySelector('.paper-body > .prose');
+  if (!prose || prose.classList.contains('pb-tata')) return;
+  var bagian = null, n = 0;
+  [].slice.call(prose.children).forEach(function (e) {
+    if (e.tagName === 'H2') {
+      bagian = document.createElement('section');
+      bagian.className = 'pb-bagian';
+      bagian.setAttribute('data-bagian', e.id || '');
+      prose.insertBefore(bagian, e);
+      var no = document.createElement('span'); no.className = 'pb-no'; no.setAttribute('aria-hidden', 'true');
+      no.textContent = String(++n).padStart(2, '0');
+      e.insertBefore(no, e.firstChild);
+    }
+    if (bagian) bagian.appendChild(e);
+  });
+  prose.classList.add('pb-tata');
+  ['research-gap', 'problem-statement', 'novelty'].forEach(function (id) {
+    var s = prose.querySelector('.pb-bagian[data-bagian="' + id + '"]'); if (s) s.classList.add('pb-sorot');
+  });
+  var akses = prose.querySelector('.pb-bagian[data-bagian="akses"]');
+  if (akses) {
+    var kartu = document.createElement('div');
+    var tertutup = !!akses.querySelector('.access-note');
+    kartu.className = 'pb-akses ' + (tertutup ? 'pb-akses-tutup' : 'pb-akses-buka');
+    var ikon = document.createElement('span'); ikon.className = 'pb-akses-ikon'; ikon.setAttribute('aria-hidden', 'true');
+    ikon.innerHTML = tertutup
+      ? '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+      : '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+    var isi = document.createElement('div'); isi.className = 'pb-akses-isi';
+    [].slice.call(akses.children).forEach(function (e) { if (e.tagName !== 'H2') isi.appendChild(e); });
+    kartu.appendChild(ikon); kartu.appendChild(isi); akses.appendChild(kartu);
+  }
+  var toc = document.querySelector('.paper-body > .toc');
+  if (toc) toc.classList.add('pb-toc');
+})();
