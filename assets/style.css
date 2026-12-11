@@ -6323,3 +6323,80 @@ body.ak .ak-utama .pg-kartu p { margin: 0; font-size: 14.5px; line-height: 1.7; 
 .ref-mk { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
 .ref-mk:first-child { grid-column: 1 / -1; }
 @media (max-width: 720px) { .ref-rak { grid-template-columns: minmax(0, 1fr); } .kursus-rak:not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== GELOMBANG 3F: HALAMAN KOLEKSI ===== */
+/* Penelitian: tema riset sebagai kartu berikon, rak buku selebar rak paper */
+.tema-grid { gap: 14px; }
+.tema-kartu { position: relative; padding: 20px 22px 20px 74px; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
+.tema-kartu::before { content: ""; position: absolute; left: 20px; top: 20px; width: 38px; height: 38px; border-radius: 12px; background: #e3efed; }
+.tema-kartu::after { content: ""; position: absolute; left: 29px; top: 29px; width: 20px; height: 20px; background: #1b6f6b;
+  -webkit-mask: var(--ik) center / contain no-repeat; mask: var(--ik) center / contain no-repeat; }
+.tema-kartu:nth-child(1) { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='12' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4M7 13l3-3 2 2 4-4'/%3E%3C/svg%3E"); }
+.tema-kartu:nth-child(2) { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E"); }
+.tema-kartu:nth-child(3) { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-5 9 5-9 5z'/%3E%3Cpath d='M7 11.5V16c3 2 7 2 10 0v-4.5'/%3E%3C/svg%3E"); }
+.tema-kartu:nth-child(4) { --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V9l8-5 8 5v12'/%3E%3Cpath d='M9 21v-6h6v6M3 21h18'/%3E%3C/svg%3E"); }
+.tema-kartu:nth-child(2)::before, .tema-kartu:nth-child(3)::before { background: #f4e8c8; }
+.tema-kartu:nth-child(2)::after, .tema-kartu:nth-child(3)::after { background: #85600f; }
+:root[data-theme="dark"] .tema-kartu::before { background: rgba(124,196,185,.14); }
+:root[data-theme="dark"] .tema-kartu::after { background: #7cc4b9; }
+:root[data-theme="dark"] .tema-kartu:nth-child(2)::before, :root[data-theme="dark"] .tema-kartu:nth-child(3)::before { background: rgba(224,182,94,.15); }
+:root[data-theme="dark"] .tema-kartu:nth-child(2)::after, :root[data-theme="dark"] .tema-kartu:nth-child(3)::after { background: #e0b65e; }
+@media (min-width: 900px) { .ak-buku-rak:not(:has(> :nth-child(7))) { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .tema-grid { grid-template-columns: minmax(0, 1fr); } .tema-kartu { padding: 16px 16px 16px 66px; } .tema-kartu::before { left: 16px; top: 16px; } .tema-kartu::after { left: 25px; top: 25px; } }
+@media (max-width: 640px) {
+  .saring-tahun { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); padding-right: 24px; }
+  .saring-tahun > * { flex: none; }
+}
+
+/* Buku: baris ringkasan terbaca, lencana Terbaru ke palet emas */
+.book-body p.ringkas, .book-body .penulis { max-width: 78ch; }
+.badge.baru { background: #f4e8c8; color: #684a07; }
+:root[data-theme="dark"] .badge.baru { background: rgba(224,182,94,.16); color: #e0b65e; }
+
+/* Kolaborasi: butir linimasa sebagai kartu utuh */
+.kolab-list { border-left: 2px solid var(--line); margin-left: 8px; padding: 4px 0 4px 22px; display: grid; gap: 12px; }
+.kolab { padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
+.kolab:last-child { border-bottom: 1px solid var(--line); }
+.kolab::before { left: -30px; top: 24px; border-color: #1b6f6b; box-shadow: 0 0 0 4px var(--bg); }
+.kolab:hover { border-color: #9fd3cc; }
+.kolab:hover::before { background: #1b6f6b; }
+:root[data-theme="dark"] .kolab::before { border-color: #7cc4b9; }
+:root[data-theme="dark"] .kolab:hover::before { background: #7cc4b9; }
+:root[data-theme="dark"] .kolab:hover { border-color: rgba(124,196,185,.45); }
+@media (max-width: 640px) {
+  .kolab-list { padding-left: 16px; margin-left: 6px; }
+  .kolab { padding: 16px; }
+  .kolab::before { left: -24px; }
+}
+
+/* Workshop: satu kartu tampil mendatar */
+@media (min-width: 760px) {
+  .ws-rak:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
+  .ws-rak:not(:has(> :nth-child(2))) > .ws-ubin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: stretch; }
+  .ws-rak:not(:has(> :nth-child(2))) .ws-ubin-gbr { height: 100%; min-height: 240px; aspect-ratio: auto; }
+  .ws-rak:not(:has(> :nth-child(2))) .ws-ubin-gbr img { height: 100%; object-fit: cover; }
+  .ws-rak:not(:has(> :nth-child(2))) .ws-ubin-isi { align-self: center; padding: 26px 30px; }
+}
+
+/* Bedah publikasi: panduan sebagai kisi kartu tautan */
+.hub-tautan { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.hub-tautan a { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--kartu); }
+.hub-tautan a:hover { border-color: var(--modul, #1b6f6b); }
+.hub-tautan span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+
+/* Tersimpan: keadaan kosong sebagai kartu berikon */
+.tersimpan-rak .admin-kosong { position: relative; margin: 0; padding: 28px 28px 28px 92px; border: 1px dashed #b9d8d2; border-radius: 18px;
+  background: #f1f6f5; font-size: 15px; line-height: 1.65; color: var(--ink-soft); }
+.tersimpan-rak .admin-kosong::before { content: ""; position: absolute; left: 26px; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 14px; background: #e3efed; }
+.tersimpan-rak .admin-kosong::after { content: ""; position: absolute; left: 38px; top: 50%; width: 22px; height: 22px; margin-top: -11px; background: #1b6f6b;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-3.8L5.5 20.5v-16a1 1 0 0 1 1-1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-3.8L5.5 20.5v-16a1 1 0 0 1 1-1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-theme="dark"] .tersimpan-rak .admin-kosong { background: rgba(124,196,185,.06); border-color: rgba(124,196,185,.3); }
+:root[data-theme="dark"] .tersimpan-rak .admin-kosong::before { background: rgba(124,196,185,.14); }
+:root[data-theme="dark"] .tersimpan-rak .admin-kosong::after { background: #7cc4b9; }
+@media (max-width: 640px) { .tersimpan-rak .admin-kosong { padding: 80px 20px 22px; } .tersimpan-rak .admin-kosong::before { left: 20px; top: 20px; margin-top: 0; } .tersimpan-rak .admin-kosong::after { left: 32px; top: 32px; margin-top: 0; } }
+.hub-tautan { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hub-tautan a:first-child { grid-column: span 2; background: #f1f6f5; border-color: #d3e6e2; }
+:root[data-theme="dark"] .hub-tautan a:first-child { background: rgba(124,196,185,.08); border-color: rgba(124,196,185,.25); }
+@media (max-width: 900px) { .hub-tautan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .hub-tautan { grid-template-columns: minmax(0, 1fr); } .hub-tautan a:first-child { grid-column: auto; } }
