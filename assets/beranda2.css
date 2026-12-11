@@ -1010,3 +1010,25 @@ a.kr-sel:hover .kr-av3 { transform: translateX(6px); }
 :root[data-theme="dark"] .tm-kartu[aria-selected="true"] .tm-ikon { color: var(--tm); background: color-mix(in srgb, var(--tm) 18%, transparent); }
 :root[data-theme="dark"] .tm-kartu[aria-selected="true"] .tm-hitung { color: var(--ink-soft); }
 :root[data-theme="dark"] .tm-kartu[aria-selected="true"]::after { background: color-mix(in srgb, var(--tm) 20%, #172427); border: solid var(--tm); border-width: 0 1px 1px 0; }
+
+/* ===== GELOMBANG 3E: BERANDA ===== */
+/* Panel tema: kolom paper lebih lebar agar empat sampul muat sebaris */
+@media (min-width: 1101px) {
+  .tm-isi-3 { grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr) minmax(0, .95fr); }
+  .tm-isi-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+}
+@media (min-width: 721px) and (max-width: 1100px) { .tm-isi-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+.tm-pub { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+@media (max-width: 720px) {
+  .tm-pub { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 30%; overflow-x: auto; padding-bottom: 8px;
+    scroll-snap-type: x mandatory; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .tm-pub > * { scroll-snap-align: start; }
+  .tm-pub:not(:has(> :nth-child(4))) { -webkit-mask-image: none; mask-image: none; }
+}
+/* Kartu desain penelitian: Unduh PPTX jadi tautan unduh di baris sendiri */
+.u-desain .u-aksi a.tombol-x[download] { flex-basis: 100%; justify-content: flex-start; width: auto; min-height: 0; padding: 4px 2px;
+  background: none; border: 0; box-shadow: none; font-size: 14.5px; color: #1b6f6b; text-decoration: underline; text-underline-offset: 3px; }
+.u-desain .u-aksi a.tombol-x[download]::before { content: "\2193"; margin-right: 6px; text-decoration: none; display: inline-block; }
+:root[data-theme="dark"] .u-desain .u-aksi a.tombol-x[download] { color: #7cc4b9; }
+/* Ubin angka di HP: tanpa ruang kosong di bawah */
+@media (max-width: 720px) { .kr-sel:not(.kr-h) .kr-lihat { display: none; } }
