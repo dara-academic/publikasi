@@ -286,7 +286,7 @@
   if (rak) {
     var render = function () {
       var a = baca();
-      if (!a.length) { rak.innerHTML = '<p class="admin-kosong">Belum ada yang disimpan. Buka halaman mana pun, lalu tekan tombol "Simpan untuk nanti" di pojok bawah.</p>'; return; }
+      if (!a.length) { rak.innerHTML = '<p class="admin-kosong">Belum ada yang disimpan. Buka halaman mana pun, lalu tekan tombol "Simpan untuk nanti" di bagian atas halaman.</p>'; return; }
       rak.innerHTML = a.map(function (it, i) {
         return '<div class="simpan-item"><a href="' + esc(it.url) + '"><b>' + esc(it.judul) + '</b></a>'
           + '<button type="button" class="simpan-hapus" data-i="' + i + '" aria-label="Hapus dari tersimpan">Hapus</button></div>';
