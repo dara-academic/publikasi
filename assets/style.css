@@ -6400,3 +6400,112 @@ body.ak .ak-utama .pg-kartu p { margin: 0; font-size: 14.5px; line-height: 1.7; 
 :root[data-theme="dark"] .hub-tautan a:first-child { background: rgba(124,196,185,.08); border-color: rgba(124,196,185,.25); }
 @media (max-width: 900px) { .hub-tautan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .hub-tautan { grid-template-columns: minmax(0, 1fr); } .hub-tautan a:first-child { grid-column: auto; } }
+
+/* ================= GELOMBANG 4: HALAMAN PHP, WORKSHOP, SINTA (15 Des 2026) ================= */
+/* Galeri, buku, paper: keadaan kosong sebagai kartu berikon */
+.hal-bagian > .admin-kosong { position: relative; margin: 0; padding: 28px 28px 28px 92px; border: 1px dashed #b9d8d2; border-radius: 18px;
+  background: #f1f6f5; font-size: 16px; line-height: 1.65; color: var(--ink-soft); }
+.hal-bagian > .admin-kosong::before { content: ""; position: absolute; left: 26px; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 14px; background: #e3efed; }
+.hal-bagian > .admin-kosong::after { content: ""; position: absolute; left: 38px; top: 50%; width: 22px; height: 22px; margin-top: -11px; background: #1b6f6b;
+  -webkit-mask: var(--ik) center / contain no-repeat; mask: var(--ik) center / contain no-repeat;
+  --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .hal-bagian > .admin-kosong { background: rgba(124,196,185,.06); border-color: rgba(124,196,185,.3); }
+:root[data-theme="dark"] .hal-bagian > .admin-kosong::before { background: rgba(124,196,185,.14); }
+:root[data-theme="dark"] .hal-bagian > .admin-kosong::after { background: #7cc4b9; }
+@media (max-width: 640px) {
+  .hal-bagian > .admin-kosong { padding: 80px 20px 22px; }
+  .hal-bagian > .admin-kosong::before { left: 20px; top: 20px; margin-top: 0; }
+  .hal-bagian > .admin-kosong::after { left: 32px; top: 32px; margin-top: 0; }
+}
+
+/* Buku terbit: sampul bentangan penuh (belakang, punggung, depan) menampilkan sisi depannya */
+.karya-sampul img { object-position: right center; }
+/* satu buku saja: kartu mendatar dengan keterangan utuh */
+.hal-bagian .karya-rak:has(> .karya-kartu:only-child) { grid-template-columns: minmax(0, 1fr); }
+.hal-bagian .karya-kartu:only-child { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 34px; align-items: center; padding: 26px 30px 26px 26px;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--kartu); }
+.hal-bagian .karya-kartu:only-child .karya-teks { gap: 8px; }
+.hal-bagian .karya-kartu:only-child .karya-teks b { display: block; overflow: visible; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; }
+.hal-bagian .karya-kartu:only-child .karya-venue { display: block; overflow: visible; max-width: 68ch; font-size: 15px; line-height: 1.65; }
+.hal-bagian .karya-kartu:only-child b + .karya-venue { font-weight: 600; color: #1b6f6b; }
+:root[data-theme="dark"] .hal-bagian .karya-kartu:only-child b + .karya-venue { color: #7cc4b9; }
+@media (max-width: 640px) {
+  .hal-bagian .karya-kartu:only-child { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px; }
+  .hal-bagian .karya-kartu:only-child .karya-sampul { width: 190px; max-width: 100%; }
+}
+
+/* Masuk dan daftar akun: tautan di keterangan memakai warna situs */
+.masuk-keterangan a { color: #1b6f6b; font-weight: 600; text-underline-offset: 3px; }
+
+/* Lulusan bimbingan */
+.lulus-tabel { margin-bottom: 30px; border: 1px solid var(--line); border-collapse: separate; border-spacing: 0; border-radius: 18px; overflow: hidden; background: var(--kartu); font-size: 15px; }
+.lulus-tabel th, .lulus-tabel td { padding: 12px 18px; }
+.lulus-tabel th { background: #f1f6f5; }
+.lulus-tabel tbody tr:last-child td { border-bottom: 0; }
+.lulus-tabel.tanpa-judul th:nth-child(2), .lulus-tabel.tanpa-judul td:nth-child(2) { display: none !important; }
+.lulus-tabel .lulus-tgl { white-space: nowrap; }
+.lulus-tabel .nihil { color: var(--ink-muted); }
+:root[data-theme="dark"] .lulus-tabel th { background: rgba(124,196,185,.08); }
+:root[data-theme="dark"] .rekap-tabel tbody tr:hover { background: rgba(124,196,185,.07); }
+h2:has(+ .rekap-gulir > .lulus-tabel) { display: flex; align-items: center; gap: 12px; margin: 34px 0 14px; }
+h2:has(+ .rekap-gulir > .lulus-tabel) .rekap-jumlah { margin: 0; padding: 4px 12px; border-radius: 999px; font-weight: 700; letter-spacing: 0; color: #684a07; background: #f4e8c8; }
+:root[data-theme="dark"] h2:has(+ .rekap-gulir > .lulus-tabel) .rekap-jumlah { color: #e0b65e; background: rgba(224,182,94,.14); }
+@media (max-width: 640px) {
+  table.tabel-tumpuk.lulus-tabel { border-radius: 0; overflow: visible; }
+  table.tabel-tumpuk.lulus-tabel tr { margin-bottom: 10px; padding: 10px 16px; }
+  table.tabel-tumpuk.lulus-tabel td { padding: 3px 0 !important; font-size: 14.5px; color: var(--ink-soft); }
+  table.tabel-tumpuk.lulus-tabel td + td { border-top: 0 !important; }
+  table.tabel-tumpuk.lulus-tabel td.nihil, table.tabel-tumpuk.lulus-tabel td:nth-child(3)::before { display: none; }
+  table.tabel-tumpuk.lulus-tabel td.lulus-tgl::before { display: inline; margin: 0 6px 0 0; }
+}
+
+/* Detail workshop: tiap bagian punya bentuk sendiri, jarak judul dilonggarkan */
+body.ak .ak-utama:has(.ws-kartu) .section-head { margin-top: 44px; }
+.ak-utama .ws-sesi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; counter-reset: wss; }
+.ak-utama .ws-sesi li { counter-increment: wss; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
+.ak-utama .ws-sesi li::before { content: "Bagian " counter(wss); display: inline-block; margin-bottom: 10px; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #1b6f6b; background: #e3efed; }
+.ak-utama .ws-sesi li:nth-child(2)::before { color: #684a07; background: #f4e8c8; }
+.ak-utama .ws-sesi b { font-size: 17px; line-height: 1.35; }
+.ak-utama .ws-sesi span { font-size: 15px; }
+.ak-utama .ws-tujuan { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; counter-reset: wst; }
+.ak-utama .ws-tujuan li { counter-increment: wst; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 18px; border: 0; border-radius: 14px; background: #f1f6f5; font-size: 15.5px; line-height: 1.55; }
+.ak-utama .ws-tujuan li::before { content: counter(wst); display: grid; place-items: center; width: 34px; height: 34px; margin-top: -4px; border-radius: 10px; font-weight: 800; color: #fff; background: #1b6f6b; }
+.ak-utama .ws-hasil { gap: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--kartu); }
+.ak-utama .ws-hasil li { position: relative; padding: 16px 22px 16px 58px; border: 0; font-size: 16px; line-height: 1.65; }
+.ak-utama .ws-hasil li + li { border-top: 1px solid var(--line); }
+.ak-utama .ws-hasil li::before { content: ""; position: absolute; left: 20px; top: 18px; width: 22px; height: 22px; background: #85600f;
+  -webkit-mask: var(--ik) center / contain no-repeat; mask: var(--ik) center / contain no-repeat;
+  --ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.4l2.8 2.8L16 9.6'/%3E%3C/svg%3E"); }
+.ak-utama .ws-tautan { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ak-utama .ws-terkait { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ak-utama .ws-tautan li { position: relative; padding: 16px 44px 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--kartu); line-height: 1.45; }
+.ak-utama .ws-tautan li:hover { border-color: #1b6f6b; }
+.ak-utama .ws-tautan a { text-decoration: none; }
+.ak-utama .ws-tautan a::before { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.ak-utama .ws-tautan a::after { content: "\2197"; position: absolute; right: 18px; top: 15px; color: #1b6f6b; }
+.ak-utama .ws-terkait a::after { content: "\2192"; }
+.ak-utama .ws-tautan .tp-ket { margin-top: 5px; font-style: normal; line-height: 1.5; }
+:root[data-theme="dark"] .ak-utama .ws-sesi li::before { color: #7cc4b9; background: rgba(124,196,185,.14); }
+:root[data-theme="dark"] .ak-utama .ws-sesi li:nth-child(2)::before { color: #e0b65e; background: rgba(224,182,94,.14); }
+:root[data-theme="dark"] .ak-utama .ws-tujuan li { background: rgba(124,196,185,.07); }
+:root[data-theme="dark"] .ak-utama .ws-tujuan li::before { color: #10201f; background: #7cc4b9; }
+:root[data-theme="dark"] .ak-utama .ws-hasil li::before { background: #e0b65e; }
+:root[data-theme="dark"] .ak-utama .ws-tautan a::after { color: #7cc4b9; }
+:root[data-theme="dark"] .ak-utama .ws-tautan li:hover { border-color: #7cc4b9; }
+@media (max-width: 760px) { .ak-utama .ws-sesi, .ak-utama .ws-tujuan, .ak-utama .ws-tautan, .ak-utama .ws-terkait { grid-template-columns: minmax(0, 1fr); } body.ak .ak-utama:has(.ws-kartu) .section-head { margin-top: 34px; } }
+
+/* Paper SINTA: satu paper tampil sebagai kartu utama dengan sampul besar */
+.card-grid > .card:only-child:has(.badge.sinta) { padding: 28px 30px; }
+.card-grid > .card:only-child:has(.badge.sinta) .card-flex { flex-direction: row-reverse; gap: 34px; align-items: center; }
+.card-grid > .card:only-child:has(.badge.sinta) .cover-sm { display: block !important; flex: none; width: 190px; border-radius: 10px; box-shadow: 0 18px 36px -18px rgba(18,53,57,.5); }
+.card-grid > .card:only-child:has(.badge.sinta) h3 { font-size: clamp(19px, 1.9vw, 25px); line-height: 1.32; margin: 14px 0 12px; }
+.card-grid > .card:only-child:has(.badge.sinta) p.hook { font-size: 16px; line-height: 1.65; margin-bottom: 18px; }
+@media (max-width: 640px) {
+  .card-grid > .card:only-child:has(.badge.sinta) { padding: 20px; }
+  .card-grid > .card:only-child:has(.badge.sinta) .card-flex { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+  .card-grid > .card:only-child:has(.badge.sinta) .cover-sm { width: 120px; }
+}
+@media (max-width: 640px) {
+  body.ak .ak-utama .card-grid > .card:only-child:has(.badge.sinta) { padding: 20px; }
+  table.tabel-tumpuk.lulus-tabel td:first-child { font-size: 16px; color: var(--ink); }
+}

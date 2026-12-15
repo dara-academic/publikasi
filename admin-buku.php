@@ -199,7 +199,7 @@ $jml  = count($buku);
       </div>
 
       <label class="masuk-label" for="deskripsi">Deskripsi singkat (opsional)</label>
-      <input class="masuk-input" id="deskripsi" name="deskripsi" type="text" maxlength="240"
+      <input class="masuk-input" id="deskripsi" name="deskripsi" type="text" maxlength="600"
              placeholder="Satu kalimat tentang isi buku">
 
       <label class="masuk-label" for="tautan">Tautan ke buku (opsional, misalnya toko atau penerbit)</label>

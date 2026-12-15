@@ -36,6 +36,12 @@ $masuk = pengguna_sekarang();
   <div class="ak-bar-isi">
     <a class="ak-nama" href="index.html"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 6)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g><g transform="translate(100 0) scale(-1 1)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g></g><path d="M50 28 C55 38 54 54 50 74 C46 54 45 38 50 28 Z" fill="#FFFFFF"/><circle cx="50" cy="25" r="5.2" fill="#FFFFFF"/><path d="M54.6 24 L61 26 L54.8 28.2 Z" fill="#E08A6B"/></g></svg><span>Belajar Bersama Dara</span></a>
     <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="cari">
+      <label class="sr-only" for="cari">Cari isi situs</label>
+      <input class="cari-input" id="cari" type="search" autocomplete="off"
+             placeholder="Cari materi, paper, buku" data-naik="">
+      <div class="cari-hasil" hidden></div>
+    </div>
     <nav class="nav" aria-label="Navigasi utama">
         <a href="index.html">Beranda</a>
         <div class="nav-group">
@@ -121,7 +127,7 @@ $masuk = pengguna_sekarang();
             <span class="karya-teks">
               <b><?= ee($b['judul']) ?></b>
               <span class="karya-venue"><?= $b['penerbit'] ? ee($b['penerbit']) . ' &middot; ' : '' ?><?= ee($b['tahun']) ?><?php if ($bk > 0): ?> &middot; <?= angka_ringkas($bk) ?>&times; dibuka<?php endif; ?></span>
-              <?php if (!empty($b['deskripsi'])): ?><span class="karya-venue"><?= ee($b['deskripsi']) ?></span><?php endif; ?>
+              <?php if (!empty($b['deskripsi'])): ?><span class="karya-venue"><?= ee($b['deskripsi']) ?><?= preg_match('/[.!?]$/', $b['deskripsi']) ? '' : '&hellip;' ?></span><?php endif; ?>
             </span>
           </<?= $tag ?>>
         <?php endforeach; ?>
