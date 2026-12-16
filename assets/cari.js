@@ -76,6 +76,7 @@
     }
     return d[a.length][b.length];
   }
+  window.jarakKata = jarak;   // dipakai tanya.js
   function betulkan(k) {
     if (k.length < 4) return k;
     if (!kamus) {

@@ -43,15 +43,23 @@
   }
 
   /* ---------- data ---------- */
-  var NIAT = null, INDEKS = null, muat = null;
+  var NIAT = null, INDEKS = null, ISTILAH = [], KAMUS = {}, muat = null;
   function siapkan() {
     if (muat) return muat;
     muat = Promise.all([
       fetch(AKAR + 'assets/tanya.json').then(function (r) { return r.json(); }).catch(function () { return []; }),
-      fetch(AKAR + 'assets/cari.json').then(function (r) { return r.json(); }).catch(function () { return []; })
+      fetch(AKAR + 'assets/cari.json').then(function (r) { return r.json(); }).catch(function () { return []; }),
+      fetch(AKAR + 'assets/istilah.json').then(function (r) { return r.json(); }).catch(function () { return []; })
     ]).then(function (h) {
       NIAT = h[0].map(function (n) {
         return { n: n, frasa: n.kata.map(function (k) { return { r: ' ' + rata(k) + ' ', t: token(k) }; }) };
+      });
+      ISTILAH = h[2].map(function (x) {
+        return { x: x, f: [x.i].concat(x.a.split(',')).map(rata).filter(Boolean), d: ' ' + rata(x.d) + ' ' };
+      });
+      [].concat(h[0].map(function (n) { return n.kata.join(' '); }), h[1].map(function (b) { return b.j + ' ' + b.t; }),
+        h[2].map(function (x) { return x.i + ' ' + x.a + ' ' + x.d; })).forEach(function (s) {
+        rata(s).split(' ').forEach(function (w) { if (w.length > 3) KAMUS[w] = (KAMUS[w] || 0) + 1; });
       });
       INDEKS = h[1].map(function (b) {
         return { b: b, j: set(token(b.j)), k: set(token(b.k)), r: set(token(b.r)), t: set(token(b.t)) };
@@ -90,7 +98,8 @@
     var cakup = qt.length ? qt.filter(function (w) { return tutupTerbaik[w]; }).length / qt.length : 1;
     return { n: terbaik, s: nilai, cakup: cakup };
   }
-  function cariHalaman(qt) {
+  function cariHalaman(qt, q) {
+    var ke = /\b(?:pertemuan|minggu|p)\s?(?:ke\s?)?0?(\d{1,2})\b/.exec(rata(q || ''));
     if (!qt.length) return [];
     var hasil = [];
     INDEKS.forEach(function (x) {
@@ -103,6 +112,8 @@
       if (kena / qt.length < 0.5) return;
       s *= kena / qt.length;
       if (/\/p\d+[a-z]?-\d+\.html$/.test(x.b.u)) s *= 0.85;
+      /* "pertemuan 3": halaman pertemuan itu didahulukan */
+      if (ke && new RegExp('/p0?' + ke[1] + '[a-z]?-\\d+\\.html$').test(x.b.u)) s *= 1.8;
       hasil.push({ b: x.b, s: s });
     });
     hasil.sort(function (a, b) { return b.s - a.s; });
@@ -110,10 +121,46 @@
   }
   function judul(b) { return b.j.replace(/, (Dr\. )?Despinur Dara$/, '').replace(/, Karya Dr\. Despinur Dara$/, ''); }
 
+  /* salah ketik: kata yang tidak dikenal situs diganti kata terdekatnya */
+  function betulkan(q) {
+    if (!window.jarakKata) return q;
+    return rata(q).split(' ').map(function (w) {
+      if (w.length < 4 || STOP[w] || KAMUS[w] || KAMUS[akar(w)]) return w;
+      var terbaik = w, skor = 0, batas = w.length >= 8 ? 2 : 1;
+      for (var k in KAMUS) {
+        if (k.charAt(0) !== w.charAt(0)) continue;
+        var n = window.jarakKata(w, k);
+        if (n <= batas && (3 - n) * 100000 + KAMUS[k] > skor) { skor = (3 - n) * 100000 + KAMUS[k]; terbaik = k; }
+      }
+      return terbaik;
+    }).join(' ');
+  }
+  /* "apa itu desk reject": definisi dari Glosarium dijawab langsung */
+  function cocokIstilah(q) {
+    var r = rata(q), inti = r.replace(/^(tolong |mohon )?(jelaskan |apa(kah)? (itu|arti(nya)?|maksud(nya)?|yang dimaksud( dengan)?|pengertian|beda(nya)?) |(arti|maksud|definisi|pengertian|istilah)( dari| kata| istilah)? )/, '')
+      .replace(/ (itu apa|artinya apa|maksudnya apa|apa artinya|apa maksudnya|apa itu|apa sih|artinya|maksudnya|itu)$/, '').trim();
+    var tanyaArti = inti !== r, dapat = null, panjang = 0;
+    ISTILAH.forEach(function (s) {
+      s.f.forEach(function (f) {
+        if (inti === f ? (tanyaArti || f.indexOf(' ') > 0) : (tanyaArti && (' ' + inti + ' ').indexOf(' ' + f + ' ') > -1)) {
+          if (f.length > panjang) { panjang = f.length; dapat = s.x; }
+        }
+      });
+    });
+    return dapat;
+  }
+  function kartuIstilah(x) {
+    return '<p><b>' + esc(x.i) + '</b>' + (x.a ? ' (' + esc(x.a) + ')' : '') + '. ' + esc(x.d) + '</p>' +
+      '<div class="tanya-tautan"><a href="' + esc(alamat('glosarium.html#' + x.u)) + '">Lihat di Glosarium</a></div>';
+  }
+
   var hasilTerakhir = 'kosong';
   function jawab(q) {
     hasilTerakhir = 'kosong';
-    var qt = token(q), n = cocokNiat(q, qt), hal = cariHalaman(qt);
+    q = betulkan(q);
+    var istilah = cocokIstilah(q);
+    if (istilah) { hasilTerakhir = 'niat'; return kartuIstilah(istilah); }
+    var qt = token(q), n = cocokNiat(q, qt), hal = cariHalaman(qt, q);
     if (n && n.n.id === 'salam' && qt.length > 2 && hal.length) n = null;
     var html = '';
     /* pertanyaan spesifik ("materi kepemimpinan"): halaman yang judulnya cocok didahulukan */
@@ -142,6 +189,8 @@
     }
     if (hal.length) { hasilTerakhir = 'halaman'; }
     if (hal.length) return '<p>Ini halaman yang paling cocok dengan pertanyaan Anda:</p>' + kartu(hal);
+    var sebut = qt.length && ISTILAH.filter(function (s) { return qt.every(function (w) { return s.d.indexOf(' ' + w) > -1; }); })[0];
+    if (sebut) { hasilTerakhir = 'halaman'; return '<p>Dibahas di Glosarium, pada istilah berikut:</p>' + kartuIstilah(sebut.x); }
     return '<p>Saya belum menemukan halaman yang cocok. Coba kata kunci lain, misalnya nama mata kuliah, "bimbingan skripsi", atau "memilih jurnal". ' +
       'Untuk pertanyaan pribadi, hubungi Dr. Dara lewat surel <a href="mailto:dara@unj.ac.id">dara@unj.ac.id</a>.</p>';
   }
