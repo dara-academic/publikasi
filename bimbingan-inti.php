@@ -88,18 +88,17 @@ function baca_dok(string $kunci): ?array {
         $r = $s->fetch();
         return $r ? (json_decode($r['isi'], true) ?: null) : null;
     }
-    $f = __DIR__ . '/data/' . $kunci . '.json';
-    if (!is_file($f)) return null;
-    return json_decode((string) file_get_contents($f), true) ?: null;
+    return baca_json(_dok_berkas($kunci)) ?: null;
 }
+function _dok_berkas(string $kunci): string { return __DIR__ . '/data/' . $kunci . '.json'; }
 function tulis_dok(string $kunci, array $isi): void {
-    $json = json_encode($isi, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     if ($d = db()) {
+        $json = json_encode($isi, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         _dok_tabel($d);
         $d->prepare('REPLACE INTO dokumen (kunci, isi, diubah) VALUES (?, ?, NOW())')->execute([$kunci, $json]);
         return;
     }
-    file_put_contents(__DIR__ . '/data/' . $kunci . '.json', $json, LOCK_EX);
+    tulis_json(_dok_berkas($kunci), $isi);
 }
 
 /* ---------------- data mahasiswa ---------------- */
@@ -139,11 +138,13 @@ function ambil_mhs(int $id): ?array {
     foreach (muat_mhs() as $m) if ((int) $m['id'] === $id) return $m;
     return null;
 }
-/* Baris milik akun yang sedang masuk: lewat tautan akun, lalu nama sebagai cadangan. */
+/* Baris milik akun yang sedang masuk: lewat tautan akun, lalu nama sebagai
+   cadangan. Baris yang sudah tertaut ke akun lain tidak pernah dicocokkan
+   lewat nama, supaya dua mahasiswa bernama sama tidak saling melihat data. */
 function mhs_milik(string $akun, string $nama): ?array {
     $semua = muat_mhs();
     foreach ($semua as $m) if (($m['akun'] ?? '') !== '' && $m['akun'] === $akun) return $m;
-    foreach ($semua as $m) if (strcasecmp(trim($m['nama']), trim($nama)) === 0) return $m;
+    foreach ($semua as $m) if (($m['akun'] ?? '') === '' && strcasecmp(trim($m['nama']), trim($nama)) === 0) return $m;
     return null;
 }
 
@@ -175,6 +176,9 @@ function mhs_dari_data_lama(): array {
     return $out;
 }
 function terapkan_migrasi(): int {
+    return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _terapkan_migrasi());
+}
+function _terapkan_migrasi(): int {
     if (!perlu_migrasi()) return 0;
     $semua = mhs_dari_data_lama();
     $hari = date('Y-m-d');
@@ -208,6 +212,9 @@ function nim_dipakai(string $nim, int $kecuali = 0): bool {
 /* Tambah satu mahasiswa. Mengembalikan id, atau 0 bila jenjang tidak sah
    atau data lama belum dipindahkan. */
 function tambah_mhs(array $in, string $catatan = 'Ditambahkan'): int {
+    return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _tambah_mhs($in, $catatan));
+}
+function _tambah_mhs(array $in, string $catatan = 'Ditambahkan'): int {
     if (perlu_migrasi()) return 0;
     $m = _mhs_isi($in);
     if (!isset(JENJANG[$m['jenjang']]) || mb_strlen($m['nama']) < 3) return 0;
@@ -227,6 +234,9 @@ function tambah_mhs(array $in, string $catatan = 'Ditambahkan'): int {
 /* Ubah data diri dan penempatan. Bila jenjang berganti dan status lama
    tidak berlaku di jenjang baru, status kembali ke tahap pertama. */
 function ubah_mhs(int $id, array $in): bool {
+    return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _ubah_mhs($id, $in));
+}
+function _ubah_mhs(int $id, array $in): bool {
     $dok = _mhs_dok();
     foreach ($dok['mahasiswa'] as $i => $m) {
         if ((int) $m['id'] !== $id) continue;
@@ -250,6 +260,9 @@ function ubah_mhs(int $id, array $in): bool {
    riwayat. Status yang tidak berlaku di jenjang mahasiswanya dilewati.
    Mengembalikan jumlah mahasiswa yang berubah. */
 function ubah_status(array $ids, string $status, string $tgl, string $catatan, string $jenjang = ''): int {
+    return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _ubah_status($ids, $status, $tgl, $catatan, $jenjang));
+}
+function _ubah_status(array $ids, string $status, string $tgl, string $catatan, string $jenjang = ''): int {
     $tgl = tanggal_sah($tgl) ?: date('Y-m-d');
     $catatan = _teks_bersih($catatan, 300);
     $ids = array_map('intval', $ids);
@@ -269,6 +282,9 @@ function ubah_status(array $ids, string $status, string $tgl, string $catatan, s
 }
 
 function hapus_mhs(int $id): ?array {
+    return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _hapus_mhs($id));
+}
+function _hapus_mhs(int $id): ?array {
     $dok = _mhs_dok();
     foreach ($dok['mahasiswa'] as $i => $m) {
         if ((int) $m['id'] === $id) {
@@ -288,6 +304,9 @@ function hapus_mhs(int $id): ?array {
 const DOK_DAFTAR = 'pendaftaran-akun';
 function muat_daftar_akun(): array { return baca_dok(DOK_DAFTAR)['daftar'] ?? []; }
 function tambah_daftar_akun(array $a): int {
+    return dengan_kunci(_dok_berkas(DOK_DAFTAR), fn() => _tambah_daftar_akun($a));
+}
+function _tambah_daftar_akun(array $a): int {
     $dok = baca_dok(DOK_DAFTAR) ?? ['seq' => 0, 'daftar' => []];
     $dok['seq'] = (int) $dok['seq'] + 1;
     $a['id'] = $dok['seq'];
@@ -296,6 +315,9 @@ function tambah_daftar_akun(array $a): int {
     return $a['id'];
 }
 function ambil_daftar_akun(int $id): ?array {
+    return dengan_kunci(_dok_berkas(DOK_DAFTAR), fn() => _ambil_daftar_akun($id));
+}
+function _ambil_daftar_akun(int $id): ?array {
     $dok = baca_dok(DOK_DAFTAR);
     if (!$dok) return null;
     foreach ($dok['daftar'] as $i => $a) {

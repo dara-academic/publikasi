@@ -17,4 +17,8 @@ if ($p === '') $p = '/';
 if (strlen($p) > 120 || strpos($p, '..') !== false) exit;
 if (!preg_match('#^/[a-zA-Z0-9/_.\-]*$#', $p)) exit;
 
+/* Hanya halaman yang benar-benar ada yang dihitung. */
+$berkas = __DIR__ . $p;
+if ($p !== '/' && !is_file($berkas) && !is_file(rtrim($berkas, '/') . '/index.html')) exit;
+
 catat_statistik('lihat:' . $p);

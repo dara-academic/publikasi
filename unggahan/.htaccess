@@ -1,6 +1,6 @@
 # Folder ini hanya untuk berkas materi PDF yang diunggah dosen.
 # Tidak boleh ada skrip yang bisa dieksekusi dari sini, apa pun namanya.
-<FilesMatch "(?i)\.(php|phtml|phar|phps|py|pl|cgi|sh|asp|aspx|jsp|fcgi|htaccess)$">
+<FilesMatch "(?i)\.(php[0-9]*|pht|phtml|phar|phps|inc|py|pl|cgi|sh|asp|aspx|jsp|fcgi|htaccess|s?html?|xhtml|svg|js)(\.|$)">
   Require all denied
 </FilesMatch>
 

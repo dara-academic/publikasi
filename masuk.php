@@ -21,10 +21,13 @@ $mode_setup = !ada_pengguna() && is_file(BERKAS_SETUP);
 $galat = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '?';
+    /* Lima kali salah per akun dari satu jaringan, dan 30 per jaringan: satu
+       mahasiswa yang lupa sandi tidak ikut mengunci teman sewifi kampus. */
+    $ip = 'masuk:' . ($_SERVER['REMOTE_ADDR'] ?? '?');
+    $per_akun = $ip . ':' . substr(hash('sha256', strtolower(trim((string) ($_POST['email'] ?? '')))), 0, 16);
     if (!csrf_sah()) {
         $galat = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
-    } elseif (!boleh_mencoba($ip)) {
+    } elseif (!boleh_mencoba($per_akun) || !boleh_mencoba($ip, 30)) {
         $galat = 'Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.';
     } elseif ($mode_setup && isset($_POST['kode_setup'])) {
         $kode_benar = trim((string) file_get_contents(BERKAS_SETUP));
@@ -33,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nama  = trim((string) ($_POST['nama'] ?? ''));
         $sandi = (string) ($_POST['sandi'] ?? '');
         if (!hash_equals($kode_benar, $kode)) {
+            catat_gagal($per_akun);
             catat_gagal($ip);
             $galat = 'Kode setup tidak cocok.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -70,11 +74,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'nama'        => $cocok['nama'],
                 'peran'       => $cocok['peran'],
                 'wajib_ganti' => !empty($cocok['wajib_ganti']),
+                'cap'         => cap_sandi((string) $cocok['sandi']),
             ];
             header('Location: ' . (!empty($cocok['wajib_ganti']) ? '/ganti-sandi.php'
                 : ($cocok['peran'] === 'admin' ? '/admin.php' : '/bimbingan/rekap.php')));
             exit;
         }
+        catat_gagal($per_akun);
         catat_gagal($ip);
         $galat = 'Surel atau kata sandi tidak cocok.';
     }

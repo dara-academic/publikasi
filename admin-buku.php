@@ -39,12 +39,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $aksi = (string) ($_POST['aksi'] ?? '');
 
         if ($aksi === 'hapus') {
-            $baris = hapus_buku((int) ($_POST['id'] ?? -1));
+            $baris = hapus_buku((int) ($_POST['id'] ?? -1), (string) ($_POST['sidik'] ?? ''));
             if ($baris !== null && !empty($baris['sampul'])) {
                 $path = DIR_UNGGAH . '/buku/' . basename((string) $baris['sampul']);
                 if (is_file($path)) @unlink($path);
             }
-            $_SESSION['pesan_buku'] = 'Buku dihapus.';
+            $_SESSION['pesan_buku'] = $baris !== null ? 'Buku dihapus.' : 'Daftar sudah berubah sejak halaman dibuka, jadi tidak ada yang dihapus. Periksa daftar di bawah lalu ulangi.';
             header('Location: /admin-buku.php');
             exit;
         }
@@ -231,6 +231,7 @@ $jml  = count($buku);
               <input type="hidden" name="csrf" value="<?= $csrf ?>">
               <input type="hidden" name="aksi" value="hapus">
               <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
+              <input type="hidden" name="sidik" value="<?= ee(sidik_baris($b)) ?>">
               <button class="materi-hapus" type="submit">Hapus</button>
             </form>
           </li>

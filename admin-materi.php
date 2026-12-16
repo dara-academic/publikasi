@@ -179,9 +179,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($pertemuan < 0 || $pertemuan > 40) $pertemuan = 0;
             if ($judul === '' || mb_strlen($judul) > 140) {
                 $galat = 'Judul wajib diisi, maksimal 140 huruf.';
-            } elseif (!ubah_materi($id, ['judul' => $judul, 'deskripsi' => $deskripsi,
+            } elseif (!ubah_materi($id, (string) ($_POST['sidik'] ?? ''), ['judul' => $judul, 'deskripsi' => $deskripsi,
                                          'semester' => $semester, 'pertemuan' => $pertemuan])) {
-                $galat = 'Materi tidak ditemukan.';
+                $galat = 'Daftar materi sudah berubah sejak halaman dibuka. Periksa daftar di bawah lalu ulangi.';
             } else {
                 $_SESSION['pesan_materi'] = 'Materi "' . $judul . '" diperbarui.';
                 header('Location: /admin-materi.php');
@@ -236,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($aksi === 'hapus') {
-            $baris = hapus_materi((int) ($_POST['id'] ?? -1));
+            $baris = hapus_materi((int) ($_POST['id'] ?? -1), (string) ($_POST['sidik'] ?? ''));
             if ($baris !== null && !empty($baris['berkas']) && array_key_exists($baris['mk'], $MK)) {
                 $path = DIR_UNGGAH . '/' . $baris['mk'] . '/' . basename((string) $baris['berkas']);
                 if (is_file($path)) @unlink($path);
@@ -245,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (is_file($ps)) @unlink($ps);
                 }
             }
-            $_SESSION['pesan_materi'] = 'Materi dihapus.';
+            $_SESSION['pesan_materi'] = $baris !== null ? 'Materi dihapus.' : 'Daftar sudah berubah sejak halaman dibuka, jadi tidak ada yang dihapus. Periksa daftar di bawah lalu ulangi.';
             header('Location: /admin-materi.php');
             exit;
         }
@@ -543,6 +543,7 @@ $jml = count($materi);
                     <input type="hidden" name="csrf" value="<?= $csrf ?>">
                     <input type="hidden" name="aksi" value="ubah">
                     <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
+                    <input type="hidden" name="sidik" value="<?= ee(sidik_baris($m)) ?>">
                     <label class="masuk-label" for="ju<?= (int) $m['id'] ?>">Judul</label>
                     <input class="masuk-input" id="ju<?= (int) $m['id'] ?>" name="judul" type="text" maxlength="140" value="<?= ee($m['judul']) ?>" required>
                     <label class="masuk-label" for="de<?= (int) $m['id'] ?>">Keterangan singkat</label>
@@ -569,6 +570,7 @@ $jml = count($materi);
                 <input type="hidden" name="csrf" value="<?= $csrf ?>">
                 <input type="hidden" name="aksi" value="hapus">
                 <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
+                <input type="hidden" name="sidik" value="<?= ee(sidik_baris($m)) ?>">
                 <button class="materi-hapus" type="submit">Hapus</button>
               </form>
             </li>

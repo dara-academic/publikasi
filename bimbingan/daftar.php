@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $sukses = true;                       /* bot dibiarkan merasa berhasil */
     } elseif (!csrf_sah()) {
         $galat = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
-    } elseif (!boleh_mencoba('daftar-' . $ip)) {
+    } elseif (!boleh_mencoba('daftar-' . $ip, 25)) {
         $galat = 'Terlalu banyak percobaan dari jaringan ini. Coba lagi nanti.';
     } elseif (mb_strlen($isi['nama']) < 5 || mb_strlen($isi['nama']) > 80 || !preg_match('/^[\p{L}\'.,\- ]+$/u', $isi['nama'])) {
         $galat = 'Tulis nama lengkap sesuai data akademik, tanpa angka atau simbol.';
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'kontak' => $isi['kontak'], 'sandi' => password_hash($sandi, PASSWORD_DEFAULT),
                 'waktu' => date('c'), 'setuju_tampil' => date('c'),
             ]);
-            catat_gagal('daftar-' . $ip);     /* sekaligus penjatah: 5 kiriman per 15 menit */
+            catat_gagal('daftar-' . $ip);     /* sekaligus penjatah: 25 kiriman per 15 menit, cukup untuk satu kelas sewifi */
             $sukses = true;
         }
     }

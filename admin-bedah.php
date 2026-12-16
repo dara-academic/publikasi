@@ -52,12 +52,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $aksi = (string) ($_POST['aksi'] ?? '');
 
         if ($aksi === 'hapus') {
-            $baris = hapus_paper((int) ($_POST['id'] ?? -1));
+            $baris = hapus_paper((int) ($_POST['id'] ?? -1), (string) ($_POST['sidik'] ?? ''));
             if ($baris !== null && !empty($baris['sampul'])) {
                 $path = DIR_UNGGAH . '/paper/' . basename((string) $baris['sampul']);
                 if (is_file($path)) @unlink($path);
             }
-            $_SESSION['pesan_paper'] = 'Paper dihapus.';
+            $_SESSION['pesan_paper'] = $baris !== null ? 'Paper dihapus.' : 'Daftar sudah berubah sejak halaman dibuka, jadi tidak ada yang dihapus. Periksa daftar di bawah lalu ulangi.';
             header('Location: /admin-bedah.php');
             exit;
         }
@@ -257,6 +257,7 @@ $jml   = count($paper);
               <input type="hidden" name="csrf" value="<?= $csrf ?>">
               <input type="hidden" name="aksi" value="hapus">
               <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+              <input type="hidden" name="sidik" value="<?= ee(sidik_baris($p)) ?>">
               <button class="materi-hapus" type="submit">Hapus</button>
             </form>
           </li>

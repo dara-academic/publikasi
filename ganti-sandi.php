@@ -16,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ulang = (string) ($_POST['sandi_ulang'] ?? '');
     if (!csrf_sah()) {
         $galat = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+    } elseif (!boleh_mencoba('ganti:' . $pengguna['email'])) {
+        $galat = 'Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.';
     } elseif (strlen($baru) < 10) {
         $galat = 'Kata sandi baru minimal 10 karakter.';
     } elseif ($baru !== $ulang) {
@@ -25,11 +27,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach (muat_pengguna() as $p) {
             if ($p['email'] === $pengguna['email']) {
                 if (password_verify($lama, $p['sandi'])) {
+                    $hash = password_hash($baru, PASSWORD_DEFAULT);
                     perbarui_pengguna($p['email'], [
-                        'sandi' => password_hash($baru, PASSWORD_DEFAULT),
+                        'sandi' => $hash,
                         'wajib_ganti' => false,
                     ]);
+                    /* perangkat ini tetap masuk, perangkat lain otomatis keluar */
+                    session_regenerate_id(true);
                     $_SESSION['pengguna']['wajib_ganti'] = false;
+                    $_SESSION['pengguna']['cap'] = cap_sandi($hash);
                     $sah = true;
                 }
                 break;
@@ -39,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . ($pengguna['peran'] === 'admin' ? '/akun.php' : '/bimbingan/rekap.php'));
             exit;
         }
+        catat_gagal('ganti:' . $pengguna['email']);
         $galat = 'Kata sandi lama tidak cocok.';
     }
 }

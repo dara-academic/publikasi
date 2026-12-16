@@ -30,6 +30,92 @@ const BERKAS_TANYA     = __DIR__ . '/data/tanya.json';
 const BERKAS_GALERI    = __DIR__ . '/data/galeri.json';
 const DIR_GALERI       = __DIR__ . '/unggahan/galeri';
 
+/* Semua tanggal di situs memakai waktu Jakarta, bukan waktu server. */
+date_default_timezone_set('Asia/Jakarta');
+header_remove('X-Powered-By');
+
+/* ================= baca-tulis berkas JSON ================= */
+
+/* Aturan simpan: (1) baca-ubah-tulis selalu di dalam dengan_kunci(), jadi dua
+   permintaan bersamaan antre dan tidak saling menimpa; (2) tulis ke berkas
+   sementara lalu rename, jadi pembaca tidak pernah menemukan berkas separuh
+   jadi; (3) bila isi gagal diubah ke JSON, berkas lama dibiarkan utuh. */
+function baca_json(string $berkas): array {
+    if (!is_file($berkas)) return [];
+    $d = json_decode((string) @file_get_contents($berkas), true);
+    return is_array($d) ? $d : [];
+}
+function dengan_kunci(string $berkas, callable $kerja) {
+    static $dipegang = [];
+    if (isset($dipegang[$berkas])) return $kerja();
+    $h = @fopen($berkas . '.kunci', 'c');
+    if ($h) flock($h, LOCK_EX);
+    $dipegang[$berkas] = true;
+    try {
+        return $kerja();
+    } finally {
+        unset($dipegang[$berkas]);
+        if ($h) { flock($h, LOCK_UN); fclose($h); }
+    }
+}
+function tulis_json(string $berkas, array $isi, int $opsi = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE): bool {
+    $teks = json_encode($isi, $opsi | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($teks === false) return false;
+    $dir = dirname($berkas);
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    salinan_harian($berkas);
+    $tmp = $berkas . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (@file_put_contents($tmp, $teks) !== strlen($teks) || !@rename($tmp, $berkas)) {
+        @unlink($tmp);
+        return false;
+    }
+    return true;
+}
+/* Sebelum perubahan pertama tiap hari, versi lama disalin ke data/salinan/.
+   Empat belas salinan terakhir per berkas disimpan, untuk memulihkan data
+   yang terhapus tidak sengaja. Penghitung dan catatan sementara tidak ikut. */
+function salinan_harian(string $berkas): void {
+    $nama = basename($berkas, '.json');
+    if (in_array($nama, ['statistik', 'gagal-masuk', 'tanya'], true) || !is_file($berkas)) return;
+    $dir = dirname($berkas) . '/salinan';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) return;
+    $tujuan = $dir . '/' . $nama . '-' . date('Y-m-d') . '.json';
+    if (is_file($tujuan)) return;
+    @copy($berkas, $tujuan);
+    $lama = glob($dir . '/' . $nama . '-[0-9][0-9][0-9][0-9]-*.json') ?: [];
+    sort($lama);
+    foreach (array_slice($lama, 0, -14) as $p) @unlink($p);
+}
+
+/* Daftar sederhana (materi, paper, buku). id adalah indeks larik, jadi bisa
+   bergeser bila daftar berubah di tab lain. Karena itu ubah dan hapus juga
+   membawa sidik isi barisnya; bila tidak cocok, tidak ada yang disentuh. */
+function sidik_baris(array $x): string {
+    unset($x['id']);
+    return substr(sha1((string) json_encode($x)), 0, 12);
+}
+function _daftar_muat(string $berkas): array {
+    $a = array_values(baca_json($berkas));
+    foreach ($a as $i => $x) $a[$i]['id'] = $i;
+    return $a;
+}
+function _daftar_tambah(string $berkas, array $baris): void {
+    dengan_kunci($berkas, function () use ($berkas, $baris) {
+        $a = array_values(baca_json($berkas));
+        $a[] = $baris;
+        tulis_json($berkas, $a);
+    });
+}
+function _daftar_hapus(string $berkas, int $id, string $sidik): ?array {
+    return dengan_kunci($berkas, function () use ($berkas, $id, $sidik) {
+        $a = array_values(baca_json($berkas));
+        if (!isset($a[$id]) || sidik_baris($a[$id]) !== $sidik) return null;
+        $baris = $a[$id];
+        array_splice($a, $id, 1);
+        return tulis_json($berkas, $a) ? $baris : null;
+    });
+}
+
 /* ------------------------------------------------------------------
    Semester berjalan. SATU tempat acuan untuk seluruh situs: pilihan di
    form unggah, tab di halaman mata kuliah, dan labelnya. Tiap ganti
@@ -63,11 +149,7 @@ function mk_dasar(): array {
 }
 
 /* Mata kuliah tambahan yang dibuat admin (halamannya dinamis). */
-function muat_matkul(): array {
-    if (!is_file(BERKAS_MATKUL)) return [];
-    $d = json_decode((string) @file_get_contents(BERKAS_MATKUL), true);
-    return is_array($d) ? $d : [];
-}
+function muat_matkul(): array { return baca_json(BERKAS_MATKUL); }
 
 /* Nama tampil tiap mata kuliah: dasar + tambahan. Satu acuan seluruh situs. */
 function mk_nama(): array {
@@ -93,17 +175,18 @@ function slug_mk(string $s): string {
 }
 function tambah_matkul(string $nama): string {
     $slug = slug_mk($nama);
-    if ($slug === '' || array_key_exists($slug, mk_nama())) return $slug;
-    $d = muat_matkul();
-    $d[] = ['slug' => $slug, 'nama' => $nama, 'dibuat' => date('Y-m-d')];
-    file_put_contents(BERKAS_MATKUL,
-        json_encode(array_values($d), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
-    return $slug;
+    return dengan_kunci(BERKAS_MATKUL, function () use ($slug, $nama) {
+        if ($slug === '' || array_key_exists($slug, mk_nama())) return $slug;
+        $d = muat_matkul();
+        $d[] = ['slug' => $slug, 'nama' => $nama, 'dibuat' => date('Y-m-d')];
+        tulis_json(BERKAS_MATKUL, array_values($d));
+        return $slug;
+    });
 }
 function hapus_matkul(string $slug): void {
-    $d = array_values(array_filter(muat_matkul(), fn($m) => ($m['slug'] ?? '') !== $slug));
-    file_put_contents(BERKAS_MATKUL,
-        json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    dengan_kunci(BERKAS_MATKUL, function () use ($slug) {
+        tulis_json(BERKAS_MATKUL, array_values(array_filter(muat_matkul(), fn($m) => ($m['slug'] ?? '') !== $slug)));
+    });
 }
 
 /* ================= sesi ================= */
@@ -121,9 +204,27 @@ function mulai_sesi(): void {
     session_start();
 }
 
+/* Sesi dicocokkan dengan data akun sekali per permintaan. Akun yang dihapus
+   atau sandinya diganti langsung keluar dari semua perangkat, dan perubahan
+   peran langsung berlaku tanpa menunggu masuk ulang. */
+function cap_sandi(string $hash): string { return substr(hash('sha256', $hash), 0, 16); }
 function pengguna_sekarang(): ?array {
+    static $dicek = false;
     mulai_sesi();
-    return $_SESSION['pengguna'] ?? null;
+    $s = $_SESSION['pengguna'] ?? null;
+    if ($s === null || $dicek) return $s;
+    $semua = muat_pengguna();
+    if (!$semua) return null;              /* data akun tidak terbaca: jangan anggap masuk */
+    foreach ($semua as $p) {
+        if ($p['email'] !== ($s['email'] ?? '')) continue;
+        $cap = cap_sandi((string) $p['sandi']);
+        if (isset($s['cap']) && !hash_equals($cap, (string) $s['cap'])) break;
+        $dicek = true;
+        return $_SESSION['pengguna'] = ['email' => $p['email'], 'nama' => $p['nama'], 'peran' => $p['peran'],
+            'wajib_ganti' => !empty($p['wajib_ganti']), 'cap' => $cap];
+    }
+    unset($_SESSION['pengguna']);
+    return null;
 }
 
 function wajib_masuk(): array {
@@ -191,9 +292,7 @@ function muat_pengguna(): array {
     if ($d = db()) {
         return $d->query('SELECT email, nama, peran, sandi, wajib_ganti, dibuat FROM pengguna ORDER BY id')->fetchAll();
     }
-    if (!is_file(BERKAS_PENGGUNA)) return [];
-    $j = json_decode((string) file_get_contents(BERKAS_PENGGUNA), true);
-    return $j['pengguna'] ?? [];
+    return baca_json(BERKAS_PENGGUNA)['pengguna'] ?? [];
 }
 
 function tambah_pengguna(array $p): void {
@@ -203,9 +302,11 @@ function tambah_pengguna(array $p): void {
                      (int) !empty($p['wajib_ganti']), $p['dibuat'] ?? date('Y-m-d')]);
         return;
     }
-    $semua = muat_pengguna();
-    $semua[] = $p;
-    simpan_pengguna_json($semua);
+    dengan_kunci(BERKAS_PENGGUNA, function () use ($p) {
+        $semua = muat_pengguna();
+        $semua[] = $p;
+        simpan_pengguna_json($semua);
+    });
 }
 
 function perbarui_pengguna(string $email, array $ubah): void {
@@ -222,11 +323,13 @@ function perbarui_pengguna(string $email, array $ubah): void {
         $d->prepare('UPDATE pengguna SET ' . implode(', ', $set) . ' WHERE email = ?')->execute($nilai);
         return;
     }
-    $semua = muat_pengguna();
-    foreach ($semua as $i => $p) {
-        if ($p['email'] === $email) { $semua[$i] = array_merge($p, $ubah); break; }
-    }
-    simpan_pengguna_json($semua);
+    dengan_kunci(BERKAS_PENGGUNA, function () use ($email, $ubah) {
+        $semua = muat_pengguna();
+        foreach ($semua as $i => $p) {
+            if ($p['email'] === $email) { $semua[$i] = array_merge($p, $ubah); break; }
+        }
+        simpan_pengguna_json($semua);
+    });
 }
 
 function hapus_pengguna(string $email): void {
@@ -234,15 +337,14 @@ function hapus_pengguna(string $email): void {
         $d->prepare('DELETE FROM pengguna WHERE email = ?')->execute([$email]);
         return;
     }
-    simpan_pengguna_json(array_values(array_filter(muat_pengguna(),
-        fn($p) => $p['email'] !== $email)));
+    dengan_kunci(BERKAS_PENGGUNA, function () use ($email) {
+        simpan_pengguna_json(array_values(array_filter(muat_pengguna(),
+            fn($p) => $p['email'] !== $email)));
+    });
 }
 
 function simpan_pengguna_json(array $daftar): void {
-    file_put_contents(BERKAS_PENGGUNA,
-        json_encode(['pengguna' => $daftar],
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
+    tulis_json(BERKAS_PENGGUNA, ['pengguna' => $daftar]);
 }
 
 /* Dipakai halaman setup pertama, saat belum ada satu pun akun. */
@@ -273,8 +375,7 @@ function tambah_mahasiswa_bimbingan(array $m): void {
     }
     $data = muat_bimbingan() ?? ['diperbarui' => date('Y-m-d'), 'mahasiswa' => []];
     $data['mahasiswa'][] = $m;
-    file_put_contents(BERKAS_BIMBINGAN,
-        json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    tulis_json(BERKAS_BIMBINGAN, $data);
 }
 
 /* ================= antrean pendaftaran ================= */
@@ -297,12 +398,7 @@ function tambah_antrean(array $a): void {
           ->execute([$a['nama'], $a['kelompok'], $a['kontak'], $a['waktu']]);
         return;
     }
-    $antre = muat_antrean();
-    foreach ($antre as $i => $x) unset($antre[$i]['id']);
-    $antre[] = $a;
-    file_put_contents(BERKAS_ANTREAN,
-        json_encode(array_values($antre), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
+    _daftar_tambah(BERKAS_ANTREAN, $a);
 }
 
 function ambil_antrean(int $id): ?array {
@@ -314,14 +410,7 @@ function ambil_antrean(int $id): ?array {
         return $baris;
     }
     $antre = muat_antrean();
-    if (!isset($antre[$id])) return null;
-    $baris = $antre[$id];
-    array_splice($antre, $id, 1);
-    foreach ($antre as $i => $x) unset($antre[$i]['id']);
-    file_put_contents(BERKAS_ANTREAN,
-        json_encode(array_values($antre), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-    return $baris;
+    return isset($antre[$id]) ? _daftar_hapus(BERKAS_ANTREAN, $id, sidik_baris($antre[$id])) : null;
 }
 
 /* ================= materi unggahan ================= */
@@ -330,49 +419,25 @@ function ambil_antrean(int $id): ?array {
    berkas JSON: ini hanya daftar rujukan, sedangkan PDF-nya tersimpan di
    folder unggahan yang bisa diakses web. Tiap baris pulang membawa id
    berupa indeks larik, supaya penghapusan bisa menunjuk baris tertentu. */
-function muat_materi(): array {
-    if (!is_file(BERKAS_MATERI)) return [];
-    $a = json_decode((string) file_get_contents(BERKAS_MATERI), true) ?: [];
-    foreach ($a as $i => $x) $a[$i]['id'] = $i;
-    return $a;
-}
+function muat_materi(): array { return _daftar_muat(BERKAS_MATERI); }
 
-function tambah_materi(array $m): void {
-    $semua = muat_materi();
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    $semua[] = $m;
-    file_put_contents(BERKAS_MATERI,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-}
+function tambah_materi(array $m): void { _daftar_tambah(BERKAS_MATERI, $m); }
 
 /* Sunting keterangan materi tanpa menyentuh berkasnya. Hanya field yang
    memang boleh diubah yang diterima, supaya nama berkas dan ukurannya
    tidak bisa ikut tergeser lewat formulir. */
-function ubah_materi(int $id, array $ubah): bool {
-    $semua = muat_materi();
-    if (!isset($semua[$id])) return false;
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    foreach (['judul', 'deskripsi', 'semester', 'pertemuan'] as $k) {
-        if (array_key_exists($k, $ubah)) $semua[$id][$k] = $ubah[$k];
-    }
-    file_put_contents(BERKAS_MATERI,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-    return true;
+function ubah_materi(int $id, string $sidik, array $ubah): bool {
+    return dengan_kunci(BERKAS_MATERI, function () use ($id, $sidik, $ubah) {
+        $a = array_values(baca_json(BERKAS_MATERI));
+        if (!isset($a[$id]) || sidik_baris($a[$id]) !== $sidik) return false;
+        foreach (['judul', 'deskripsi', 'semester', 'pertemuan'] as $k) {
+            if (array_key_exists($k, $ubah)) $a[$id][$k] = $ubah[$k];
+        }
+        return tulis_json(BERKAS_MATERI, $a);
+    });
 }
 
-function hapus_materi(int $id): ?array {
-    $semua = muat_materi();
-    if (!isset($semua[$id])) return null;
-    $baris = $semua[$id];
-    array_splice($semua, $id, 1);
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    file_put_contents(BERKAS_MATERI,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-    return $baris;
-}
+function hapus_materi(int $id, string $sidik): ?array { return _daftar_hapus(BERKAS_MATERI, $id, $sidik); }
 
 /* ================= bedah paper terbit ================= */
 
@@ -380,65 +445,21 @@ function hapus_materi(int $id): ?array {
    setiap ada publikasi baru. Sama seperti materi: berkas JSON sebagai
    daftar, sampul (opsional) tersimpan di folder unggahan. Tiap baris
    pulang membawa id berupa indeks larik. */
-function muat_paper(): array {
-    if (!is_file(BERKAS_PAPER)) return [];
-    $a = json_decode((string) file_get_contents(BERKAS_PAPER), true) ?: [];
-    foreach ($a as $i => $x) $a[$i]['id'] = $i;
-    return $a;
-}
+function muat_paper(): array { return _daftar_muat(BERKAS_PAPER); }
 
-function tambah_paper(array $p): void {
-    $semua = muat_paper();
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    $semua[] = $p;
-    file_put_contents(BERKAS_PAPER,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-}
+function tambah_paper(array $p): void { _daftar_tambah(BERKAS_PAPER, $p); }
 
-function hapus_paper(int $id): ?array {
-    $semua = muat_paper();
-    if (!isset($semua[$id])) return null;
-    $baris = $semua[$id];
-    array_splice($semua, $id, 1);
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    file_put_contents(BERKAS_PAPER,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-    return $baris;
-}
+function hapus_paper(int $id, string $sidik): ?array { return _daftar_hapus(BERKAS_PAPER, $id, $sidik); }
 
 /* ================= buku terbit ================= */
 
 /* Manifes buku Dara yang sudah terbit, ditambah lewat panel admin.
    Sama pola dengan paper: berkas JSON, sampul opsional di folder unggahan. */
-function muat_buku(): array {
-    if (!is_file(BERKAS_BUKU)) return [];
-    $a = json_decode((string) file_get_contents(BERKAS_BUKU), true) ?: [];
-    foreach ($a as $i => $x) $a[$i]['id'] = $i;
-    return $a;
-}
+function muat_buku(): array { return _daftar_muat(BERKAS_BUKU); }
 
-function tambah_buku(array $b): void {
-    $semua = muat_buku();
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    $semua[] = $b;
-    file_put_contents(BERKAS_BUKU,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-}
+function tambah_buku(array $b): void { _daftar_tambah(BERKAS_BUKU, $b); }
 
-function hapus_buku(int $id): ?array {
-    $semua = muat_buku();
-    if (!isset($semua[$id])) return null;
-    $baris = $semua[$id];
-    array_splice($semua, $id, 1);
-    foreach ($semua as $i => $x) unset($semua[$i]['id']);
-    file_put_contents(BERKAS_BUKU,
-        json_encode(array_values($semua), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-        LOCK_EX);
-    return $baris;
-}
+function hapus_buku(int $id, string $sidik): ?array { return _daftar_hapus(BERKAS_BUKU, $id, $sidik); }
 
 /* ================= galeri kegiatan ================= */
 
@@ -462,22 +483,11 @@ function galeri_satu(string $slug): ?array {
    (satu permintaan per foto) tidak saling menimpa. $fn menerima daftar
    dan mengembalikan daftar baru. */
 function ubah_galeri(callable $fn): array {
-    $dir = dirname(BERKAS_GALERI);
-    if (!is_dir($dir)) @mkdir($dir, 0755, true);
-    $h = fopen(BERKAS_GALERI, 'c+');
-    if (!$h) return [];
-    flock($h, LOCK_EX);
-    $isi = stream_get_contents($h);
-    $a = json_decode((string) $isi, true);
-    if (!is_array($a)) $a = [];
-    $a = array_values($fn($a));
-    ftruncate($h, 0);
-    rewind($h);
-    fwrite($h, json_encode($a, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    fflush($h);
-    flock($h, LOCK_UN);
-    fclose($h);
-    return $a;
+    return dengan_kunci(BERKAS_GALERI, function () use ($fn) {
+        $a = array_values($fn(baca_json(BERKAS_GALERI)));
+        tulis_json(BERKAS_GALERI, $a, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return $a;
+    });
 }
 
 /* Foto unggahan diubah ke WebP dalam dua ukuran: besar (sisi panjang
@@ -522,51 +532,40 @@ function galeri_olah_foto(string $src, string $mime, string $dir): ?array {
 /* Penghitung sederhana berbasis JSON. Kunci berupa string, misalnya
    "unduh:pengantar-manajemen/berkas.pdf", "buka:paper:3", atau
    "lihat:/panduan-jurnal.html". Baca-tulis-ulang seluruh berkas; pada
-   skala portal ini itu cukup, dan LOCK_EX menahan tulis bersamaan. Sesekali
-   ada increment yang lolos saat trafik tinggi, dan itu tidak masalah untuk
-   angka yang sifatnya indikatif. */
-function baca_statistik(): array {
-    if (!is_file(BERKAS_STATISTIK)) return [];
-    return json_decode((string) file_get_contents(BERKAS_STATISTIK), true) ?: [];
-}
+   skala portal ini itu cukup. Kunci baru dibatasi 5000 supaya berkasnya tidak bisa
+   dibuat membengkak lewat kiriman alamat karangan. */
+function baca_statistik(): array { return baca_json(BERKAS_STATISTIK); }
 
 function catat_statistik(string $kunci): int {
     $kunci = substr($kunci, 0, 200);
-    $s = baca_statistik();
-    $s[$kunci] = (int) ($s[$kunci] ?? 0) + 1;
-    file_put_contents(BERKAS_STATISTIK, json_encode($s, JSON_UNESCAPED_UNICODE), LOCK_EX);
-    return $s[$kunci];
+    return dengan_kunci(BERKAS_STATISTIK, function () use ($kunci) {
+        $s = baca_statistik();
+        if (!isset($s[$kunci]) && count($s) >= 5000) return 0;
+        $s[$kunci] = (int) ($s[$kunci] ?? 0) + 1;
+        tulis_json(BERKAS_STATISTIK, $s, JSON_UNESCAPED_UNICODE);
+        return $s[$kunci];
+    });
 }
 
 /* Catatan pertanyaan fitur Tanya situs, digabung per teks pertanyaan.
    Tanpa IP, tanpa cookie, tanpa jam: hanya teks, jumlah, hasil pencocokan
    terakhir (niat, halaman, kosong), dan tanggal pertama/terakhir ditanya.
    Paling banyak 1500 entri; yang paling lama tidak ditanya dibuang. */
-function muat_tanya(): array {
-    if (!is_file(BERKAS_TANYA)) return [];
-    $d = json_decode((string) file_get_contents(BERKAS_TANYA), true);
-    return is_array($d) ? $d : [];
-}
+function muat_tanya(): array { return baca_json(BERKAS_TANYA); }
 function catat_tanya(string $q, string $h): void {
     $q = trim(preg_replace('/\s+/u', ' ', strip_tags($q)));
     if (mb_strlen($q) < 3 || mb_strlen($q) > 200 || preg_match('#https?://|www\.#i', $q)) return;
     if (!in_array($h, ['niat', 'halaman', 'kosong'], true)) return;
     $kunci = mb_strtolower($q);
-    $fp = @fopen(BERKAS_TANYA, 'c+');
-    if (!$fp) return;
-    if (flock($fp, LOCK_EX)) {
-        $isi = stream_get_contents($fp);
-        $d = json_decode($isi ?: '[]', true); if (!is_array($d)) $d = [];
+    dengan_kunci(BERKAS_TANYA, function () use ($kunci, $q, $h) {
+        $d = muat_tanya();
         $hari = date('Y-m-d');
         $e = $d[$kunci] ?? ['t' => $q, 'n' => 0, 'a' => $hari];
         $e['n'] = (int) $e['n'] + 1; $e['h'] = $h; $e['z'] = $hari;
         $d[$kunci] = $e;
         if (count($d) > 1500) { uasort($d, fn($x, $y) => strcmp((string) $y['z'], (string) $x['z'])); $d = array_slice($d, 0, 1500, true); }
-        ftruncate($fp, 0); rewind($fp);
-        fwrite($fp, json_encode($d, JSON_UNESCAPED_UNICODE));
-        fflush($fp); flock($fp, LOCK_UN);
-    }
-    fclose($fp);
+        tulis_json(BERKAS_TANYA, $d, JSON_UNESCAPED_UNICODE);
+    });
 }
 function hapus_catatan_tanya(): void { if (is_file(BERKAS_TANYA)) @unlink(BERKAS_TANYA); }
 
@@ -588,70 +587,62 @@ function angka_ringkas(int $n): string {
    berubah. Semua komentar berstatus pending sampai admin menyetujui, jadi
    tidak ada yang tampil ke publik tanpa ditinjau. */
 function _komentar_raw(): array {
-    if (!is_file(BERKAS_KOMENTAR)) return ['berikutnya' => 1, 'daftar' => []];
-    $d = json_decode((string) file_get_contents(BERKAS_KOMENTAR), true);
-    if (!is_array($d)) return ['berikutnya' => 1, 'daftar' => []];
+    $d = baca_json(BERKAS_KOMENTAR);
     return ['berikutnya' => (int) ($d['berikutnya'] ?? 1), 'daftar' => $d['daftar'] ?? []];
 }
-function _komentar_simpan(array $d): void {
-    file_put_contents(BERKAS_KOMENTAR,
-        json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+/* Ubah dokumen komentar di dalam kunci: $fn menerima dan mengembalikan dokumen. */
+function _komentar_ubah(callable $fn): void {
+    dengan_kunci(BERKAS_KOMENTAR, function () use ($fn) { tulis_json(BERKAS_KOMENTAR, $fn(_komentar_raw())); });
 }
 function tambah_komentar(string $hal, string $nama, string $isi): void {
-    $d = _komentar_raw();
-    $no = (int) $d['berikutnya'];
-    $d['berikutnya'] = $no + 1;
-    $d['daftar'][] = [
-        'no' => $no, 'hal' => $hal, 'nama' => $nama, 'isi' => $isi,
-        'waktu' => date('Y-m-d H:i'), 'status' => 'pending', 'balasan' => '',
-    ];
-    _komentar_simpan($d);
+    _komentar_ubah(function ($d) use ($hal, $nama, $isi) {
+        $no = (int) $d['berikutnya'];
+        $d['berikutnya'] = $no + 1;
+        $d['daftar'][] = [
+            'no' => $no, 'hal' => $hal, 'nama' => $nama, 'isi' => $isi,
+            'waktu' => date('Y-m-d H:i'), 'status' => 'pending', 'balasan' => '',
+        ];
+        return $d;
+    });
 }
 function komentar_disetujui(string $hal): array {
     return array_values(array_filter(_komentar_raw()['daftar'],
         fn($k) => ($k['hal'] ?? '') === $hal && ($k['status'] ?? '') === 'setuju'));
 }
 function komentar_semua(): array { return _komentar_raw()['daftar']; }
-function setujui_komentar(int $no): void {
-    $d = _komentar_raw();
-    foreach ($d['daftar'] as $i => $k) if ((int) $k['no'] === $no) $d['daftar'][$i]['status'] = 'setuju';
-    _komentar_simpan($d);
+function _komentar_set(int $no, array $isi): void {
+    _komentar_ubah(function ($d) use ($no, $isi) {
+        foreach ($d['daftar'] as $i => $k) if ((int) $k['no'] === $no) $d['daftar'][$i] = array_merge($k, $isi);
+        return $d;
+    });
 }
-function balas_komentar(int $no, string $teks): void {
-    $d = _komentar_raw();
-    foreach ($d['daftar'] as $i => $k) if ((int) $k['no'] === $no) {
-        $d['daftar'][$i]['balasan'] = $teks;
-        $d['daftar'][$i]['status'] = 'setuju';
-    }
-    _komentar_simpan($d);
-}
+function setujui_komentar(int $no): void { _komentar_set($no, ['status' => 'setuju']); }
+function balas_komentar(int $no, string $teks): void { _komentar_set($no, ['balasan' => $teks, 'status' => 'setuju']); }
 function hapus_komentar(int $no): void {
-    $d = _komentar_raw();
-    $d['daftar'] = array_values(array_filter($d['daftar'], fn($k) => (int) $k['no'] !== $no));
-    _komentar_simpan($d);
+    _komentar_ubah(function ($d) use ($no) {
+        $d['daftar'] = array_values(array_filter($d['daftar'], fn($k) => (int) $k['no'] !== $no));
+        return $d;
+    });
 }
 
 /* ================= pembatas percobaan ================= */
 
 /* Tetap berkas: umurnya 15 menit dan hilang pun tidak ada ruginya. */
-function boleh_mencoba(string $kunci): bool {
-    $data = is_file(BERKAS_GAGAL)
-        ? (json_decode((string) file_get_contents(BERKAS_GAGAL), true) ?: [])
-        : [];
-    $riwayat = array_filter($data[$kunci] ?? [], fn($t) => $t > time() - 900);
-    return count($riwayat) < 5;
+function boleh_mencoba(string $kunci, int $maks = 5): bool {
+    $riwayat = array_filter(baca_json(BERKAS_GAGAL)[$kunci] ?? [], fn($t) => $t > time() - 900);
+    return count($riwayat) < $maks;
 }
 
 function catat_gagal(string $kunci): void {
-    $data = is_file(BERKAS_GAGAL)
-        ? (json_decode((string) file_get_contents(BERKAS_GAGAL), true) ?: [])
-        : [];
-    foreach ($data as $k => $riwayat) {
-        $data[$k] = array_values(array_filter($riwayat, fn($t) => $t > time() - 900));
-        if (!$data[$k]) unset($data[$k]);
-    }
-    $data[$kunci][] = time();
-    file_put_contents(BERKAS_GAGAL, json_encode($data), LOCK_EX);
+    dengan_kunci(BERKAS_GAGAL, function () use ($kunci) {
+        $data = baca_json(BERKAS_GAGAL);
+        foreach ($data as $k => $riwayat) {
+            $data[$k] = array_values(array_filter($riwayat, fn($t) => $t > time() - 900));
+            if (!$data[$k]) unset($data[$k]);
+        }
+        $data[$kunci][] = time();
+        tulis_json(BERKAS_GAGAL, $data);
+    });
 }
 
 /* Kode akses acak untuk akun baru dan reset sandi. Huruf yang mudah
