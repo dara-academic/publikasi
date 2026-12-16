@@ -3755,8 +3755,8 @@ body[data-grup="beranda"] .materi-sampul-kosong {
    akademik. Judul h1 sampai h3 memakai bobot 700. Figtree untuk paragraf:
    tinggi huruf kecilnya besar sehingga nyaman dibaca panjang. */
 :root {
-  --sans: "Figtree", "Segoe UI", system-ui, sans-serif;
-  --display: "Plus Jakarta Sans", "Figtree", system-ui, sans-serif;
+  --sans: "Figtree", "Figtree Cadangan", "Segoe UI", system-ui, sans-serif;
+  --display: "Plus Jakarta Sans", "Jakarta Cadangan", "Figtree", system-ui, sans-serif;
 }
 body { font-family: var(--sans); }
 body.ak h1, .hero-x h1, .prog-band h1, .admin-band h1, .masuk-kartu h1 { letter-spacing: -0.02em; }
@@ -5698,7 +5698,7 @@ body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
 .ks-tahun button b { min-width: 24px; padding: 2px 7px; border-radius: 999px; font-size: 12px; text-align: center; color: var(--ink-muted); background: var(--bg); }
 .ks-tahun button:hover { border-color: #1b6f6b; color: #1b6f6b; }
 .ks-tahun button[aria-pressed="true"] { background: #1b6f6b; border-color: #1b6f6b; color: #fff; }
-.ks-tahun button[aria-pressed="true"] b { background: rgba(255,255,255,.2); color: #fff; }
+.ks-tahun button[aria-pressed="true"] b { background: rgba(0,0,0,.18); color: #fff; }
 :root[data-theme="dark"] .ks-tahun button:hover { border-color: #7cc4b9; color: #7cc4b9; }
 :root[data-theme="dark"] .ks-tahun button[aria-pressed="true"] { background: #7cc4b9; border-color: #7cc4b9; color: #0f1718; }
 :root[data-theme="dark"] .ks-tahun button[aria-pressed="true"] b { background: rgba(15,23,24,.18); color: #0f1718; }
@@ -5762,11 +5762,11 @@ body.ak .rp-kepala h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
 .bpr-kepala { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .bpr-ikon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #1b6f6b, #12514f); }
 .bpr-ikon svg { width: 22px; height: 22px; }
-.bpr-no { font: 800 30px/1 var(--display, var(--sans)); color: color-mix(in srgb, #1b6f6b 22%, transparent); }
+.bpr-no { font: 800 30px/1 var(--display, var(--sans)); color: color-mix(in srgb, #1b6f6b 68%, var(--kartu)); }
 .bpr-kartu b { display: block; margin-bottom: 8px; font-size: 17px; color: var(--ink); }
 .bpr-kartu p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--ink-soft); }
 :root[data-theme="dark"] .bpr-ikon { color: #0f1718; background: linear-gradient(135deg, #7cc4b9, #5aa79b); }
-:root[data-theme="dark"] .bpr-no { color: rgba(124,196,185,.3); }
+:root[data-theme="dark"] .bpr-no { color: rgba(124,196,185,.62); }
 
 /* panduan resmi: kartu dokumen */
 .bim-dokumen { display: flex; gap: 22px; align-items: flex-start; margin: 4px 0 34px; padding: 24px 26px; border-radius: 22px; border: 1px solid var(--line);
@@ -6509,3 +6509,14 @@ body.ak .ak-utama:has(.ws-kartu) .section-head { margin-top: 44px; }
   body.ak .ak-utama .card-grid > .card:only-child:has(.badge.sinta) { padding: 20px; }
   table.tabel-tumpuk.lulus-tabel td:first-child { font-size: 16px; color: var(--ink); }
 }
+
+/* ================= GELOMBANG 5: KECEPATAN DAN KETERBACAAN (16 Des 2026) ================= */
+/* Huruf cadangan disamakan lebar dan tingginya dengan huruf situs, supaya isi halaman tidak bergeser saat huruf aslinya selesai diunduh. */
+@font-face { font-family: "Figtree Cadangan"; font-weight: 400 500; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Helvetica Neue"), local("Liberation Sans"); size-adjust: 99.5%; ascent-override: 95.5%; descent-override: 25.1%; line-gap-override: 0%; }
+@font-face { font-family: "Figtree Cadangan"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("HelveticaNeue-Bold"), local("Liberation Sans Bold"); size-adjust: 96.0%; ascent-override: 99.0%; descent-override: 26.0%; line-gap-override: 0%; }
+@font-face { font-family: "Jakarta Cadangan"; font-weight: 400 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("HelveticaNeue-Bold"), local("Liberation Sans Bold"); size-adjust: 101.5%; ascent-override: 102.3%; descent-override: 21.9%; line-gap-override: 0%; }
+.cari-pesan { margin: 0; padding: 10px 14px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); border-bottom: 1px solid var(--line); }
+/* ruang tombol "Simpan untuk nanti" disediakan sejak awal, supaya isi halaman tidak turun saat tombolnya muncul */
+body.ak .ak-utama .remah { min-height: 37px; }
+@media (max-width: 560px) { body.ak .ak-utama .remah { min-height: 32px; } }
+img.tpk-sampul { height: auto; }

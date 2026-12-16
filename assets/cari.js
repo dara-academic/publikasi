@@ -26,16 +26,74 @@
     }).catch(function () { indeks = []; });
   }
 
-  function nilai(b, kata) {
-    var total = 0;
+  /* Judul tanpa nama pemilik situs, supaya "Paper Scopus" dinilai sebagai dua kata. */
+  function judulPendek(b) {
+    return b.j.toLowerCase().replace(/,?\s*(karya |portal )?dr\. despinur dara.*$/, '').replace(/, materi kuliah$/, '').trim() || b.j.toLowerCase();
+  }
+  function awalKata(teks, k) {
+    var p = teks.indexOf(k);
+    while (p > 0 && /[a-z0-9]/.test(teks.charAt(p - 1))) p = teks.indexOf(k, p + 1);
+    return p;
+  }
+
+  /* longgar: halaman tetap ikut walau tidak memuat semua kata, dipakai hanya bila
+     pencocokan penuh tidak menghasilkan apa pun. */
+  function nilai(b, kata, longgar) {
+    var total = 0, kena = 0, judul = judulPendek(b), kel = b.k.toLowerCase();
     for (var i = 0; i < kata.length; i++) {
-      var k = kata[i];
-      if (b.t.indexOf(k) < 0) return 0;          // semua kata wajib ada
-      total += b.j.toLowerCase().indexOf(k) >= 0 ? 10 : 0;
-      total += b.k.toLowerCase().indexOf(k) >= 0 ? 3 : 0;
+      var k = kata[i], diJudul = awalKata(judul, k) >= 0, sebagian = judul.indexOf(k) >= 0;
+      if (b.t.indexOf(k) < 0 && !sebagian) { if (longgar) continue; return 0; }
+      kena++;
+      total += diJudul ? 14 : sebagian ? 8 : 0;
+      if (diJudul && !/[a-z0-9]/.test(judul.charAt(awalKata(judul, k) + k.length))) total += 4;
+      total += kel.indexOf(k) >= 0 ? 3 : 0;
       total += Math.min(b.t.split(k).length - 1, 4);
+      if (awalKata(b.t, k) < 0 && !sebagian) total -= 2;
     }
-    return total;
+    if (!kena) return 0;
+    if (b.t.length < 300) total += 6;                                        // entri ringkas: semua katanya kata kunci
+    if (/\(p\d+\)$/.test(judul) && !/^p\d+$/.test(kata.join(''))) total -= 5;  // halaman mata kuliah didahulukan dari pertemuannya
+    var frasa = kata.join(' ');
+    if (judul === frasa) total += 30;
+    else if (judul.indexOf(frasa) === 0) total += 8;
+    else if (kata.length > 1 && judul.indexOf(frasa) >= 0) total += 6;
+    /* makin besar bagian judul yang terisi kata pencarian, makin tepat halamannya */
+    if (judul.indexOf(kata[0]) >= 0) total += 12 * Math.min(frasa.length / judul.length, 1);
+    return Math.max(total, 1) + kena * (longgar ? 40 : 0);
+  }
+
+  /* Salah ketik: cari kata terdekat di judul dan teks (selisih satu huruf,
+     dua untuk kata panjang). Huruf yang tertukar dihitung satu selisih. */
+  var kamus = null;
+  function jarak(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function betulkan(k) {
+    if (k.length < 4) return k;
+    if (!kamus) {
+      kamus = {};
+      (indeks || []).forEach(function (b) {
+        (b.t.match(/[a-z]{4,}/g) || []).forEach(function (w) { kamus[w] = (kamus[w] || 0) + 1; });
+        (b.j.toLowerCase().match(/[a-z]{4,}/g) || []).forEach(function (w) { kamus[w] = (kamus[w] || 0) + 20; });
+      });
+    }
+    if ((indeks || []).some(function (b) { return b.t.indexOf(k) >= 0; })) return k;
+    var terbaik = k, batas = k.length >= 8 ? 2 : 1, skor = 0;
+    for (var w in kamus) {
+      var n = jarak(k, w);
+      if (n > batas) continue;
+      var v = (3 - n) * 100000 + kamus[w];
+      if (v > skor) { skor = v; terbaik = w; }
+    }
+    return terbaik;
   }
 
   function sorot(teks, kata) {
@@ -50,14 +108,14 @@
     return aman;
   }
 
-  function gambar(kata) {
+  function gambar(kata, pesan) {
     if (!butir.length) {
       panel.innerHTML = '<p class="cari-kosong">Tidak ada yang cocok. Coba kata lain, '
         + 'misalnya nama mata kuliah, nama jurnal, atau istilah metodologi.</p>';
       panel.hidden = false;
       return;
     }
-    panel.innerHTML = butir.map(function (b, i) {
+    panel.innerHTML = (pesan ? '<p class="cari-pesan">' + sorot(pesan, []) + '</p>' : '') + butir.map(function (b, i) {
       return '<a class="cari-butir' + (i === pilih ? ' kini' : '') + '" href="' + naik + b.u + '">'
         + '<span class="cari-kel">' + b.k + '</span>'
         + '<span class="cari-judul">' + sorot(b.j, kata) + '</span>'
@@ -66,16 +124,33 @@
     panel.hidden = false;
   }
 
+  function urutkan(kata, longgar) {
+    return (indeks || []).map(function (b) { return { b: b, n: nilai(b, kata, longgar) }; })
+      .filter(function (x) { return x.n > 0; })
+      .sort(function (a, b) { return b.n - a.n; })
+      .slice(0, 8).map(function (x) { return x.b; });
+  }
+
   function cari() {
     var q = kotak.value.trim().toLowerCase();
     pilih = -1;
     if (q.length < 2) { panel.hidden = true; butir = []; return; }
     var kata = q.split(/\s+/).filter(Boolean);
-    butir = (indeks || []).map(function (b) { return { b: b, n: nilai(b, kata) }; })
-      .filter(function (x) { return x.n > 0; })
-      .sort(function (a, b) { return b.n - a.n; })
-      .slice(0, 8).map(function (x) { return x.b; });
-    gambar(kata);
+    var pesan = '';
+    butir = urutkan(kata);
+    if (!butir.length) {
+      var betul = kata.map(betulkan);
+      if (betul.join(' ') !== kata.join(' ')) {
+        butir = urutkan(betul);
+        if (butir.length) { pesan = 'Menampilkan hasil untuk "' + betul.join(' ') + '"'; kata = betul; }
+      }
+      if (!butir.length && kata.length > 1) {
+        var inti = betul.filter(function (k) { return k.length > 2; });
+        butir = urutkan(inti, true);
+        if (butir.length) { pesan = 'Tidak ada halaman yang memuat semua kata. Yang paling dekat:'; kata = inti; }
+      }
+    }
+    gambar(kata, pesan);
   }
 
   var tunda;
