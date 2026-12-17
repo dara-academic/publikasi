@@ -6520,3 +6520,42 @@ body.ak .ak-utama:has(.ws-kartu) .section-head { margin-top: 44px; }
 body.ak .ak-utama .remah { min-height: 37px; }
 @media (max-width: 560px) { body.ak .ak-utama .remah { min-height: 32px; } }
 img.tpk-sampul { height: auto; }
+
+/* ============================================================
+   GELOMBANG 7: cetak. Hanya isi yang tercetak: menu, tombol, kolom
+   samping, tanya jawab, dan kaki halaman tidak ikut. Akordion dibuka
+   dan tema gelap dimatikan sementara lewat assets/cari.js.
+   ============================================================ */
+@media print {
+  .skip-link, .ak-bar, .remah, .ak-rel, .glos-rel, .toc, .lanjut, .komentar-wrap, .site-footer,
+  .baca-maju, .ke-atas, .tanya-tombol, .tanya-panel, .aksi-row, .bagikan, .cta-row, .mt-navigasi,
+  .tp-lain, .glos-tool, .glos-chips, .glos-abjad, .glos-acak, .glos-tautan, .tj-cepat, .tj-aksi,
+  .tj-kaki, .tj-salin, .tj-bukasemua, .mk-panel, .isi-hal, .isi-hal-judul, .tanda-baru, .pk-unduh, a.btn, .pd-aksi { display: none !important; }
+
+  body.ak, .ak-halaman, .ak-utama { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; background: #fff !important; }
+  .glos-tata, .tj-tata, .paper-body, .mk-tata, .glos-isi { display: block !important; }
+  .container { padding: 0 !important; }
+  .section { padding: 0 !important; }
+
+  .tj-tata .tj-jawab { padding: 0 14pt 10pt 34pt !important; }
+  .ws-sesi > li { break-inside: avoid; }
+
+  /* isi yang biasanya muncul saat digulir harus langsung terlihat */
+  .muncul { opacity: 1 !important; transform: none !important; }
+
+  .hal-hero, .hero { min-height: 0 !important; padding: 0 0 8pt !important; margin: 0 0 12pt !important;
+    border: 0 !important; border-bottom: 1pt solid #999 !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important; }
+  .hal-hero h1 { font-size: 19pt !important; color: #000 !important; }
+  .hero-bergambar { display: block !important; }
+  .hero-bergambar figure, .hero-bergambar img, .mk-hero-sampul { display: none !important; }
+
+  h1, h2, h3, .section-head, .glos-kepala, .kz-tanya { break-after: avoid; }
+  .glos-grup, .glos-group, .tj-grup { break-inside: auto; }
+  .kz-soal, .tj-item, .tpk, .tl-butir, .mt-kartu, .ws-kartu, .nb-daftar > li, .pd-alur > *, .pd-istilah > *, .pb-sorot { break-inside: avoid; }
+  .tj-item summary svg, .tj-item summary::after { display: none !important; }
+  details::details-content { content-visibility: visible !important; block-size: auto !important; opacity: 1 !important; }
+
+  .ak-utama::after { content: "Sumber: despinurdara.id"; display: block; margin-top: 16pt; padding-top: 6pt;
+    border-top: 1pt solid #999; font-size: 9pt; color: #555; }
+}

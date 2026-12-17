@@ -1218,3 +1218,19 @@
   var toc = document.querySelector('.paper-body > .toc');
   if (toc) toc.classList.add('pb-toc');
 })();
+
+/* GELOMBANG 7: cetak. Semua akordion dibuka dan tema dipaksa terang selama
+   mencetak, lalu dikembalikan seperti semula. */
+(function () {
+  var dibuka = [], tema = null;
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details:not([open])').forEach(function (d) { d.open = true; dibuka.push(d); });
+    tema = document.documentElement.getAttribute('data-theme');
+    if (tema === 'dark') document.documentElement.setAttribute('data-theme', 'light');
+  });
+  window.addEventListener('afterprint', function () {
+    dibuka.forEach(function (d) { d.open = false; });
+    dibuka = [];
+    if (tema === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  });
+})();
