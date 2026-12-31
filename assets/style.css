@@ -6582,3 +6582,10 @@ img.tpk-sampul { height: auto; }
 .kj-grafik small { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12.5px; color: #bcd6d4; }
 @media (max-width: 900px) { .kaki-peta > .kj { grid-column: 1 / -1; max-width: 460px; } }
 @media print { .kj { display: none; } }
+
+/* Logo tumbuh bersama: gambarnya mengisi penuh kotaknya, jadi margin negatif logo lama tidak dipakai. */
+.ak-bar .ak-logo { width: 42px; height: 42px; margin: -4px 0; }
+.kaki-brand-nama .ak-logo { width: 38px; height: 38px; margin: 0; }
+@media (min-width: 1080px) and (max-width: 1220px) { .ak-bar .ak-logo { width: 36px; height: 36px; margin: -3px 0; } }
+@media (max-width: 1079px) { .ak-bar .ak-logo { width: 34px; height: 34px; margin: 0; } .ak-bar-isi { padding-top: 6px; } }
+@media (min-width: 1080px) { .ak-bar.tergulir .ak-logo { width: 34px; height: 34px; margin: -3px 0; } }

@@ -33,7 +33,7 @@ $sebutan = ($m['peran'] ?? '-') !== '-' && $m['peran'] !== '' ? $m['peran'] : 'D
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Kartu bimbingan <?= e($m['nama']) ?></title>
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg?v=tb1" type="image/svg+xml">
 <style>
 @page { size: A4 portrait; margin: 14mm 14mm 16mm; }
 * { box-sizing: border-box; }

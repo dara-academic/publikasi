@@ -51,8 +51,8 @@ $masuk = pengguna_sekarang();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= ee($judul_mk) ?>, Materi Kuliah</title>
 <meta name="description" content="Materi mata kuliah <?= ee($judul_mk) ?> dari Dr. Despinur Dara, bisa diunduh bebas dengan menyebut sumbernya.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="assets/favicon.svg?v=tb1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=tb1">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,7 +62,7 @@ $masuk = pengguna_sekarang();
 <a class="skip-link" href="#konten">Lewati ke konten utama</a>
 <header class="ak-bar">
   <div class="ak-bar-isi">
-    <a class="ak-nama" href="index.html"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 6)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g><g transform="translate(100 0) scale(-1 1)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g></g><path d="M50 28 C55 38 54 54 50 74 C46 54 45 38 50 28 Z" fill="#FFFFFF"/><circle cx="50" cy="25" r="5.2" fill="#FFFFFF"/><path d="M54.6 24 L61 26 L54.8 28.2 Z" fill="#E08A6B"/></g></svg><span>Belajar Bersama Dara</span></a>
+    <a class="ak-nama" href="index.html"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="31" cy="30" r="9.5" fill="#FFFFFF"/><circle cx="66" cy="16" r="9.5" fill="#E9B44C"/><path d="M48 92 C48 70 42 52 14 45 C12 68 24 86 48 92 Z" fill="#FFFFFF"/><path d="M52 92 C50 62 58 38 88 30 C94 62 80 86 52 92 Z" fill="#5CC4BE"/></svg><span>Belajar Bersama Dara</span></a>
     <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="cari">
       <label class="sr-only" for="cari">Cari isi situs</label>
@@ -167,7 +167,7 @@ $masuk = pengguna_sekarang();
   <div class="container">
     <div class="kaki-peta">
       <div class="kaki-brand">
-        <p class="kaki-brand-nama"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 6)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g><g transform="translate(100 0) scale(-1 1)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g></g><path d="M50 28 C55 38 54 54 50 74 C46 54 45 38 50 28 Z" fill="#FFFFFF"/><circle cx="50" cy="25" r="5.2" fill="#FFFFFF"/><path d="M54.6 24 L61 26 L54.8 28.2 Z" fill="#E08A6B"/></g></svg>Dr. Despinur Dara</p>
+        <p class="kaki-brand-nama"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="31" cy="30" r="9.5" fill="#FFFFFF"/><circle cx="66" cy="16" r="9.5" fill="#E9B44C"/><path d="M48 92 C48 70 42 52 14 45 C12 68 24 86 48 92 Z" fill="#FFFFFF"/><path d="M52 92 C50 62 58 38 88 30 C94 62 80 86 52 92 Z" fill="#5CC4BE"/></svg>Dr. Despinur Dara</p>
         <p class="kaki-brand-ket">Dosen Manajemen SDM, Fakultas Ekonomi dan Bisnis Universitas Negeri Jakarta. Materi kuliah, publikasi, dan bimbingan dalam satu tempat.</p>
       </div>
       <div class="kaki-kolom">

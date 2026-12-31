@@ -95,8 +95,8 @@ $csrf = htmlspecialchars(token_csrf(), ENT_QUOTES);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Masuk, Portal Dr. Despinur Dara</title>
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="assets/favicon.svg?v=tb1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=tb1">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@ $csrf = htmlspecialchars(token_csrf(), ENT_QUOTES);
 <body class="ak halaman-masuk" data-grup="mengajar">
 <header class="ak-bar">
   <div class="ak-bar-isi">
-    <a class="ak-nama" href="index.html"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 6)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g><g transform="translate(100 0) scale(-1 1)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g></g><path d="M50 28 C55 38 54 54 50 74 C46 54 45 38 50 28 Z" fill="#FFFFFF"/><circle cx="50" cy="25" r="5.2" fill="#FFFFFF"/><path d="M54.6 24 L61 26 L54.8 28.2 Z" fill="#E08A6B"/></g></svg><span>Belajar Bersama Dara</span></a>
+    <a class="ak-nama" href="index.html"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="31" cy="30" r="9.5" fill="#FFFFFF"/><circle cx="66" cy="16" r="9.5" fill="#E9B44C"/><path d="M48 92 C48 70 42 52 14 45 C12 68 24 86 48 92 Z" fill="#FFFFFF"/><path d="M52 92 C50 62 58 38 88 30 C94 62 80 86 52 92 Z" fill="#5CC4BE"/></svg><span>Belajar Bersama Dara</span></a>
   </div>
 </header>
 
@@ -133,7 +133,7 @@ $csrf = htmlspecialchars(token_csrf(), ENT_QUOTES);
       <input class="masuk-input" id="nama" name="nama" type="text"
              autocomplete="name" required>
       <?php endif; ?>
-      <label class="masuk-label" for="email"><?= $mode_setup ? 'Alamat surel' : 'Surel atau nama pengguna' ?></label>
+      <label class="masuk-label" for="email"><?= $mode_setup ? 'Alamat surel' : 'NIM, surel, atau nama pengguna' ?></label>
       <input class="masuk-input" id="email" name="email" type="text"
              autocomplete="username" required autofocus>
       <label class="masuk-label" for="sandi">Kata sandi</label>

@@ -65,8 +65,8 @@ $diperbarui = tanggal_id(tanggal_data_mhs());
 <title>Monitoring Pelaksanaan Bimbingan Tugas Akhir Mahasiswa, Dr. Despinur Dara</title>
 <meta name="description" content="Monitoring bimbingan tugas akhir <?= $total ?> mahasiswa S1, S2, dan S3 Dr. Despinur Dara: <?= $n_lulus ?> lulus. Nama, judul, dan status diperbarui langsung.">
 <link rel="canonical" href="https://despinurdara.id/bimbingan/progres.php">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="../assets/favicon.svg?v=tb1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=tb1">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -75,7 +75,7 @@ $diperbarui = tanggal_id(tanggal_data_mhs());
 <body class="db-badan">
 <div class="db">
   <aside class="db-samping">
-    <a class="db-merek" href="../index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0e6e6d"/><g transform="translate(0 6)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g><g transform="translate(100 0) scale(-1 1)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g></g><path d="M50 28 C55 38 54 54 50 74 C46 54 45 38 50 28 Z" fill="#FFFFFF"/><circle cx="50" cy="25" r="5.2" fill="#FFFFFF"/><path d="M54.6 24 L61 26 L54.8 28.2 Z" fill="#E08A6B"/></g></svg><span>Belajar Bersama Dara</span></a>
+    <a class="db-merek" href="../index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#14454a"/><g transform="translate(7 9) scale(.84)"><circle cx="31" cy="30" r="10.5" fill="#FFFFFF"/><circle cx="66" cy="16" r="10.5" fill="#E9B44C"/><path d="M48 92 C48 70 42 52 14 45 C12 68 24 86 48 92 Z" fill="#FFFFFF"/><path d="M52 92 C50 62 58 38 88 30 C94 62 80 86 52 92 Z" fill="#5CC4BE"/></g></svg><span>Belajar Bersama Dara</span></a>
     <nav class="db-menu" aria-label="Menu monitoring">
       <p>Monitoring</p>
       <a class="aktif" href="#ringkasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Ringkasan</a>
