@@ -76,7 +76,7 @@ function tulis_json(string $berkas, array $isi, int $opsi = JSON_PRETTY_PRINT | 
    yang terhapus tidak sengaja. Penghitung dan catatan sementara tidak ikut. */
 function salinan_harian(string $berkas): void {
     $nama = basename($berkas, '.json');
-    if (in_array($nama, ['statistik', 'gagal-masuk', 'tanya'], true) || !is_file($berkas)) return;
+    if (in_array($nama, ['statistik', 'gagal-masuk', 'tanya', 'surel', 'surel-log'], true) || !is_file($berkas)) return;
     $dir = dirname($berkas) . '/salinan';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) return;
     $tujuan = $dir . '/' . $nama . '-' . date('Y-m-d') . '.json';

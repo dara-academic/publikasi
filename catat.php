@@ -45,7 +45,7 @@ if ($hal === '') { exit; }
 if ($rujuk !== '' && strpos($rujuk, $_SERVER['HTTP_HOST'] ?? '') !== false) { $rujuk = ''; }
 
 // Sidik kunjungan: tidak dapat dikembalikan ke IP, dan berganti tiap hari
-$hari  = gmdate('Y-m-d');
+$hari  = (new DateTime('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');
 $garam = $hari . '|' . ($_SERVER['SERVER_NAME'] ?? 'dara');
 $sidik = substr(hash('sha256', $garam . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $ua), 0, 12);
 

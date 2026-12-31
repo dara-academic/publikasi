@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/favicon.svg?v=e5aa5466" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6cab7011">
 <link rel="manifest" href="/site.webmanifest?v=4c52ff1e">
-<link rel="stylesheet" href="assets/style.css?v=2723db17">
+<link rel="stylesheet" href="assets/style.css?v=a0ae08a3">
 <link rel="stylesheet" href="assets/beranda2.css?v=603f37cf">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -339,6 +339,17 @@
       <div class="pb-rak rr-rak" id="kegiatan-rak"></div>
     </div>
   </section>
+  <section class="kj" id="kunjungan" aria-labelledby="kunjungan-judul" hidden>
+    <div class="kj-wadah">
+      <div>
+        <h2 id="kunjungan-judul">Kunjungan situs</h2>
+        <b class="kj-total" data-k="total"></b>
+        <p class="kj-ket" data-k="sejak"></p>
+        <dl><div><dt>hari ini</dt><dd data-k="ini"></dd></div><div><dt>30 hari terakhir</dt><dd data-k="bulan"></dd></div><div><dt>rata-rata per hari</dt><dd data-k="rata"></dd></div></dl>
+      </div>
+      <div class="kj-grafik" role="img"></div>
+    </div>
+  </section>
 </main>
 <footer class="site-footer">
   <div class="container">
@@ -521,5 +532,6 @@ document.addEventListener('keydown', function (e) {
 </script>
 <script src="assets/cari.js?v=63281bd0" defer></script>
 <script src="assets/tanya.js?v=7527e9cf" defer></script>
+<script src="assets/kunjungan.js?v=7227713f" defer></script>
 </body>
 </html>

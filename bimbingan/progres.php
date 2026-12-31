@@ -8,19 +8,13 @@
    status (ketetapan Dr. Dara). NIM, surel, dan catatan tidak pernah dikirim
    ke halaman ini. Status mengikuti urutan per jenjang di bimbingan-inti.php:
    S1 lima tahap, S2 lima tahap, S3 sembilan tahap. Pendaftar yang belum
-   disetujui ikut tampil dengan status menunggu.
+   disetujui hanya ditampilkan jumlahnya, tanpa nama.
    Tampilan: assets/monitoring.css, perilaku: assets/monitoring.js.
    ------------------------------------------------------------------ */
 require __DIR__ . '/../bimbingan-inti.php';
 
 $mhs = muat_mhs();
-$tunggu = [];
-foreach (muat_daftar_akun() as $a) $tunggu[] = ['nama' => $a['nama'], 'jenjang' => $a['jenjang'], 'kelompok' => kelompok_bawaan($a['jenjang'], $a['angkatan'])];
-foreach (muat_antrean() as $a) {
-    $k = (string) $a['kelompok'];
-    $j = mb_stripos($k, 'Disertasi') !== false ? 'S3' : (mb_stripos($k, 'Tesis') !== false ? 'S2' : 'S1');
-    $tunggu[] = ['nama' => $a['nama'], 'jenjang' => $j, 'kelompok' => $k];
-}
+$n_tunggu = count(muat_daftar_akun()) + count(muat_antrean());
 
 $total = count($mhs);
 $n_lulus = count(array_filter($mhs, 'sudah_lulus'));
@@ -52,10 +46,6 @@ foreach ($mhs as $m) {
         'ju' => (string) ($m['judul'] ?? ''), 's' => $urut + 1, 't' => count(status_jenjang($m['jenjang'])),
         'l' => label_status($m['jenjang'], $m['status']), 'st' => sudah_lulus($m) ? 'lulus' : 'jalan',
     ];
-}
-foreach ($tunggu as $m) {
-    $data['mhs'][] = ['n' => (string) $m['nama'], 'j' => (string) $m['jenjang'], 'k' => (string) $m['kelompok'],
-        'ju' => '', 's' => 0, 't' => 0, 'l' => 'Menunggu persetujuan', 'st' => 'tunggu'];
 }
 
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
@@ -106,7 +96,7 @@ $diperbarui = tanggal_id(tanggal_data_mhs());
     <div class="db-atas" id="ringkasan">
       <div>
         <h1>Monitoring Bimbingan Tugas Akhir</h1>
-        <p class="db-sub"><span class="db-langsung">Data langsung</span> Diperbarui <?= e($diperbarui) ?></p>
+        <p class="db-sub"><span class="db-langsung">Data langsung</span> Diperbarui <?= e($diperbarui) ?><?= $n_tunggu ? ' &middot; ' . $n_tunggu . ' pendaftar menunggu persetujuan' : '' ?></p>
       </div>
       <div class="db-atas-kanan">
         <label class="db-cari"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Cari nama atau judul</span><input id="cari" type="search" placeholder="Cari nama atau judul" autocomplete="off"></label>
@@ -130,9 +120,6 @@ $diperbarui = tanggal_id(tanggal_data_mhs());
         <button type="button" data-s="semua" aria-pressed="true">Semua</button>
         <button type="button" data-s="jalan" aria-pressed="false">Berjalan</button>
         <button type="button" data-s="lulus" aria-pressed="false">Lulus</button>
-<?php if ($tunggu): ?>
-        <button type="button" data-s="tunggu" aria-pressed="false">Menunggu</button>
-<?php endif; ?>
       </div>
     </div>
 

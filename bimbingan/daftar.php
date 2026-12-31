@@ -3,39 +3,20 @@
    Pendaftaran akun mahasiswa bimbingan.
 
    Mahasiswa membuat akunnya sendiri: NIM menjadi nama pengguna dan
-   sandi dipilih sendiri. Bila NIM sudah tercatat di daftar bimbingan
-   (jenjang sama, nama mirip, belum punya akun), akun langsung aktif.
-   Selain itu pendaftaran menunggu persetujuan Dr. Dara di panel
-   Manajemen bimbingan. Yang disimpan hanya hash sandi.
+   sandi dipilih sendiri. Semua pendaftaran menunggu persetujuan Dr. Dara
+   di panel admin. Yang disimpan hanya hash sandi.
 
    Pagar formulir publik: token CSRF, pembatas percobaan per alamat,
    kolom jebakan untuk bot, dan tolakan untuk NIM yang sudah terdaftar
    atau masih menunggu.
    ------------------------------------------------------------------ */
-require __DIR__ . '/../bimbingan-inti.php';
+require __DIR__ . '/../bimbingan-ronde.php';
 mulai_sesi();
 
 $galat = '';
 $sukses = false;
-$langsung = false;
 
-/* Mahasiswa yang sudah tercatat di daftar bimbingan (diisi Dr. Dara dari
-   SK pembimbing) tidak perlu menunggu persetujuan. Syaratnya ketat: NIM
-   sama, jenjang sama, nama mirip (salah ketik kecil masih diterima), dan
-   data itu belum ditautkan ke akun mana pun. Selain itu tetap antre. */
-function mhs_terdaftar_cocok(array $isi): ?array {
-    $kunci = fn($s) => preg_replace('/[^a-z]/', '', mb_strtolower((string) $s));
-    foreach (muat_mhs() as $m) {
-        if (($m['nim'] ?? '') === '' || $m['nim'] !== $isi['nim']) continue;
-        if (($m['jenjang'] ?? '') !== $isi['jenjang'] || ($m['akun'] ?? '') !== '') return null;
-        $a = $kunci($m['nama']); $b = $kunci($isi['nama']);
-        if ($a === $b) return $m;
-        similar_text($a, $b, $persen);
-        return $persen >= 85 ? $m : null;
-    }
-    return null;
-}
-$isi = ['nama' => '', 'nim' => '', 'jenjang' => '', 'angkatan' => '', 'judul' => '', 'kontak' => ''];
+$isi = ['nama' => '', 'nim' => '', 'jenjang' => '', 'angkatan' => '', 'prodi' => '', 'hp' => '', 'kontak' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '?';
@@ -57,9 +38,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $galat = 'NIM hanya berisi angka, 6 sampai 20 digit.';
     } elseif (!isset(JENJANG[$isi['jenjang']])) {
         $galat = 'Pilih jenjang.';
-    } elseif ($isi['angkatan'] !== '' && !preg_match('/^20\d\d$/', $isi['angkatan'])) {
+    } elseif (!preg_match('/^20\d\d$/', $isi['angkatan'])) {
         $galat = 'Angkatan ditulis empat angka, misalnya 2024.';
-    } elseif (!filter_var($isi['kontak'], FILTER_VALIDATE_EMAIL)) {
+    } elseif (mb_strlen($isi['prodi']) < 3 || mb_strlen($isi['prodi']) > 80) {
+        $galat = 'Jurusan wajib diisi.';
+    } elseif (hp_rapi($isi['hp']) === '') {
+        $galat = 'Nomor HP ditulis dengan awalan 08, 10 sampai 13 angka.';
+    } elseif (strlen($isi['kontak']) > 120 || !filter_var($isi['kontak'], FILTER_VALIDATE_EMAIL)) {
         $galat = 'Alamat surel tidak sah.';
     } elseif (mb_strlen($sandi) < 8) {
         $galat = 'Kata sandi minimal 8 karakter.';
@@ -74,30 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $galat = 'NIM ini sudah punya akun. Silakan masuk, atau hubungi dara@unj.ac.id bila lupa sandi.';
         } elseif (in_array($isi['nim'], $nim_antre, true)) {
             $galat = 'NIM ini sudah mendaftar dan sedang menunggu persetujuan.';
-        } elseif ($cocok = mhs_terdaftar_cocok($isi)) {
-            /* NIM sudah ada di daftar bimbingan resmi (SK pembimbing), jenjang
-               sama, nama mirip, dan belum punya akun: akun langsung aktif. */
-            tambah_pengguna(['email' => $isi['nim'], 'nama' => $cocok['nama'], 'peran' => 'mahasiswa',
-                'sandi' => password_hash($sandi, PASSWORD_DEFAULT), 'wajib_ganti' => false, 'dibuat' => date('Y-m-d')]);
-            ubah_mhs((int) $cocok['id'], [
-                'akun' => $isi['nim'],
-                'kontak' => ($cocok['kontak'] ?? '') !== '' ? $cocok['kontak'] : $isi['kontak'],
-                'judul' => ($cocok['judul'] ?? '') !== '' ? $cocok['judul'] : mb_substr($isi['judul'], 0, 300),
-            ]);
-            catat_gagal('daftar-' . $ip);
-            $sukses = true;
-            $langsung = true;
         } elseif (count($menunggu) >= 200) {
             $galat = 'Antrean pendaftaran penuh. Hubungi dara@unj.ac.id.';
         } else {
             tambah_daftar_akun([
                 'nama' => $isi['nama'], 'nim' => $isi['nim'], 'jenjang' => $isi['jenjang'],
-                'angkatan' => $isi['angkatan'], 'judul' => mb_substr($isi['judul'], 0, 300),
+                'angkatan' => $isi['angkatan'], 'prodi' => $isi['prodi'], 'hp' => hp_rapi($isi['hp']), 'judul' => '',
                 'kontak' => $isi['kontak'], 'sandi' => password_hash($sandi, PASSWORD_DEFAULT),
                 'waktu' => date('c'), 'setuju_tampil' => date('c'),
             ]);
             catat_gagal('daftar-' . $ip);     /* sekaligus penjatah: 25 kiriman per 15 menit, cukup untuk satu kelas sewifi */
             $sukses = true;
+            kabar_dosen('Pendaftar baru: ' . $isi['nama'], $isi['nama'] . ' (' . $isi['jenjang'] . ', ' . $isi['prodi'] . ') mendaftar akun bimbingan dan menunggu persetujuan.', 'pendaftar');
         }
     }
 }
@@ -126,17 +99,12 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 </header>
 <main class="masuk-panggung">
   <section class="masuk-kartu">
-<?php if ($sukses && $langsung): ?>
-    <p class="kicker">Akun aktif</p>
-    <h1>Pendaftaran berhasil</h1>
-    <p class="masuk-keterangan">NIM Anda sudah tercatat di daftar bimbingan Dr. Dara, jadi akun
-      langsung aktif. Masuk ke area bimbingan dengan <b>NIM</b> dan kata sandi yang Anda buat.</p>
-    <p class="masuk-kaki"><a href="../masuk.php">Masuk sekarang &rarr;</a></p>
-<?php elseif ($sukses): ?>
+<?php if ($sukses): ?>
     <p class="kicker">Pendaftaran terkirim</p>
     <h1>Menunggu persetujuan</h1>
     <p class="masuk-keterangan">Pendaftaran Anda sudah diterima. Setelah disetujui
-      Dr. Dara, masuk ke area bimbingan dengan <b>NIM</b> dan kata sandi yang Anda buat.</p>
+      Dr. Dara, masuk ke portal bimbingan dengan <b>NIM</b> dan kata sandi yang Anda buat.
+      Judul dan tautan naskah diisi setelah masuk.</p>
     <p class="masuk-kaki"><a href="progres.php">&larr; Lihat papan monitoring</a></p>
 <?php else: ?>
     <p class="kicker">Mahasiswa bimbingan</p>
@@ -167,9 +135,12 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
       </select>
       <label class="masuk-label" for="angkatan">Angkatan</label>
       <input class="masuk-input" id="angkatan" name="angkatan" type="text" value="<?= e($isi['angkatan']) ?>"
-             inputmode="numeric" pattern="20[0-9]{2}" maxlength="4" placeholder="2024">
-      <label class="masuk-label" for="judul">Judul penelitian (bila sudah ada)</label>
-      <input class="masuk-input" id="judul" name="judul" type="text" value="<?= e($isi['judul']) ?>" maxlength="300">
+             inputmode="numeric" pattern="20[0-9]{2}" maxlength="4" placeholder="2024" required>
+      <label class="masuk-label" for="prodi">Jurusan</label>
+      <input class="masuk-input" id="prodi" name="prodi" type="text" value="<?= e($isi['prodi']) ?>" minlength="3" maxlength="80" required>
+      <label class="masuk-label" for="hp">No HP (WhatsApp)</label>
+      <input class="masuk-input" id="hp" name="hp" type="tel" value="<?= e($isi['hp']) ?>"
+             inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required>
       <label class="masuk-label" for="kontak">Surel aktif</label>
       <input class="masuk-input" id="kontak" name="kontak" type="email" value="<?= e($isi['kontak']) ?>"
              autocomplete="email" required>
@@ -183,8 +154,7 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
         <span>Saya setuju nama, judul penelitian, dan status bimbingan saya ditampilkan di papan monitoring.</span></label>
       <button class="masuk-tombol" type="submit">Kirim pendaftaran</button>
     </form>
-    <p class="masuk-kaki">NIM dan surel tidak ditampilkan di mana pun. Papan monitoring
-      hanya menampilkan nama, judul, dan status bimbingan.</p>
+    <p class="masuk-kaki">NIM, nomor HP, dan surel hanya dipakai untuk keperluan bimbingan dan tidak ditampilkan ke publik.</p>
 <?php endif; ?>
   </section>
   <p class="masuk-pulang"><a href="progres.php">&larr; Kembali ke papan monitoring</a></p>

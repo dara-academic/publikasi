@@ -12,7 +12,7 @@
    4. Daftar mahasiswa: ubah status per orang atau sekaligus, ubah
       data, lihat riwayat, hapus.
    ------------------------------------------------------------------ */
-require __DIR__ . '/bimbingan-inti.php';
+require __DIR__ . '/panel-rangka.php';
 $pengguna = wajib_masuk_segar();
 if ($pengguna['peran'] !== 'admin') {
     header('Location: /bimbingan/rekap.php');
@@ -143,9 +143,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($aksi === 'ubah') {
         $nim = preg_replace('/[^0-9A-Za-z]/', '', (string) ($_POST['nim'] ?? ''));
         if (nim_dipakai($nim, $id)) pesan('NIM itu sudah dipakai mahasiswa lain.');
+        elseif (trim((string) ($_POST['hp'] ?? '')) !== '' && hp_rapi((string) $_POST['hp']) === '') pesan('Nomor HP ditulis dengan awalan 08, 10 sampai 13 angka.');
         else pesan(ubah_mhs($id, $_POST) ? 'Data diperbarui.' : 'Nama dan jenjang wajib diisi.');
     } elseif ($aksi === 'hapus') {
         $m = hapus_mhs($id);
+        if ($m) hapus_ronde_mhs($id);
         pesan($m ? 'Dihapus dari daftar bimbingan: ' . $m['nama'] . '. Akunnya (bila ada) tetap ada di menu Akun.' : 'Data tidak ditemukan.');
     } elseif ($aksi === 'setujui_akun') {
         $semua_daftar = muat_daftar_akun(); $calon = null;
@@ -162,6 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($tujuan === 'baru') {
                 tambah_mhs(['nama' => $calon['nama'], 'nim' => $calon['nim'], 'jenjang' => $calon['jenjang'],
                     'angkatan' => $calon['angkatan'], 'judul' => $calon['judul'], 'kontak' => $calon['kontak'],
+                    'prodi' => $calon['prodi'] ?? '', 'hp' => $calon['hp'] ?? '',
                     'akun' => $calon['nim']], 'Akun disetujui');
             } else {
                 $m = ambil_mhs((int) $tujuan);
@@ -171,13 +174,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'nim' => $m['nim'] !== '' ? $m['nim'] : $calon['nim'],
                         'kontak' => $m['kontak'] !== '' ? $m['kontak'] : $calon['kontak'],
                         'judul' => $m['judul'] !== '' ? $m['judul'] : $calon['judul'],
+                        'angkatan' => $m['angkatan'] !== '' ? $m['angkatan'] : $calon['angkatan'],
+                        'prodi' => ($m['prodi'] ?? '') !== '' ? $m['prodi'] : ($calon['prodi'] ?? ''),
+                        'hp' => ($calon['hp'] ?? '') !== '' ? $calon['hp'] : ($m['hp'] ?? ''),
                     ]);
                 }
             }
+            kabar_mhs($calon, 'Akun bimbingan disetujui', 'Pendaftaran Anda sudah disetujui Dr. Dara. Masuk dengan NIM dan kata sandi yang Anda buat, lalu kirim judul dan tautan naskah pertama.');
             pesan('Disetujui: ' . $calon['nama'] . '. Mahasiswa sudah bisa masuk dengan NIM ' . $calon['nim'] . ' dan sandi yang ia buat.');
         }
     } elseif ($aksi === 'tolak_akun') {
         $a = ambil_daftar_akun($id);
+        $alasan = _teks_bersih($_POST['alasan'] ?? '', 300);
+        if ($a) kabar_mhs($a, 'Pendaftaran akun bimbingan', 'Pendaftaran akun Anda belum dapat disetujui.' . ($alasan !== '' ? ' Alasan: ' . $alasan : '') . ' Perbaiki datanya, lalu daftar kembali.');
         pesan($a ? 'Pendaftaran ditolak: ' . $a['nama'] : 'Pendaftaran tidak ditemukan.');
     } elseif ($aksi === 'setujui_lama' || $aksi === 'tolak_lama') {
         /* antrean dari formulir lama (tanpa sandi): akun dibuat dengan kode sekali pakai */
@@ -240,47 +249,18 @@ function tebak_tujuan(array $calon, array $kandidat): int {
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
+<link rel="stylesheet" href="/assets/panel.css?v=<?= filemtime(__DIR__ . '/assets/panel.css') ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="ak" data-grup="mengajar">
-<header class="ak-bar">
-  <div class="ak-bar-isi">
-    <a class="ak-nama" href="index.html"><svg class="ak-logo" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 6)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g><g transform="translate(100 0) scale(-1 1)"><g transform="translate(10 8) scale(.8)"><path d="M47 50 C33 46 17 36 3 16 C22 17 38 26 47 38 Z" fill="#FFFFFF"/><path d="M47 62 C34 58 20 50 8 34 C25 33 39 40 47 50 Z" fill="#3FB5BC"/><path d="M47 74 C36 71 25 65 15 52 C29 49 40 55 47 62 Z" fill="#9ADAD7"/></g></g><path d="M50 28 C55 38 54 54 50 74 C46 54 45 38 50 28 Z" fill="#FFFFFF"/><circle cx="50" cy="25" r="5.2" fill="#FFFFFF"/><path d="M54.6 24 L61 26 L54.8 28.2 Z" fill="#E08A6B"/></g></svg><span>Belajar Bersama Dara</span></a>
-    <span class="rekap-siapa"><b><?= e($pengguna['nama']) ?></b>
-      &middot; <a href="bimbingan/progres.php">Papan monitoring</a>
-      &middot; <a href="ganti-sandi.php">Ganti sandi</a>
-      &middot; <a href="keluar.php">Keluar</a></span>
-  </div>
-</header>
-<div class="admin-band">
-  <div class="admin-band-isi">
-    <p class="admin-lencana">Panel admin</p>
-    <h1>Manajemen bimbingan</h1>
-    <p class="admin-band-lead">Tambah mahasiswa S1, S2, S3, perbarui status, dan setujui pendaftaran akun.</p>
-    <div class="prog-band-angka">
+<?php rangka_buka('Mahasiswa bimbingan', 'bimbingan', $pengguna); ?>
+  <p class="pn-lead">Tambah mahasiswa S1, S2, S3, perbarui status, dan setujui pendaftaran akun.</p>
+  <div class="pn-angka">
       <div class="<?= ($daftar_akun || $antre_lama) ? 'admin-menyala' : '' ?>"><b><?= count($daftar_akun) + count($antre_lama) ?></b><span>menunggu persetujuan</span></div>
       <div><b><?= count($mhs) ?></b><span>mahasiswa</span></div>
       <div><b><?= $n_lulus ?></b><span>lulus</span></div>
       <div><b><?= $per_j['S1'] ?> / <?= $per_j['S2'] ?> / <?= $per_j['S3'] ?></b><span>S1 / S2 / S3</span></div>
-    </div>
   </div>
-</div>
-<div class="ak-halaman bim-halaman">
-<main class="ak-utama" id="konten">
-  <nav class="admin-menu" aria-label="Menu panel admin">
-    <a href="admin.php">&larr; Panel admin</a>
-    <a href="admin-bimbingan.php" class="active">Bimbingan</a>
-    <a href="akun.php">Akun</a>
-    <a href="admin-materi.php">Materi kuliah</a>
-    <a href="admin-bedah.php">Bedah paper</a>
-    <a href="admin-buku.php">Buku</a>
-    <a href="admin-galeri.php">Galeri</a>
-    <a href="admin-statistik.php">Statistik</a>
-    <a href="admin-komentar.php">Tanya jawab</a>
-    <a href="admin-cadangan.php">Cadangan</a>
-  </nav>
-  <div class="container">
 <?php if ($pesan): ?>
     <p class="akun-pesan" role="status"><?= e($pesan) ?></p>
 <?php endif; ?>
@@ -316,15 +296,15 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     <p>Tidak ada pendaftar baru. Mahasiswa mendaftar lewat <a href="bimbingan/daftar.php">halaman pendaftaran</a>.</p>
 <?php else: ?>
     <div class="rekap-gulir"><table class="rekap-tabel">
-      <thead><tr><th>Pendaftar</th><th>Jenjang</th><th>Judul</th><th>Tautkan ke</th><th>Tindakan</th></tr></thead>
+      <thead><tr><th>Pendaftar</th><th>Jenjang</th><th>Jurusan</th><th>Tautkan ke</th><th>Tindakan</th></tr></thead>
       <tbody>
 <?php foreach ($daftar_akun as $a): $tebak = tebak_tujuan($a, $tanpa_akun); $fid = 'setuju-' . (int) $a['id']; ?>
         <tr>
-          <td><b><?= e($a['nama']) ?></b><small class="bim-kecil">NIM <?= e($a['nim']) ?> &middot; <?= e($a['kontak']) ?> &middot; <?= e(substr($a['waktu'], 0, 10)) ?></small></td>
+          <td><b><?= e($a['nama']) ?></b><small class="bim-kecil">NIM <?= e($a['nim']) ?> &middot; <?= e(tanggal_singkat($a['waktu'])) ?></small><small class="bim-kecil"><?= e($a['kontak']) ?><?= ($a['hp'] ?? '') !== '' ? ' &middot; ' . e($a['hp']) : '' ?></small></td>
           <td><?= e($a['jenjang']) ?><?= $a['angkatan'] !== '' ? ' &middot; ' . e($a['angkatan']) : '' ?></td>
-          <td class="rekap-ket"><?= e($a['judul'] ?: '-') ?></td>
+          <td class="rekap-ket"><?= e(($a['prodi'] ?? '') ?: '-') ?></td>
           <td>
-            <select aria-label="Pindahkan ke tahap" class="masuk-input bim-pilih" name="tujuan" form="<?= $fid ?>">
+            <select aria-label="Tautkan ke data mahasiswa" class="masuk-input bim-pilih" name="tujuan" form="<?= $fid ?>">
               <option value="baru">Data bimbingan baru</option>
 <?php foreach ($tanpa_akun as $m): ?>
               <option value="<?= (int) $m['id'] ?>"<?= $tebak === (int) $m['id'] ? ' selected' : '' ?>><?= e($m['nama']) ?> (<?= e($m['jenjang']) ?>)</option>
@@ -333,7 +313,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
           </td>
           <td class="akun-aksi">
             <form method="post" id="<?= $fid ?>"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="setujui_akun"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="akun-tombol setuju">Setujui</button></form>
-            <form method="post" onsubmit="return confirm('Tolak pendaftaran ini?')"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="tolak_akun"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="akun-tombol bahaya">Tolak</button></form>
+            <form method="post" onsubmit="var a=prompt('Alasan penolakan, dikirim ke surel pendaftar:');if(!a||!a.trim())return false;this.alasan.value=a"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="alasan"><input type="hidden" name="aksi" value="tolak_akun"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="akun-tombol bahaya">Tolak</button></form>
           </td>
         </tr>
 <?php endforeach; ?>
@@ -456,7 +436,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
             <small class="bim-kecil"><?= $lulus ? '&#127891; ' : '' ?><?= e(label_status($m['jenjang'], $m['status'])) ?><?= $m['tgl_status'] !== '' ? ' sejak ' . e($m['tgl_status']) : '' ?></small><?php if ($tahan): ?>
             <span class="bim-tahan<?= $hari >= 180 ? ' lama' : '' ?>" title="Belum ada perubahan status selama <?= $hari ?> hari">tertahan <?= (int) floor($hari / 30) ?> bulan</span><?php endif; ?>
           </td>
-          <td><button type="button" class="akun-tombol" data-buka="d<?= $mid ?>">Ubah</button></td>
+          <td class="akun-aksi"><a class="akun-tombol" style="text-decoration:none" href="admin-antrean.php?m=<?= $mid ?>">Naskah</a><button type="button" class="akun-tombol" data-buka="d<?= $mid ?>">Ubah</button></td>
         </tr>
         <tr class="bim-detail" id="d<?= $mid ?>" hidden>
           <td colspan="5">
@@ -484,6 +464,10 @@ function tebak_tujuan(array $calon, array $kandidat): int {
                 <label class="masuk-label">Judul penelitian<input class="masuk-input" name="judul" value="<?= e($m['judul']) ?>" maxlength="300"></label>
                 <div class="bim-baris">
                   <label class="masuk-label">Surel<input class="masuk-input" name="kontak" type="email" value="<?= e($m['kontak']) ?>" maxlength="120"></label>
+                  <label class="masuk-label">No HP<input class="masuk-input" name="hp" type="tel" value="<?= e($m['hp'] ?? '') ?>" maxlength="20"></label>
+                </div>
+                <div class="bim-baris">
+                  <label class="masuk-label">Jurusan<input class="masuk-input" name="prodi" value="<?= e($m['prodi'] ?? '') ?>" maxlength="80"></label>
                   <label class="masuk-label">Akun (nama pengguna)<input class="masuk-input" name="akun" value="<?= e($m['akun']) ?>" maxlength="60"></label>
                 </div>
                 <label class="masuk-label">Catatan internal<textarea class="masuk-input" name="catatan" rows="2" maxlength="1000"><?= e($m['catatan']) ?></textarea></label>
@@ -499,7 +483,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
                   <li><span>Belum ada riwayat.</span></li>
 <?php endif; ?>
                 </ol>
-                <form method="post" onsubmit="return confirm('Hapus mahasiswa ini dari daftar bimbingan? Riwayatnya ikut terhapus.')">
+                <form method="post" onsubmit="return confirm('Hapus mahasiswa ini dari daftar bimbingan? Riwayat tahap dan naskahnya ikut terhapus.')">
                   <input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="hapus"><input type="hidden" name="id" value="<?= $mid ?>">
                   <button class="akun-tombol bahaya" type="submit">Hapus dari daftar</button>
                 </form>
@@ -511,9 +495,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
       </tbody>
     </table></div>
 <?php endif; ?>
-  </div>
-</main>
-</div>
+<?php rangka_tutup(); ?>
 <script>
 (function () {
   var STATUS = <?= json_encode(STATUS_BIMBINGAN, JSON_UNESCAPED_UNICODE) ?>;

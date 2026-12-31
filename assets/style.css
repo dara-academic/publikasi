@@ -6559,3 +6559,27 @@ img.tpk-sampul { height: auto; }
   .ak-utama::after { content: "Sumber: despinurdara.id"; display: block; margin-top: 16pt; padding-top: 6pt;
     border-top: 1pt solid #999; font-size: 9pt; color: #555; }
 }
+
+/* ============================================================
+   INFOGRAFIS KUNJUNGAN di bagian bawah beranda (assets/kunjungan.js)
+   ============================================================ */
+.kj { background: #14454a; color: #dcebea; padding: 52px 0; }
+.kj .kj-wadah { max-width: var(--lebar-bingkai, 1216px); margin: 0 auto; padding: 0 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 34px 56px; align-items: center; }
+.kj h2 { margin: 0; border: 0; padding: 0; font: 700 17px/1.4 var(--display, var(--sans)); color: #d8b260; }
+.kj-total { display: block; margin-top: 8px; font: 800 clamp(46px, 6vw, 76px)/1 var(--display, var(--sans)); letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.kj-ket { margin: 10px 0 0; font-size: 16px; color: #dcebea; }
+.kj dl { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.16); }
+.kj dl div { display: flex; flex-direction: column-reverse; }
+.kj dd { margin: 0; font: 700 24px/1.2 var(--display, var(--sans)); color: #fff; font-variant-numeric: tabular-nums; }
+.kj dt { font-size: 14px; color: #bcd6d4; }
+.kj-grafik { position: relative; touch-action: pan-y; padding-top: 26px; }
+.kj-grafik svg { display: block; width: 100%; height: auto; overflow: visible; }
+.kj-isi { fill: rgba(124,196,185,.2); }
+.kj-garis { fill: none; stroke: #7cc4b9; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.kj-dasar { stroke: rgba(255,255,255,.22); }
+.kj-grafik circle { fill: #d8b260; stroke: #14454a; stroke-width: 3; }
+.kj-tanda { position: absolute; transform: translate(-50%, -14px); white-space: nowrap; font-size: 13.5px; color: #dcebea; pointer-events: none; }
+.kj-tanda b { color: #fff; font-size: 15.5px; }
+.kj-grafik small { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #bcd6d4; }
+@media (max-width: 860px) { .kj { padding: 40px 0; } .kj .kj-wadah { grid-template-columns: minmax(0, 1fr); padding: 0 18px; } }
+@media print { .kj { display: none; } }

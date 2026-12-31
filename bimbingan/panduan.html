@@ -19,7 +19,7 @@
 <link rel="icon" href="../assets/favicon.svg?v=e5aa5466" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6cab7011">
 <link rel="manifest" href="/site.webmanifest?v=4c52ff1e">
-<link rel="stylesheet" href="../assets/style.css?v=2723db17">
+<link rel="stylesheet" href="../assets/style.css?v=a0ae08a3">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://despinurdara.id/"}, {"@type": "ListItem", "position": 2, "name": "Bimbingan karya ilmiah", "item": "https://despinurdara.id/bimbingan/"}, {"@type": "ListItem", "position": 3, "name": "Panduan mahasiswa bimbingan", "item": "https://despinurdara.id/bimbingan/panduan.html"}]}</script>
@@ -99,6 +99,7 @@
         <ul>
           <li><a href="#alur">Alur bimbingan</a></li>
           <li><a href="#daftar-akun">Cara mendaftar akun</a></li>
+          <li><a href="#kirim-naskah">Cara mengirim naskah</a></li>
           <li><a href="#aturan">Aturan</a></li>
           <li><a href="#data">Data yang ditampilkan</a></li>
         </ul>
@@ -131,12 +132,32 @@
       <div class="section-head"><h2>Cara mendaftar akun</h2></div>
       <ol class="pd-langkah">
         <li><b>Buka halaman Daftar akun.</b><span>Tautannya ada di bawah langkah ini dan di papan monitoring.</span></li>
-        <li><b>Isi data diri.</b><span>Nama sesuai data akademik, NIM, jenjang, angkatan, judul penelitian (bila sudah ada), surel aktif, dan kata sandi minimal 8 karakter.</span></li>
+        <li><b>Isi data diri.</b><span>Nama sesuai data akademik, NIM, jenjang, angkatan, jurusan, nomor HP, surel aktif, dan kata sandi minimal 8 karakter.</span></li>
         <li><b>Setujui penampilan data.</b><span>Centang persetujuan bahwa nama, judul, dan status bimbingan Anda tampil di papan monitoring.</span></li>
-        <li><b>Akun aktif atau menunggu persetujuan.</b><span>Bila NIM Anda sudah tercatat di daftar bimbingan Dr. Dara, akun langsung aktif. Bila belum, pendaftaran menunggu persetujuan dan nama Anda tampil di papan monitoring dengan status Menunggu persetujuan.</span></li>
-        <li><b>Masuk dengan NIM dan kata sandi.</b><span>Halaman Bimbingan saya menampilkan status, tahapan, dan riwayat bimbingan Anda.</span></li>
+        <li><b>Tunggu persetujuan Dr. Dara.</b><span>Akun belum bisa dipakai masuk sampai pendaftaran disetujui.</span></li>
+        <li><b>Masuk dengan NIM dan kata sandi.</b><span>Halaman Bimbingan saya dipakai untuk mengirim naskah, membaca hasil pemeriksaan, dan memantau tahap.</span></li>
       </ol>
       <p class="pd-aksi"><a class="btn primary" href="daftar.php">Daftar akun</a> <a class="btn outline" href="../masuk.php">Masuk</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="kirim-naskah">
+    <div class="container">
+      <div class="section-head"><h2>Cara mengirim naskah</h2></div>
+      <p class="section-note">Alurnya seperti mengirim naskah ke jurnal. Setiap kiriman disebut ronde: R1, R2, dan seterusnya sampai Lulus. Naskah tetap di Google Drive Anda, yang dikirim hanya tautannya.</p>
+      <ol class="pd-langkah">
+        <li><b>Siapkan berkas di Google Drive.</b><span>Atur akses tautan sebagai Pemberi komentar supaya dosen bisa menulis komentar di naskah.</span></li>
+        <li><b>Kirim R1.</b><span>Masuk ke Bimbingan saya, lalu isi judul skripsi, tesis, atau disertasi, bagian naskah, dan tautannya. Judul wajib diisi sejak kiriman pertama.</span></li>
+        <li><b>Baca komentar.</b><span>Dr. Dara menulis komentar langsung di berkas, lalu mencatat hasilnya di portal.</span></li>
+        <li><b>Kirim ronde berikutnya.</b><span>Perbaiki naskah di berkas baru, jelaskan yang diperbaiki, lalu kirim. Ronde baru bisa dikirim setelah ronde sebelumnya diperiksa.</span></li>
+      </ol>
+      <dl class="pd-istilah">
+        <dt>Revisi besar</dt><dd>Perubahan menyangkut isi pokok, misalnya rumusan masalah, metode, atau analisis.</dd>
+        <dt>Revisi kecil</dt><dd>Perbaikan terbatas pada bagian tertentu.</dd>
+        <dt>Disetujui</dt><dd>Bagian ini selesai, lanjutkan ke bagian berikutnya.</dd>
+        <dt>ACC</dt><dd>Naskah disetujui untuk maju ujian. Status Lulus dicatat setelah hasil ujian keluar.</dd>
+        <dt>Tautan tidak bisa dibuka</dt><dd>Perbaiki akses berkas, lalu kirim ulang. Nomor ronde tidak bertambah.</dd>
+      </dl>
     </div>
   </section>
 
@@ -159,7 +180,7 @@
       <div class="section-head"><h2>Data yang ditampilkan</h2></div>
       <div class="pd-data">
         <div><b>Tampil di papan monitoring</b><span>Nama, judul penelitian, jenjang, dan status bimbingan.</span></div>
-        <div><b>Tidak ditampilkan</b><span>NIM, surel, dan catatan bimbingan. Naskah lengkap tidak dipublikasikan.</span></div>
+        <div><b>Tidak ditampilkan</b><span>NIM, nomor HP, surel, tautan naskah, dan catatan bimbingan. Naskah lengkap tidak dipublikasikan.</span></div>
       </div>
       <p class="bim-catatan">Lupa kata sandi atau data tidak sesuai? Hubungi <a href="mailto:dara@unj.ac.id">dara@unj.ac.id</a> dengan menyebutkan nama dan NIM.</p>
     </div>

@@ -177,3 +177,12 @@
   render();
   tandai();
 })();
+
+/* Halaman ini tidak memuat cari.js, jadi kunjungannya dicatat dari sini. */
+(function () {
+  if (location.hostname === 'localhost' || location.protocol === 'file:') return;
+  try {
+    new Image(1, 1).src = '../catat.php?h=' + encodeURIComponent(location.pathname) + '&r=' + encodeURIComponent(document.referrer || '') + '&w=' + window.innerWidth + '&_=' + Math.random().toString(36).slice(2);
+    var f = new FormData(); f.append('p', location.pathname); navigator.sendBeacon('/hit.php', f);
+  } catch (e) { /* pencatatan tidak boleh mengganggu halaman */ }
+})();

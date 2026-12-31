@@ -105,11 +105,18 @@ function tulis_dok(string $kunci, array $isi): void {
 
 const DOK_MHS = 'mahasiswa';
 const KOLOM_MHS = ['nim' => 20, 'nama' => 100, 'jenjang' => 2, 'angkatan' => 4, 'kelompok' => 80,
-                   'prodi' => 80, 'peran' => 30, 'judul' => 300, 'kontak' => 120, 'akun' => 60, 'catatan' => 1000];
+                   'prodi' => 80, 'peran' => 30, 'judul' => 300, 'kontak' => 120, 'hp' => 20, 'akun' => 60, 'catatan' => 1000];
 
 function _teks_bersih($s, int $max): string {
     $s = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $s)));
     return mb_substr($s, 0, $max);
+}
+/* Nomor HP disimpan dalam bentuk 08xx. Kosong bila bukan nomor seluler Indonesia. */
+function hp_rapi(string $s): string {
+    $n = preg_replace('/\D/', '', $s);
+    if (strncmp($n, '62', 2) === 0) $n = '0' . substr($n, 2);
+    elseif (strncmp($n, '8', 1) === 0) $n = '0' . $n;
+    return preg_match('/^08\d{8,11}$/', $n) ? $n : '';
 }
 function data_mhs_ada(): bool { return baca_dok(DOK_MHS) !== null; }
 /* Data lama masih ada tetapi belum dipindahkan: panel admin wajib memindahkan dulu. */
@@ -199,6 +206,7 @@ function _mhs_isi(array $in, array $dasar = []): array {
     }
     $m['nim'] = preg_replace('/[^0-9A-Za-z]/', '', $m['nim']);
     $m['kontak'] = strtolower($m['kontak']);
+    $m['hp'] = hp_rapi($m['hp']);
     if (!in_array($m['peran'], PERAN_PEMBIMBING, true)) $m['peran'] = '-';
     if (!preg_match('/^\d{4}$/', $m['angkatan'])) $m['angkatan'] = '';
     return $m;
