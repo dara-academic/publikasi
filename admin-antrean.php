@@ -105,6 +105,7 @@ function kepala_mhs(array $m, bool $tautan = true): string {
 <?php endif; if ($m['kontak'] !== ''): ?>
           <a class="pn-btn garis kecil" href="mailto:<?= e($m['kontak']) ?>"><?= e($m['kontak']) ?></a>
 <?php endif; ?>
+          <a class="pn-btn garis kecil" href="/bimbingan/kartu.php?m=<?= (int) $m['id'] ?>">Cetak kartu bimbingan</a>
           <a class="pn-btn garis kecil" href="admin-bimbingan.php#m<?= (int) $m['id'] ?>">Ubah data atau tahap</a>
         </div>
       </section>

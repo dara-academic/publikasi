@@ -117,6 +117,7 @@ $csrf = '<input type="hidden" name="csrf" value="' . e(token_csrf()) . '">';
           <li class="<?= $i < $urut || $lulus ? 'sudah' : ($i === $urut ? 'kini' : '') ?>"<?= $i === $urut ? ' aria-current="step"' : '' ?>><?= e($lbl) ?></li>
 <?php endforeach; ?>
         </ol>
+        <div class="pn-aksi" style="margin-top:18px"><a class="pn-btn garis kecil" href="/bimbingan/kartu.php"><?= ikon_panel('berkas') ?>Cetak kartu bimbingan</a></div>
       </section>
 
       <div class="pn-giliran"><?= ikon_panel($giliran[0]) ?><div><b><?= e($giliran[1]) ?></b><p><?= e($giliran[2]) ?></p></div></div>

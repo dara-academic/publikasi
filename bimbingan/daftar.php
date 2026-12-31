@@ -110,7 +110,8 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
     <p class="kicker">Mahasiswa bimbingan</p>
     <h1>Daftar akun</h1>
     <p class="masuk-keterangan">Untuk mahasiswa S1, S2, dan S3 yang dibimbing Dr. Dara.
-      Akun aktif setelah disetujui. <a href="panduan.html">Baca panduan</a> sebelum mendaftar.</p>
+      Akun aktif setelah disetujui. <a href="panduan.html">Baca panduan</a> sebelum mendaftar.
+      <b>Semua kolom wajib diisi.</b></p>
 <?php if ($galat): ?>
     <p class="masuk-galat" role="alert"><?= e($galat) ?></p>
 <?php endif; ?>
