@@ -1,5 +1,5 @@
-/* Infografis kunjungan di bagian bawah beranda. Data gabungan dari
-   kunjungan.php. Bila datanya tidak ada, bagian ini tetap tersembunyi. */
+/* Infografis kunjungan di kaki beranda, menggantikan logo dan nama. Data gabungan dari
+   kunjungan.php. Bila datanya tidak ada, logo dan nama tetap tampil. */
 (function () {
   var b = document.getElementById('kunjungan');
   if (!b || !window.fetch) return;
@@ -13,7 +13,7 @@
     b.querySelector('[data-k=ini]').textContent = id(d.hari_ini);
     b.querySelector('[data-k=bulan]').textContent = id(d.bulan);
     b.querySelector('[data-k=rata]').textContent = id(Math.round(d.total / Math.max(1, d.umur)));
-    var W = 600, H = 170, maks = Math.max.apply(null, d.hari.map(function (x) { return x[1]; })) || 1, puncak = 0;
+    var W = 600, H = 120, maks = Math.max.apply(null, d.hari.map(function (x) { return x[1]; })) || 1, puncak = 0;
     var t = d.hari.map(function (x, i) { if (x[1] > d.hari[puncak][1]) puncak = i; return [i * W / (d.hari.length - 1), H - x[1] / maks * (H - 34)]; });
     var garis = t.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
     var g = b.querySelector('.kj-grafik');
@@ -26,7 +26,7 @@
       l.style.left = Math.min(88, Math.max(12, (t[i][0] + 8) / 616 * 100)) + '%';
       l.style.top = (t[i][1] / (H + 4) * g.firstChild.clientHeight) + 'px';
     }
-    b.hidden = false; pilih(puncak);
+    b.hidden = false; b.nextElementSibling.hidden = true; pilih(puncak);
     g.addEventListener('pointermove', function (e) {
       var r = g.firstChild.getBoundingClientRect();
       pilih(Math.max(0, Math.min(t.length - 1, Math.round(((e.clientX - r.left) / r.width * 616 - 8) / W * (t.length - 1)))));
