@@ -25,7 +25,7 @@ const MIME_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 
 function ee($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 function rapikan(string $s, int $maks): string {
-    $s = trim(preg_replace('/[ \t]+/', ' ', strip_tags($s)));
+    $s = trim(preg_replace('/[ \t]+/', ' ', buang_tag($s)));
     return mb_substr($s, 0, $maks);
 }
 function slugkan(string $s): string {
@@ -35,7 +35,7 @@ function slugkan(string $s): string {
 }
 function slug_sah(string $s): bool { return (bool) preg_match('/^[a-z0-9-]{1,80}$/', $s); }
 function narasi_bersih(string $s): string {
-    $s = str_replace(["\r\n", "\r"], "\n", strip_tags($s));
+    $s = str_replace(["\r\n", "\r"], "\n", buang_tag($s));
     $s = preg_replace("/\n{3,}/", "\n\n", $s);
     return mb_substr(trim($s), 0, 4000);
 }

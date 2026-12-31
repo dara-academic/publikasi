@@ -189,11 +189,32 @@ function hapus_matkul(string $slug): void {
     });
 }
 
+/* Buang tag HTML dari isian. strip_tags bawaan PHP memotong sisa kalimat
+   sesudah tanda kurang, sehingga "signifikan (p<0,05)" hilang separuh. Di sini
+   hanya tag yang utuh yang dibuang; sisanya tetap teks dan selalu ditulis
+   lewat e() saat ditampilkan. */
+function buang_tag(string $s): string {
+    return (string) preg_replace('~<!--.*?-->|</?[a-z][a-z0-9]*(?:\s+[a-z-]+\s*=[^<>]*)?\s*/?>~is', '', $s);
+}
+
 /* ================= sesi ================= */
+
+/* Sesi bertahan 8 jam tanpa kegiatan. Bawaan PHP hanya 24 menit, padahal
+   dosen bisa membaca satu naskah lebih lama dari itu sebelum menyimpan
+   keputusan. Berkas sesi disimpan sendiri supaya tidak ikut disapu oleh
+   aturan server, di data/ yang tidak bisa dibuka lewat web. */
+const UMUR_SESI = 28800;
+const DIR_SESI  = __DIR__ . '/data/sesi';
 
 function mulai_sesi(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     session_name('dara_sesi');
+    ini_set('session.gc_maxlifetime', (string) UMUR_SESI);
+    if ((is_dir(DIR_SESI) || @mkdir(DIR_SESI, 0700, true) || is_dir(DIR_SESI)) && is_writable(DIR_SESI)) {
+        session_save_path(DIR_SESI);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+    }
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
@@ -553,7 +574,7 @@ function catat_statistik(string $kunci): int {
    Paling banyak 1500 entri; yang paling lama tidak ditanya dibuang. */
 function muat_tanya(): array { return baca_json(BERKAS_TANYA); }
 function catat_tanya(string $q, string $h): void {
-    $q = trim(preg_replace('/\s+/u', ' ', strip_tags($q)));
+    $q = trim(preg_replace('/\s+/u', ' ', buang_tag($q)));
     if (mb_strlen($q) < 3 || mb_strlen($q) > 200 || preg_match('#https?://|www\.#i', $q)) return;
     if (!in_array($h, ['niat', 'halaman', 'kosong'], true)) return;
     $kunci = mb_strtolower($q);

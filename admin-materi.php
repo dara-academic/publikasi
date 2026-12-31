@@ -133,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $aksi = (string) ($_POST['aksi'] ?? '');
 
         if ($aksi === 'tambah_mk') {
-            $nama_mk = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['nama_mk'] ?? ''))));
+            $nama_mk = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['nama_mk'] ?? ''))));
             if ($nama_mk === '' || mb_strlen($nama_mk) > 100) {
                 $galat = 'Nama mata kuliah wajib diisi, maksimal 100 huruf.';
             } elseif (slug_mk($nama_mk) === '') {
@@ -171,8 +171,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($aksi === 'ubah') {
             $id        = (int) ($_POST['id'] ?? -1);
-            $judul     = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['judul'] ?? ''))));
-            $deskripsi = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['deskripsi'] ?? ''))));
+            $judul     = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['judul'] ?? ''))));
+            $deskripsi = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['deskripsi'] ?? ''))));
             $semester  = (string) ($_POST['semester'] ?? SEM_INI);
             if (!in_array($semester, semester_pilihan(), true)) $semester = SEM_INI;
             $pertemuan = (int) ($_POST['pertemuan'] ?? 0);
@@ -252,8 +252,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($aksi === 'unggah') {
             $mk        = (string) ($_POST['mk'] ?? '');
-            $judul     = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['judul'] ?? ''))));
-            $deskripsi = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['deskripsi'] ?? ''))));
+            $judul     = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['judul'] ?? ''))));
+            $deskripsi = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['deskripsi'] ?? ''))));
             $semester  = (string) ($_POST['semester'] ?? SEM_INI);
             if (!in_array($semester, semester_pilihan(), true)) $semester = SEM_INI;
             $pertemuan = (int) ($_POST['pertemuan'] ?? 0);

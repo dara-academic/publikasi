@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_sah()) {
     if ($aksi === 'setujui') { setujui_komentar($no); $_SESSION['pesan_komentar'] = 'Pertanyaan disetujui dan tampil ke publik.'; }
     elseif ($aksi === 'hapus') { hapus_komentar($no); $_SESSION['pesan_komentar'] = 'Pertanyaan dihapus.'; }
     elseif ($aksi === 'balas') {
-        $teks = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['balasan'] ?? ''))));
+        $teks = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['balasan'] ?? ''))));
         if ($teks !== '') { balas_komentar($no, mb_substr($teks, 0, 1500)); $_SESSION['pesan_komentar'] = 'Balasan disimpan dan pertanyaan tampil ke publik.'; }
         else { $_SESSION['pesan_komentar'] = 'Balasan kosong, tidak disimpan.'; }
     }

@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         catat_gagal($per_akun);
         catat_gagal($ip);
-        $galat = 'Surel atau kata sandi tidak cocok.';
+        $galat = 'Nama pengguna atau kata sandi tidak cocok. Akun yang baru didaftarkan bisa dipakai setelah disetujui Dr. Dara.';
     }
 }
 

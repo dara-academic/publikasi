@@ -38,6 +38,7 @@ function berkas_folder(string $dir, string $awalan): array {
     foreach ($it as $berkas) {
         if (!$berkas->isFile()) continue;
         $nyata = $berkas->getRealPath();
+        if (strncmp($berkas->getFilename(), 'sess_', 5) === 0) continue;   /* sesi login yang sedang aktif */
         if (in_array($berkas->getFilename(), ['surel.json', 'surel.json.kunci'], true)) continue;   /* memuat sandi kotak surel */
         $rel = $awalan . '/' . str_replace('\\', '/', substr($nyata, strlen(realpath($dir)) + 1));
         $keluar[] = ['nyata' => $nyata, 'rel' => $rel, 'ukuran' => $berkas->getSize()];

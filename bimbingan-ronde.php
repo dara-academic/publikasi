@@ -111,7 +111,7 @@ function kirim_ronde(int $mhs, array $in): array {
 
         $judul = _teks_bersih($in['judul'] ?? '', 300);
         $bagian = _teks_bersih($in['bagian'] ?? '', 80);
-        $pesan = _teks_bersih($in['pesan'] ?? '', 1000);
+        $pesan = _teks_baris($in['pesan'] ?? '', 1000);
         $tautan = trim((string) ($in['tautan'] ?? ''));
         if (mb_strlen($judul) < 10) return ['galat' => 'Judul ' . strtolower(JENJANG[$m['jenjang']]) . ' wajib diisi, minimal 10 karakter.'];
         if ($bagian === '') return ['galat' => 'Isi bagian naskah yang dikirim, misalnya Proposal atau Bab 4.'];
@@ -135,7 +135,7 @@ function kirim_ronde(int $mhs, array $in): array {
                   + ['ringkas' => '', 'diputus' => '', 'pemeriksa' => '', 'tahap' => '', 'jejak' => [$jejak]];
             $dok['ronde'][] = $baru;
         }
-        tulis_dok(DOK_RONDE, $dok);
+        if (!tulis_dok(DOK_RONDE, $dok)) return ['galat' => 'Data gagal disimpan di server. Coba lagi, dan kabari pengelola bila berulang.'];
         if ($judul !== ($m['judul'] ?? '')) ubah_mhs($mhs, ['judul' => $judul]);
         return ['ronde' => $baru, 'mhs' => ['judul' => $judul] + $m];
     });
@@ -151,8 +151,7 @@ function ganti_tautan(int $id, int $mhs, string $tautan): string {
             if ($r['status'] !== 'menunggu') return 'Naskah sudah mulai diperiksa, jadi tautannya tidak bisa diganti.';
             $dok['ronde'][$i]['tautan'] = $tautan;
             $dok['ronde'][$i]['jejak'][] = ['waktu' => date('Y-m-d H:i'), 'apa' => 'ganti tautan', 'tautan' => $tautan];
-            tulis_dok(DOK_RONDE, $dok);
-            return '';
+            return tulis_dok(DOK_RONDE, $dok) ? '' : 'Data gagal disimpan di server. Coba lagi.';
         }
         return 'Ronde tidak ditemukan.';
     });
@@ -189,11 +188,11 @@ function putuskan_ronde(int $id, string $keputusan, string $ringkas, string $pem
             if (!isset(pilihan_keputusan($m)[$keputusan])) return ['galat' => 'Pilih keputusannya dulu.'];
             $kini = date('Y-m-d H:i');
             $tahap = $keputusan === 'acc' ? tahap_berikut($m) : '';
-            $baru = array_merge($r, ['status' => $keputusan, 'ringkas' => _teks_bersih($ringkas, 500), 'diputus' => $kini,
+            $baru = array_merge($r, ['status' => $keputusan, 'ringkas' => _teks_baris($ringkas, 500), 'diputus' => $kini,
                 'pemeriksa' => $pemeriksa, 'tahap' => $tahap !== '' ? label_status($m['jenjang'], $tahap) : '']);
             $baru['jejak'][] = ['waktu' => $kini, 'apa' => 'keputusan: ' . $keputusan];
             $dok['ronde'][$i] = $baru;
-            tulis_dok(DOK_RONDE, $dok);
+            if (!tulis_dok(DOK_RONDE, $dok)) return ['galat' => 'Data gagal disimpan di server. Coba lagi, dan kabari pengelola bila berulang.'];
             if ($tahap !== '') ubah_status([(int) $m['id']], $tahap, date('Y-m-d'), 'Dari R' . $r['no']);
             return ['ronde' => $baru, 'mhs' => ambil_mhs((int) $m['id'])];
         }

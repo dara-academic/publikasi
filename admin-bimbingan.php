@@ -159,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pesan('Akun dengan NIM ' . $calon['nim'] . ' sudah ada. Tolak pendaftaran ini atau hapus akun lama di menu Akun.');
         } elseif ($tujuan === 'baru' && nim_dipakai($calon['nim'], 0)) {
             pesan('NIM ' . $calon['nim'] . ' sudah tercatat. Pilih nama mahasiswanya di kolom Tautkan ke, lalu setujui lagi.');
-        } elseif ($tujuan !== 'baru' && (!($t = ambil_mhs((int) $tujuan)) || $t['akun'] !== '' || $t['jenjang'] !== $calon['jenjang'])) {
+        } elseif ($tujuan !== 'baru' && (!($t = ambil_mhs((int) $tujuan)) || ($t['akun'] !== '' && nama_pengguna_ada($t['akun'])) || $t['jenjang'] !== $calon['jenjang'])) {
             pesan('Data mahasiswa yang dipilih sudah punya akun, beda jenjang, atau sudah dihapus. Pilih lagi.');
         } elseif (!ambil_daftar_akun($id)) {
             pesan('Pendaftaran ini sudah diproses.');
@@ -222,7 +222,8 @@ $migrasi = perlu_migrasi();
 $mhs = muat_mhs();
 $daftar_akun = muat_daftar_akun();
 $antre_lama = muat_antrean();
-$tanpa_akun = array_values(array_filter($mhs, fn($m) => ($m['akun'] ?? '') === ''));
+$akun_ada = array_flip(array_map('strtolower', array_column(muat_pengguna(), 'email')));
+$tanpa_akun = array_values(array_filter($mhs, fn($m) => !isset($akun_ada[strtolower($m['akun'] ?? '')])));   /* termasuk yang akunnya sudah dihapus */
 
 $n_lulus = count(array_filter($mhs, 'sudah_lulus'));
 $n_kurang = count(array_filter($mhs, fn($m) => $m['nim'] === '' || $m['judul'] === ''));

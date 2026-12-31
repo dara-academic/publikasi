@@ -50,11 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($aksi === 'tambah') {
-            $judul    = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['judul'] ?? ''))));
-            $penulis  = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['penulis'] ?? ''))));
-            $penerbit = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['penerbit'] ?? ''))));
+            $judul    = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['judul'] ?? ''))));
+            $penulis  = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['penulis'] ?? ''))));
+            $penerbit = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['penerbit'] ?? ''))));
             $tahun    = (string) ($_POST['tahun'] ?? '');
-            $deskripsi= trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['deskripsi'] ?? ''))));
+            $deskripsi= trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['deskripsi'] ?? ''))));
             $tautan   = trim((string) ($_POST['tautan'] ?? ''));
 
             if ($judul === '') {

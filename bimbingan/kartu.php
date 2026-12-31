@@ -59,6 +59,7 @@ th, td { border: 1px solid #8fa3a0; padding: 6px 7px; text-align: left; vertical
 th { background: #e3efed; color: #14524f; }
 .kartu { table-layout: fixed; min-width: 620px; }
 .kartu td { height: 34px; }
+.isi-catatan { white-space: pre-line; }
 .t { text-align: center; }
 th.t { white-space: nowrap; padding-inline: 3px; }
 .ttd { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; }
@@ -113,7 +114,7 @@ th.t { white-space: nowrap; padding-inline: 3px; }
     <tbody>
 <?php foreach ($ronde as $i => $r): ?>
       <tr><td class="t"><?= $i + 1 ?></td><td><?= e(tanggal_singkat($r['dikirim'])) ?></td><td><?= e($r['bagian']) ?></td><td><?= e(tanggal_singkat($r['diputus'])) ?></td>
-        <td><?= e(label_ronde($r)) ?></td><td><?= e($r['ringkas'] !== '' ? $r['ringkas'] : 'Komentar di berkas naskah.') ?></td><td></td></tr>
+        <td><?= e(label_ronde($r)) ?></td><td class="isi-catatan"><?= e($r['ringkas'] !== '' ? $r['ringkas'] : 'Komentar di berkas naskah.') ?></td><td></td></tr>
 <?php endforeach; for ($i = count($ronde); $i < BARIS_KARTU; $i++): ?>
       <tr class="kosong"><td class="t"><?= $i + 1 ?></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <?php endfor; ?>

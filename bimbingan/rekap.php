@@ -21,7 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$m) {
         $galat = 'Akun ini belum tertaut ke data bimbingan.';
     } elseif (!csrf_sah()) {
-        $galat = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+        $galat = 'Sesi formulir kedaluwarsa. Periksa isiannya, lalu kirim lagi.';
+        if ($aksi === 'kirim') foreach (['judul', 'bagian', 'tautan', 'pesan'] as $k) $_SESSION['isian_ronde'][$k] = mb_substr((string) ($_POST[$k] ?? ''), 0, 1000);
     } elseif ($aksi === 'kirim') {
         $h = kirim_ronde((int) $m['id'], $_POST);
         if (isset($h['galat'])) {

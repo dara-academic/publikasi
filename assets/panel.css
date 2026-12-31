@@ -204,3 +204,5 @@ body.pn td.akun-aksi > .akun-tombol { margin: 0 6px 4px 0; display: inline-block
   .pn-tabel td, .pn-tabel th { min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 14px; }
   .pn-tabel .masuk-input { width: 100%; min-width: 0; padding: 8px; font-size: 14px; }
 }
+
+.pn-ucap p { white-space: pre-line; }

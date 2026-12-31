@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_sah()) {
     $semua = muat_pengguna();
 
     if ($aksi === 'tambah') {
-        $nama = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['nama'] ?? ''))));
+        $nama = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['nama'] ?? ''))));
         $u = trim(strtolower((string) ($_POST['pengguna'] ?? ''))) ?: slug_nama($nama);
         $peran = in_array($_POST['peran'] ?? '', ['mahasiswa', 'dosen', 'admin'], true)
             ? $_POST['peran'] : 'mahasiswa';

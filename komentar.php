@@ -26,8 +26,8 @@ function _hal_sah(string $p): ?string {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip   = (string) ($_SERVER['REMOTE_ADDR'] ?? '?');
     $hal  = _hal_sah((string) ($_POST['hal'] ?? ''));
-    $nama = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['nama'] ?? ''))));
-    $isi  = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['isi'] ?? ''))));
+    $nama = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['nama'] ?? ''))));
+    $isi  = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['isi'] ?? ''))));
     $web  = (string) ($_POST['web'] ?? '');
     $csrf = (string) ($_POST['csrf'] ?? '');
 

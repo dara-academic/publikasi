@@ -63,13 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($aksi === 'tambah') {
-            $judul    = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['judul'] ?? ''))));
-            $jurnal   = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['jurnal'] ?? ''))));
-            $penerbit = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['penerbit'] ?? ''))));
+            $judul    = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['judul'] ?? ''))));
+            $jurnal   = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['jurnal'] ?? ''))));
+            $penerbit = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['penerbit'] ?? ''))));
             $indeks   = (string) ($_POST['indeks'] ?? '');
             $tahun    = (string) ($_POST['tahun'] ?? '');
             $tautan   = trim((string) ($_POST['tautan'] ?? ''));
-            $ringkas  = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($_POST['ringkasan'] ?? ''))));
+            $ringkas  = trim(preg_replace('/\s+/', ' ', buang_tag((string) ($_POST['ringkasan'] ?? ''))));
 
             if ($judul === '' || $jurnal === '') {
                 $galat = 'Judul dan nama jurnal wajib diisi.';

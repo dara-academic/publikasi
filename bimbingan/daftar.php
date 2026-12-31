@@ -20,9 +20,10 @@ $isi = ['nama' => '', 'nim' => '', 'jenjang' => '', 'angkatan' => '', 'prodi' =>
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '?';
-    foreach ($isi as $k => $_) $isi[$k] = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($_POST[$k] ?? ''))));
+    foreach ($isi as $k => $_) $isi[$k] = trim(preg_replace('/\s+/u', ' ', buang_tag((string) ($_POST[$k] ?? ''))));
     $isi['nim'] = preg_replace('/\s+/', '', $isi['nim']);
     $isi['kontak'] = strtolower($isi['kontak']);
+    $isi['nama'] = nama_rapi($isi['nama']);
     $sandi = (string) ($_POST['sandi'] ?? '');
     $sandi2 = (string) ($_POST['sandi2'] ?? '');
 
@@ -46,8 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $galat = 'Nomor HP ditulis dengan awalan 08, 10 sampai 13 angka.';
     } elseif (strlen($isi['kontak']) > 120 || !filter_var($isi['kontak'], FILTER_VALIDATE_EMAIL)) {
         $galat = 'Alamat surel tidak sah.';
-    } elseif (mb_strlen($sandi) < 8) {
-        $galat = 'Kata sandi minimal 8 karakter.';
+    } elseif (strlen($sandi) < 10) {
+        $galat = 'Kata sandi minimal 10 karakter.';
     } elseif ($sandi !== $sandi2) {
         $galat = 'Kedua kata sandi tidak sama.';
     } elseif (empty($_POST['setuju'])) {
@@ -145,11 +146,11 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
       <label class="masuk-label" for="kontak">Surel aktif</label>
       <input class="masuk-input" id="kontak" name="kontak" type="email" value="<?= e($isi['kontak']) ?>"
              autocomplete="email" required>
-      <label class="masuk-label" for="sandi">Kata sandi</label>
-      <input class="masuk-input" id="sandi" name="sandi" type="password" minlength="8"
+      <label class="masuk-label" for="sandi">Kata sandi, minimal 10 karakter</label>
+      <input class="masuk-input" id="sandi" name="sandi" type="password" minlength="10"
              autocomplete="new-password" required>
       <label class="masuk-label" for="sandi2">Ulangi kata sandi</label>
-      <input class="masuk-input" id="sandi2" name="sandi2" type="password" minlength="8"
+      <input class="masuk-input" id="sandi2" name="sandi2" type="password" minlength="10"
              autocomplete="new-password" required>
       <label class="pd-setuju"><input type="checkbox" name="setuju" value="1" required<?= !empty($_POST['setuju']) ? ' checked' : '' ?>>
         <span>Saya setuju nama, judul penelitian, dan status bimbingan saya ditampilkan di papan monitoring.</span></label>

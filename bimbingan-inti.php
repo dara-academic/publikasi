@@ -88,17 +88,22 @@ function baca_dok(string $kunci): ?array {
         $r = $s->fetch();
         return $r ? (json_decode($r['isi'], true) ?: null) : null;
     }
-    return baca_json(_dok_berkas($kunci)) ?: null;
+    $berkas = _dok_berkas($kunci);
+    $isi = baca_json($berkas);
+    /* Berkas ada isinya tetapi tidak terbaca: berhenti, supaya penulisan
+       berikutnya tidak menimpa data lama dengan daftar kosong. */
+    if (!$isi && is_file($berkas) && filesize($berkas) > 4) throw new RuntimeException('Data ' . $kunci . ' tidak terbaca.');
+    return $isi ?: null;
 }
 function _dok_berkas(string $kunci): string { return __DIR__ . '/data/' . $kunci . '.json'; }
-function tulis_dok(string $kunci, array $isi): void {
+function tulis_dok(string $kunci, array $isi): bool {
     if ($d = db()) {
         $json = json_encode($isi, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         _dok_tabel($d);
         $d->prepare('REPLACE INTO dokumen (kunci, isi, diubah) VALUES (?, ?, NOW())')->execute([$kunci, $json]);
-        return;
+        return true;
     }
-    tulis_json(_dok_berkas($kunci), $isi);
+    return tulis_json(_dok_berkas($kunci), $isi);
 }
 
 /* ---------------- data mahasiswa ---------------- */
@@ -108,13 +113,21 @@ const KOLOM_MHS = ['nim' => 20, 'nama' => 100, 'jenjang' => 2, 'angkatan' => 4, 
                    'prodi' => 80, 'peran' => 30, 'judul' => 300, 'kontak' => 120, 'hp' => 20, 'akun' => 60, 'catatan' => 1000];
 
 function _teks_bersih($s, int $max): string {
-    $s = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $s)));
+    $s = trim(preg_replace('/\s+/u', ' ', buang_tag((string) $s)));
     return mb_substr($s, 0, $max);
 }
+/* Sama, tetapi baris baru dipertahankan: untuk pesan dan keterangan. */
+function _teks_baris($s, int $max): string {
+    $s = buang_tag(str_replace(["\r\n", "\r"], "\n", (string) $s));
+    $s = preg_replace(['/[^\S\n]+/u', '/ ?\n ?/', '/\n{3,}/'], [' ', "\n", "\n\n"], $s);
+    return trim(mb_substr(trim((string) $s), 0, $max));
+}
+/* Papan ketik ponsel menulis apostrof melengkung: Nur’aini menjadi Nur'aini. */
+function nama_rapi(string $s): string { return str_replace(["\u{2019}", "\u{2018}", "\u{02BC}", '`'], "'", $s); }
 /* Nomor HP disimpan dalam bentuk 08xx. Kosong bila bukan nomor seluler Indonesia. */
 function hp_rapi(string $s): string {
     $n = preg_replace('/\D/', '', $s);
-    if (strncmp($n, '62', 2) === 0) $n = '0' . substr($n, 2);
+    if (strncmp($n, '62', 2) === 0) $n = '0' . ltrim(substr($n, 2), '0');
     elseif (strncmp($n, '8', 1) === 0) $n = '0' . $n;
     return preg_match('/^08\d{8,11}$/', $n) ? $n : '';
 }
@@ -204,6 +217,7 @@ function _mhs_isi(array $in, array $dasar = []): array {
         if (array_key_exists($k, $in)) $m[$k] = _teks_bersih($in[$k], $max);
         elseif (!array_key_exists($k, $m)) $m[$k] = '';
     }
+    $m['nama'] = nama_rapi($m['nama']);
     $m['nim'] = preg_replace('/[^0-9A-Za-z]/', '', $m['nim']);
     $m['kontak'] = strtolower($m['kontak']);
     $m['hp'] = hp_rapi($m['hp']);
