@@ -2,15 +2,32 @@
 /* ------------------------------------------------------------------
    Halaman publik daftar buku Dara yang sudah terbit.
 
-   Membaca manifes buku.json lewat muat_buku() dan menampilkannya sebagai
-   kartu sampul, terbaru dulu. Kartu menautkan ke tempat memperoleh buku
-   bila tautannya diisi. Terbuka untuk umum.
+   Daftarnya sama dengan buku/index.html, ditambah buku yang dimasukkan
+   lewat panel. Buku yang ada di keduanya hanya tampil sekali. Terbuka
+   untuk umum.
    ------------------------------------------------------------------ */
 require __DIR__ . '/sesi.php';
 
 function ee($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 
-$buku  = array_reverse(muat_buku());
+$panel = array_reverse(muat_buku());
+/* Buku tetap dibaca dari buku/index.html supaya kedua halaman tidak pernah beda. */
+$kunci = fn(string $j): string => preg_replace('/[^a-z0-9]+/', '', strtolower(strtok($j, ':')));
+$buku  = [];
+preg_match_all('~<article class="book" id="([^"]+)">(.*?)</article>~s', (string) @file_get_contents(__DIR__ . '/buku/index.html'), $art, PREG_SET_ORDER);
+foreach ($art as $a) {
+    $ambil = fn(string $pola): string => preg_match($pola, $a[2], $x) ? trim(html_entity_decode(strip_tags($x[1]), ENT_QUOTES, 'UTF-8')) : '';
+    $judul = $ambil('~<h3>(.*?)</h3>~s');
+    if ($judul === '') continue;
+    $sama = null;
+    foreach ($panel as $i => $b) if ($kunci((string) $b['judul']) === $kunci($judul)) { $sama = $b; unset($panel[$i]); break; }
+    [$penerbit, $tahun] = array_pad(explode(' · ', $ambil('~<span class="journal">(.*?)</span>~s'), 2), 2, '');
+    $ringkas = $ambil('~<p class="ringkas">(.*?)</p>~s');
+    $buku[] = ['id' => (int) ($sama['id'] ?? 0), 'judul' => $judul, 'penerbit' => $penerbit, 'tahun' => $tahun,
+        'deskripsi' => mb_strlen($ringkas) > 220 ? rtrim(mb_substr($ringkas, 0, 220)) : $ringkas,
+        'tautan' => $sama['tautan'] ?? '', 'sampul' => '', 'gambar' => ltrim($ambil('~<img src="([^"]+)"~'), './'), 'rinci' => 'buku/index.html#' . $a[1]];
+}
+$buku  = array_merge(array_values($panel), $buku);
 $stat  = baca_statistik();
 $jml   = count($buku);
 $masuk = pengguna_sekarang();
@@ -111,13 +128,15 @@ $masuk = pengguna_sekarang();
       <div class="karya-rak">
         <?php foreach ($buku as $b): ?>
           <?php
-            $tag  = !empty($b['tautan']) ? 'a' : 'div';
-            $href = !empty($b['tautan']) ? ' href="buka.php?t=buku&amp;id=' . (int) $b['id'] . '" target="_blank" rel="noopener noreferrer"' : '';
+            $tag  = !empty($b['tautan']) || !empty($b['rinci']) ? 'a' : 'div';
+            $href = !empty($b['tautan']) ? ' href="buka.php?t=buku&amp;id=' . (int) $b['id'] . '" target="_blank" rel="noopener noreferrer"' : (!empty($b['rinci']) ? ' href="' . ee($b['rinci']) . '"' : '');
             $bk   = (int) ($stat['buka:buku:' . (int) $b['id']] ?? 0);
           ?>
           <<?= $tag ?> class="karya-kartu"<?= $href ?>>
             <span class="karya-sampul">
-              <?php if (!empty($b['sampul'])): ?>
+              <?php if (!empty($b['gambar'])): ?>
+                <img src="<?= ee($b['gambar']) ?>" alt="Sampul buku <?= ee($b['judul']) ?>" loading="lazy" decoding="async">
+              <?php elseif (!empty($b['sampul'])): ?>
                 <img src="unggahan/buku/<?= ee($b['sampul']) ?>" alt="Sampul buku <?= ee($b['judul']) ?>" loading="lazy" decoding="async">
               <?php else: ?>
                 <span class="karya-sampul-kosong" aria-hidden="true"><?= ee(mb_strtoupper(mb_substr($b['judul'], 0, 1))) ?></span>

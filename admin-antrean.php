@@ -1,6 +1,6 @@
 <?php
 /* ------------------------------------------------------------------
-   Antrean naskah: meja kerja dosen. Hanya admin (Dr. Dara).
+   Periksa naskah: meja kerja dosen. Hanya admin (Dr. Dara).
 
    Tanpa parameter: naskah yang menunggu (paling lama di atas), hasil ujian
    yang belum dicatat, dan kemajuan semua mahasiswa. Dengan ?m=<id>: seluruh
@@ -30,6 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             kabar_mhs($h['mhs'], 'Hasil bimbingan R' . $h['ronde']['no'], $teks);
             $_SESSION['pesan_antrean'] = ['baik', 'Keputusan R' . $h['ronde']['no'] . ' untuk ' . $h['mhs']['nama'] . ' tersimpan: ' . label_ronde($h['ronde']) . '.', tautan_wa($h['mhs'], $teks)];
         }
+    } elseif ($aksi === 'lulus' && (!tanggal_sah((string) ($_POST['tgl'] ?? '')) || $_POST['tgl'] > date('Y-m-d'))) {
+        $_SESSION['pesan_antrean'] = ['galat', 'Tanggal ujian tidak sah atau belum tiba.', ''];
     } elseif ($aksi === 'lulus') {
         $m = catat_lulus($id, (string) ($_POST['tahap'] ?? ''), (string) ($_POST['tgl'] ?? ''));
         if ($m) {
@@ -74,7 +76,7 @@ function kepala_mhs(array $m, bool $tautan = true): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Antrean naskah, Portal Dr. Despinur Dara</title>
+<title>Periksa naskah, Portal Dr. Despinur Dara</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -83,7 +85,7 @@ function kepala_mhs(array $m, bool $tautan = true): string {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<?php rangka_buka($pilih ? $pilih['nama'] : 'Antrean naskah', 'antrean', $pengguna); ?>
+<?php rangka_buka($pilih ? $pilih['nama'] : 'Periksa naskah', 'antrean', $pengguna); ?>
 <?php if ($pesan !== ''): ?>
       <div class="pn-pesan<?= $nada === 'galat' ? ' galat' : '' ?>" role="<?= $nada === 'galat' ? 'alert' : 'status' ?>"><span><?= e($pesan) ?></span><?php if ($wa !== ''): ?><a class="pn-btn kecil" href="<?= e($wa) ?>" target="_blank" rel="noopener noreferrer">Kabari lewat WhatsApp</a><?php endif; ?></div>
 <?php endif; ?>
@@ -120,7 +122,7 @@ function kepala_mhs(array $m, bool $tautan = true): string {
 
       <h2>Naskah menunggu</h2>
 <?php if (!$antre): ?>
-      <p class="pn-kosong">Semua naskah sudah diperiksa.</p>
+      <p class="pn-kosong">Tidak ada naskah yang menunggu. Kiriman mahasiswa muncul di sini, lengkap dengan tombol buka naskah, pilihan status, dan kolom keterangan.</p>
 <?php endif; foreach ($antre as $r): $m = $mhs[(int) $r['mhs']]; $lama = hari_sejak($r['dikirim']); ?>
       <div class="pn-tabel" style="display:flex;justify-content:space-between;align-items:end;gap:12px;margin:16px 0 7px"><div><?= kepala_mhs($m) ?></div><span class="pn-st <?= $lama >= 7 ? 'besar' : 'tunggu' ?>"><?= $lama ? 'menunggu ' . $lama . ' hari' : 'masuk hari ini' ?></span></div>
       <?= kartu_ronde($r, $m, 'periksa', $csrf) ?>

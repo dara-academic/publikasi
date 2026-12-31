@@ -157,8 +157,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pesan('Pendaftaran tidak ditemukan.');
         } elseif (nama_pengguna_ada($calon['nim'])) {
             pesan('Akun dengan NIM ' . $calon['nim'] . ' sudah ada. Tolak pendaftaran ini atau hapus akun lama di menu Akun.');
+        } elseif ($tujuan === 'baru' && nim_dipakai($calon['nim'], 0)) {
+            pesan('NIM ' . $calon['nim'] . ' sudah tercatat. Pilih nama mahasiswanya di kolom Tautkan ke, lalu setujui lagi.');
+        } elseif ($tujuan !== 'baru' && (!($t = ambil_mhs((int) $tujuan)) || $t['akun'] !== '' || $t['jenjang'] !== $calon['jenjang'])) {
+            pesan('Data mahasiswa yang dipilih sudah punya akun, beda jenjang, atau sudah dihapus. Pilih lagi.');
+        } elseif (!ambil_daftar_akun($id)) {
+            pesan('Pendaftaran ini sudah diproses.');
         } else {
-            ambil_daftar_akun($id);
             tambah_pengguna(['email' => $calon['nim'], 'nama' => $calon['nama'], 'peran' => 'mahasiswa',
                 'sandi' => $calon['sandi'], 'wajib_ganti' => false, 'dibuat' => $HARI]);
             if ($tujuan === 'baru') {
@@ -172,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ubah_mhs((int) $tujuan, [
                         'akun' => $calon['nim'],
                         'nim' => $m['nim'] !== '' ? $m['nim'] : $calon['nim'],
-                        'kontak' => $m['kontak'] !== '' ? $m['kontak'] : $calon['kontak'],
+                        'kontak' => $calon['kontak'] !== '' ? $calon['kontak'] : $m['kontak'],
                         'judul' => $m['judul'] !== '' ? $m['judul'] : $calon['judul'],
                         'angkatan' => $m['angkatan'] !== '' ? $m['angkatan'] : $calon['angkatan'],
                         'prodi' => ($m['prodi'] ?? '') !== '' ? $m['prodi'] : ($calon['prodi'] ?? ''),
@@ -409,7 +414,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
         </optgroup>
 <?php endforeach; ?>
       </select>
-      <input aria-label="Tanggal" class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>">
+      <input aria-label="Tanggal" class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>" max="<?= $HARI ?>">
       <input aria-label="Catatan" class="masuk-input" name="catatan" maxlength="300" placeholder="Catatan (opsional)">
       <button class="akun-tombol setuju" type="submit">Terapkan ke yang dicentang</button>
     </form>
@@ -429,7 +434,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
             <form method="post" class="bim-status-form">
               <input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="status"><input type="hidden" name="id" value="<?= $mid ?>">
               <select class="masuk-input" name="status" aria-label="Status <?= e($m['nama']) ?>"><?= opsi_status($m['jenjang'], $m['status']) ?></select>
-              <input class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>" aria-label="Tanggal">
+              <input class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>" max="<?= $HARI ?>" aria-label="Tanggal">
               <input class="masuk-input" name="catatan" maxlength="300" placeholder="Catatan" aria-label="Catatan">
               <button class="akun-tombol setuju" type="submit">Simpan</button>
             </form>

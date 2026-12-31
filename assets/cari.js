@@ -638,7 +638,7 @@
         }
         var t = el('button', 'sem-tab'); t.type = 'button';
         t.setAttribute('role', 'tab'); t.setAttribute('data-sem', s);
-        t.textContent = labelSem(s);
+        t.textContent = labelSem(s) + ' (' + panels[s].querySelectorAll('.tl-butir').length + ')';
         bar.appendChild(t);
       });
 
@@ -654,7 +654,7 @@
           var tb = bar.querySelector('.sem-tab[data-sem="' + x + '"]');
           if (tb) { tb.classList.toggle('aktif', on); tb.setAttribute('aria-selected', on ? 'true' : 'false'); }
         });
-        setStat(s, panels[s]);
+        setStat(semua.join(' & '), wrap);   /* jumlah semua semester, sama dengan yang tertulis di daftar */
       }
       bar.addEventListener('click', function (e) {
         var t = e.target.closest('.sem-tab');
@@ -1233,4 +1233,36 @@
     dibuka = [];
     if (tema === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
   });
+})();
+
+/* ------------------------------------------------------------------
+   Jumlah materi di daftar mata kuliah (beranda dan Semua materi kuliah).
+
+   Angka di HTML hanya menghitung materi bawaan. Materi yang diunggah
+   lewat panel ditambahkan di sini, supaya angkanya sama dengan halaman
+   mata kuliahnya.
+   ------------------------------------------------------------------ */
+(function () {
+  var kartu = [].slice.call(document.querySelectorAll('.mb-kartu, .tm-mk a, .mk-ubin'));
+  if (!kartu.length) return;
+  var dalam = /\/mata-kuliah\//.test(location.pathname), statis = {};
+  kartu.forEach(function (a) { var m = (a.getAttribute('href') || '').match(/([a-z0-9\-]+)\.html$/); if (m) statis[m[1]] = 1; });
+  fetch((dalam ? '../' : '') + 'materi-ringkas.php', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    var kuliah = (d && d.kuliah) || {};
+    function jumlah(slug) { var k = kuliah[slug] || {}; return Object.keys(k).reduce(function (n, s) { return n + (k[s] || 0); }, 0); }
+    kartu.forEach(function (a) {
+      var m = (a.getAttribute('href') || '').match(/([a-z0-9\-]+)\.html$/), n = m ? jumlah(m[1]) : 0;
+      if (!n) return;
+      var t = a.querySelector('.mb-jml, .mk-status, small');
+      if (t) t.textContent = (parseInt(t.textContent, 10) + n) + ' materi siap unduh';
+      var k = a.querySelector('.mk-kode, .mb-meta');
+      if (k) k.textContent = k.textContent.replace(/Semester (\d+)/, function (_, s) {
+        var semua = [s]; Object.keys(kuliah[m[1]]).forEach(function (x) { if (semua.indexOf(x) < 0) semua.push(x); });
+        return 'Semester ' + semua.sort().join(' & ');
+      });
+    });
+    var jm = document.querySelector('[data-jml-materi]'), jk = document.querySelector('[data-jml-mk]');
+    if (jm) jm.textContent = parseInt(jm.textContent, 10) + Object.keys(kuliah).reduce(function (n, s) { return n + jumlah(s); }, 0);
+    if (jk) jk.textContent = parseInt(jk.textContent, 10) + (d.tambahan || []).filter(function (t) { return t && t.jml > 0 && !statis[t.slug]; }).length;
+  }).catch(function () {});
 })();

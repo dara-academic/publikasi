@@ -49,7 +49,7 @@ function menu_admin(): array {
     return [
         '' => [['admin', '/admin.php', 'beranda', 'Ringkasan', 0]],
         'Bimbingan' => [
-            ['antrean', '/admin-antrean.php', 'antrean', 'Antrean naskah', $h['naskah']],
+            ['antrean', '/admin-antrean.php', 'antrean', 'Periksa naskah', $h['naskah']],
             ['bimbingan', '/admin-bimbingan.php', 'orang', 'Mahasiswa', $h['pendaftar']],
         ],
         'Konten situs' => [

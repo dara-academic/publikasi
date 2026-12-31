@@ -120,7 +120,7 @@ function nama_bulan(string $ym): string {
         <tr><td><?= ee(nama_bulan($b)) ?></td><td class="kanan"><b><?= angka_id($x['kunjungan']) ?></b></td><td class="kanan"><?= angka_id($x['orang']) ?></td><td class="kanan"><?= angka_id((int) round($x['kunjungan'] / $x['hari'])) ?></td></tr>
         <?php endforeach; ?>
       </tbody></table>
-      <p class="stat-catatan">Pengunjung dihitung per hari, jadi orang yang datang pada dua hari berbeda terhitung dua kali. Mesin pencari tidak ikut dihitung.</p>
+      <p class="stat-catatan">Pengunjung dihitung per hari, jadi pengunjung yang datang pada dua hari berbeda terhitung dua kali. Mesin pencari tidak ikut dihitung.</p>
     </section>
   <?php endif; ?>
 

@@ -185,7 +185,7 @@ function putuskan_ronde(int $id, string $keputusan, string $ringkas, string $pem
             if ((int) ronde_mhs((int) $r['mhs'], $dok['ronde'])[0]['id'] !== $id) return ['galat' => 'Mahasiswa sudah mengirim ronde berikutnya.'];
             $sama = $r['status'] === $lihat || ($lihat === 'menunggu' && $r['status'] === 'diperiksa');
             if (!$sama) return ['galat' => 'Status ronde ini sudah berubah. Periksa lagi sebelum menyimpan.'];
-            if ($r['status'] === 'acc') return ['galat' => 'ACC sudah mengubah tahap. Perbaiki lewat Manajemen bimbingan.'];
+            if ($r['status'] === 'acc') return ['galat' => 'ACC sudah mengubah tahap. Perbaiki lewat menu Mahasiswa.'];
             if (!isset(pilihan_keputusan($m)[$keputusan])) return ['galat' => 'Pilih keputusannya dulu.'];
             $kini = date('Y-m-d H:i');
             $tahap = $keputusan === 'acc' ? tahap_berikut($m) : '';

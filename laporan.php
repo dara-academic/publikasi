@@ -110,7 +110,7 @@ function tabel($judul, $data, $batas = 25) {
 <?= tabel('Kunjungan per hari', array_reverse($harian, true), 30) ?>
 
 <p class="ket">Pengunjung harian dihitung dari sidik yang garamnya berganti tiap
-hari, jadi orang yang sama pada dua hari berbeda terhitung dua kali. Itu
+hari, jadi pengunjung yang sama pada dua hari berbeda terhitung dua kali. Itu
 disengaja: tanpa penanda yang bertahan lintas hari, tidak ada jejak yang bisa
 dirangkai menjadi riwayat seseorang.</p>
 </body>

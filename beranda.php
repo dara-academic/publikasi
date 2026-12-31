@@ -1,6 +1,6 @@
 <?php
 /* ------------------------------------------------------------------
-   Data hidup untuk beranda: jumlah materi terbuka, total unduhan, dan
+   Data hidup untuk beranda: jumlah mahasiswa bimbingan, total unduhan, dan
    materi yang paling banyak diunduh.
 
    Statistik unduhan berupa penghitung kumulatif per berkas, tanpa
@@ -61,7 +61,6 @@ $bim = muat_mhs();
 $bim_lulus = count(array_filter($bim, 'sudah_lulus'));
 echo json_encode([
     'bimbingan' => ['aktif' => count($bim) - $bim_lulus, 'lulus' => $bim_lulus],
-    'materi'  => count($peta) + count($unggah),
     'unduhan' => $total,
     'kegiatan' => $kegiatan,
     'populer' => array_slice(array_values(array_filter($per, fn($x) => $x['n'] >= 2)), 0, 5),

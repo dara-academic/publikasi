@@ -20,6 +20,7 @@ function badge_kelas(string $indeks): string {
 $paper = array_reverse(muat_paper());
 $stat  = baca_statistik();
 $jml   = count($paper);
+if ($jml === 0) { header('Location: bedah-publikasi.html', true, 302); exit; }   /* daftar lengkapnya di sana */
 $masuk = pengguna_sekarang();
 ?>
 <!DOCTYPE html>

@@ -271,7 +271,7 @@ function ubah_status(array $ids, string $status, string $tgl, string $catatan, s
     return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _ubah_status($ids, $status, $tgl, $catatan, $jenjang));
 }
 function _ubah_status(array $ids, string $status, string $tgl, string $catatan, string $jenjang = ''): int {
-    $tgl = tanggal_sah($tgl) ?: date('Y-m-d');
+    $tgl = min(tanggal_sah($tgl) ?: date('Y-m-d'), date('Y-m-d'));   /* status tidak dicatat untuk hari yang belum tiba */
     $catatan = _teks_bersih($catatan, 300);
     $ids = array_map('intval', $ids);
     $dok = _mhs_dok(); $n = 0;
