@@ -1,7 +1,7 @@
 /* Tanya situs: asisten pencarian tanpa AI.
    Pertanyaan pengunjung dicocokkan dengan daftar pertanyaan umum (tanya.json)
    dan indeks isi situs (cari.json), lalu dijawab singkat dengan tautan ke
-   halaman yang paling relevan. Pencocokan berjalan di peramban. Teks
+   halaman yang paling relevan. Pencocokan berjalan di browser. Teks
    pertanyaan yang diketik (bukan tombol saran) dicatat tanpa identitas lewat
    tanya-catat.php, bersama tanda terjawab atau tidak, supaya Dara tahu isi
    apa yang paling dicari dan belum tersedia. */
@@ -192,7 +192,7 @@
     var sebut = qt.length && ISTILAH.filter(function (s) { return qt.every(function (w) { return s.d.indexOf(' ' + w) > -1; }); })[0];
     if (sebut) { hasilTerakhir = 'halaman'; return '<p>Dibahas di Glosarium, pada istilah berikut:</p>' + kartuIstilah(sebut.x); }
     return '<p>Saya belum menemukan halaman yang cocok. Coba kata kunci lain, misalnya nama mata kuliah, "bimbingan skripsi", atau "memilih jurnal". ' +
-      'Untuk pertanyaan pribadi, hubungi Dr. Dara lewat surel <a href="mailto:dara@unj.ac.id">dara@unj.ac.id</a>.</p>';
+      'Untuk pertanyaan pribadi, hubungi Dr. Dara lewat email <a href="mailto:dara@unj.ac.id">dara@unj.ac.id</a>.</p>';
   }
   function kartu(arr) {
     return '<div class="tanya-kartu">' + arr.map(function (h) {

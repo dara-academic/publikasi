@@ -173,7 +173,7 @@ function nama_bulan(string $ym): string {
     <div class="admin-kolom2">
       <section class="admin-kartu">
         <h2>Datang dari mana</h2>
-        <?php if (!$rujukan): ?><p class="admin-kosong">Belum ada perujuk luar. Pengunjung datang langsung atau dari tautan yang tak mengirim perujuk.</p><?php else: ?>
+        <?php if (!$rujukan): ?><p class="admin-kosong">Belum ada situs asal. Pengunjung datang langsung atau dari tautan yang tidak mengirim alamat asalnya.</p><?php else: ?>
         <table class="stat-tabel">
           <tbody>
             <?php $i = 0; foreach ($rujukan as $host => $n): if (++$i > 10) break; ?>

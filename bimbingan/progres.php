@@ -5,7 +5,7 @@
    kelulusan per kelompok angkatan, dan daftar mahasiswa.
 
    Yang tampil publik hanya nama, judul penelitian, jenjang, kelompok, dan
-   status (ketetapan Dr. Dara). NIM, surel, dan catatan tidak pernah dikirim
+   status (ketetapan Dr. Dara). NIM, email, dan catatan tidak pernah dikirim
    ke halaman ini. Status mengikuti urutan per jenjang di bimbingan-inti.php:
    S1 lima tahap, S2 lima tahap, S3 sembilan tahap. Pendaftar yang belum
    disetujui hanya ditampilkan jumlahnya, tanpa nama.
@@ -36,7 +36,7 @@ foreach ($mhs as $m) {
 
 usort($mhs, fn($a, $b) => [$a['jenjang'], $a['kelompok'], $a['nama']] <=> [$b['jenjang'], $b['kelompok'], $b['nama']]);
 
-/* Data publik untuk dashboard: tanpa NIM, surel, akun, dan catatan. */
+/* Data publik untuk dashboard: tanpa NIM, email, akun, dan catatan. */
 $data = ['tahap' => [], 'jenjang' => [], 'mhs' => []];
 foreach (JENJANG as $j => $t) { $data['tahap'][$j] = array_values(status_jenjang($j)); $data['jenjang'][$j] = $j . ' · ' . $t; }
 foreach ($mhs as $m) {

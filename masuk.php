@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             catat_gagal($ip);
             $galat = 'Kode setup tidak cocok.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $galat = 'Alamat surel tidak sah.';
+            $galat = 'Alamat email tidak sah.';
         } elseif (strlen($sandi) < 10) {
             $galat = 'Kata sandi minimal 10 karakter.';
         } elseif ($nama === '') {
@@ -133,7 +133,7 @@ $csrf = htmlspecialchars(token_csrf(), ENT_QUOTES);
       <input class="masuk-input" id="nama" name="nama" type="text"
              autocomplete="name" required>
       <?php endif; ?>
-      <label class="masuk-label" for="email"><?= $mode_setup ? 'Alamat surel' : 'NIM, surel, atau nama pengguna' ?></label>
+      <label class="masuk-label" for="email"><?= $mode_setup ? 'Alamat email' : 'NIM, email, atau nama pengguna' ?></label>
       <input class="masuk-input" id="email" name="email" type="text"
              autocomplete="username" required autofocus>
       <label class="masuk-label" for="sandi">Kata sandi</label>

@@ -1,7 +1,7 @@
 <?php
 /* ------------------------------------------------------------------
-   Notifikasi surel: pengaturan kotak pengirim, alamat dosen, dan catatan
-   kirim. Hanya admin. Kata sandi kotak surel tidak pernah ditampilkan
+   Notifikasi email: pengaturan kotak pengirim, alamat dosen, dan catatan
+   kirim. Hanya admin. Kata sandi kotak email tidak pernah ditampilkan
    kembali; kolomnya dibiarkan kosong bila tidak ingin menggantinya.
    ------------------------------------------------------------------ */
 require __DIR__ . '/panel-rangka.php';
@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $k = konfig_surel(); $baik = true;
     if (!csrf_sah()) { $baik = false; $pesan = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.'; }
     elseif (($_POST['aksi'] ?? '') === 'uji') {
-        $galat = surel_aktif() ? kirim_surel($k['tujuan'], 'Uji notifikasi portal bimbingan', 'Notifikasi surel portal bimbingan sudah berfungsi.', 'uji') : 'notifikasi belum aktif';
+        $galat = surel_aktif() ? kirim_surel($k['tujuan'], 'Uji notifikasi portal bimbingan', 'Notifikasi email portal bimbingan sudah berfungsi.', 'uji') : 'notifikasi belum aktif';
         $baik = $galat === '';
         $pesan = $baik ? 'Surel uji terkirim ke ' . $k['tujuan'] . '. Periksa juga folder spam.' : 'Surel uji gagal: ' . $galat . '.';
     } else {
@@ -26,11 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!filter_var($baru['tujuan'], FILTER_VALIDATE_EMAIL)) $pesan = 'Alamat dosen tidak sah.';
         elseif ($baru['google'] !== '' && !filter_var($baru['google'], FILTER_VALIDATE_EMAIL)) $pesan = 'Akun Google dosen tidak sah.';
         elseif (!in_array($baru['port'], [465, 587], true)) $pesan = 'Port hanya 465 atau 587.';
-        elseif ($baru['host'] !== '' && !preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $baru['host'])) $pesan = 'Alamat server surel tidak sah.';
+        elseif ($baru['host'] !== '' && !preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $baru['host'])) $pesan = 'Alamat server email tidak sah.';
         elseif ($baru['aktif'] && !filter_var($baru['pengguna'], FILTER_VALIDATE_EMAIL)) $pesan = 'Isi alamat kotak pengirim.';
         elseif ($baru['aktif'] && ($baru['host'] === '' || $baru['sandi'] === '')) $pesan = 'Isi server dan kata sandi kotak pengirim sebelum mengaktifkan.';
         $baik = $pesan === '' && simpan_konfig_surel($baru);
-        if ($pesan === '') $pesan = $baik ? 'Pengaturan disimpan.' . ($baru['aktif'] ? ' Kirim surel uji untuk memastikan.' : '') : 'Pengaturan gagal disimpan.';
+        if ($pesan === '') $pesan = $baik ? 'Pengaturan disimpan.' . ($baru['aktif'] ? ' Kirim email uji untuk memastikan.' : '') : 'Pengaturan gagal disimpan.';
     }
     $_SESSION['pesan_surel'] = [$baik, $pesan];
     header('Location: /admin-surel.php'); exit;
@@ -47,7 +47,7 @@ $log = array_reverse(array_slice(muat_log_surel(), -30));
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Notifikasi surel, Portal Dr. Despinur Dara</title>
+<title>Notifikasi email, Portal Dr. Despinur Dara</title>
 <link rel="icon" href="/assets/favicon.svg?v=tb2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=tb2">
 <link rel="manifest" href="/site.webmanifest">
@@ -60,29 +60,29 @@ $log = array_reverse(array_slice(muat_log_surel(), -30));
 <?php if ($pesan !== ''): ?>
       <p class="pn-pesan<?= $baik ? '' : ' galat' ?>" role="status"><?= e($pesan) ?></p>
 <?php endif; ?>
-      <p class="pn-lead">Surel dikirim ke dosen saat ada pendaftar atau naskah masuk, dan ke mahasiswa saat akun disetujui atau naskah selesai diperiksa. Status sekarang: <b><?= surel_aktif() ? 'aktif' : 'belum aktif' ?></b>.</p>
+      <p class="pn-lead">Email dikirim ke dosen saat ada pendaftar atau naskah masuk, dan ke mahasiswa saat akun disetujui atau naskah selesai diperiksa. Status sekarang: <b><?= surel_aktif() ? 'aktif' : 'belum aktif' ?></b>.</p>
       <form method="post" class="pn-kartu pn-form"><?= $csrf ?><input type="hidden" name="aksi" value="simpan">
         <h2 style="margin:0">Penerima</h2>
         <div class="pn-baris">
-          <label>Alamat surel dosen<input class="masuk-input" type="email" name="tujuan" required value="<?= e($k['tujuan']) ?>"><small>Pemberitahuan masuk ke sini, jadi muncul di HP lewat aplikasi surel.</small></label>
+          <label>Alamat email dosen<input class="masuk-input" type="email" name="tujuan" required value="<?= e($k['tujuan']) ?>"><small>Pemberitahuan masuk ke sini, jadi muncul di HP lewat aplikasi email.</small></label>
           <label>Akun Google dosen (boleh kosong)<input class="masuk-input" type="email" name="google" value="<?= e($k['google']) ?>"><small>Ditampilkan ke mahasiswa sebagai akun yang diberi akses naskah.</small></label>
         </div>
         <h2 style="margin:6px 0 0">Kotak pengirim</h2>
         <div class="pn-baris">
-          <label>Alamat kotak surel<input class="masuk-input" type="email" name="pengguna" autocomplete="off" placeholder="notifikasi@despinurdara.id" value="<?= e($k['pengguna']) ?>"></label>
+          <label>Alamat kotak email<input class="masuk-input" type="email" name="pengguna" autocomplete="off" placeholder="notifikasi@despinurdara.id" value="<?= e($k['pengguna']) ?>"></label>
           <label>Kata sandi<input class="masuk-input" type="password" name="sandi" autocomplete="new-password" placeholder="<?= ($k['sandi'] ?? '') !== '' ? 'Tersimpan, kosongkan bila tidak diganti' : '' ?>"></label>
           <label>Server SMTP<input class="masuk-input" name="host" value="<?= e($k['host']) ?>"></label>
           <label>Port<select class="masuk-input" name="port"><option<?= (int) $k['port'] === 465 ? ' selected' : '' ?>>465</option><option<?= (int) $k['port'] === 587 ? ' selected' : '' ?>>587</option></select></label>
         </div>
-        <label class="pd-setuju"><input type="checkbox" name="aktif" value="1"<?= $k['aktif'] ? ' checked' : '' ?>><span>Aktifkan pengiriman surel</span></label>
+        <label class="pd-setuju"><input type="checkbox" name="aktif" value="1"<?= $k['aktif'] ? ' checked' : '' ?>><span>Aktifkan pengiriman email</span></label>
         <div class="pn-aksi"><button class="pn-btn">Simpan pengaturan</button></div>
       </form>
 <?php if (surel_aktif()): ?>
-      <form method="post" class="pn-aksi"><?= $csrf ?><input type="hidden" name="aksi" value="uji"><button class="pn-btn garis">Kirim surel uji ke <?= e($k['tujuan']) ?></button></form>
+      <form method="post" class="pn-aksi"><?= $csrf ?><input type="hidden" name="aksi" value="uji"><button class="pn-btn garis">Kirim email uji ke <?= e($k['tujuan']) ?></button></form>
 <?php endif; ?>
       <h2>Catatan kirim</h2>
 <?php if (!$log): ?>
-      <p class="pn-kosong">Belum ada surel yang dikirim.</p>
+      <p class="pn-kosong">Belum ada email yang dikirim.</p>
 <?php else: ?>
       <div class="pn-kartu pn-gulir"><table class="pn-tabel"><thead><tr><th>Waktu</th><th>Tujuan</th><th>Perihal</th><th>Hasil</th></tr></thead><tbody>
 <?php foreach ($log as $x): ?>

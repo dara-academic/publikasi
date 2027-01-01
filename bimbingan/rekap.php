@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $surel = strtolower(trim((string) ($_POST['kontak'] ?? '')));
         if ($prodi === '') $galat = 'Jurusan wajib diisi.';
         elseif ($hp === '') $galat = 'Nomor HP ditulis dengan awalan 08, 10 sampai 13 angka.';
-        elseif (!filter_var($surel, FILTER_VALIDATE_EMAIL)) $galat = 'Alamat surel tidak sah.';
+        elseif (!filter_var($surel, FILTER_VALIDATE_EMAIL)) $galat = 'Alamat email tidak sah.';
         else { ubah_mhs((int) $m['id'], ['hp' => $hp, 'prodi' => $prodi, 'kontak' => $surel]); $pesan = 'Data kontak disimpan.'; }
     }
     $_SESSION['pesan_ronde'] = $galat !== '' ? ['galat', $galat] : ['baik', $pesan];
@@ -130,7 +130,7 @@ $csrf = '<input type="hidden" name="csrf" value="' . e(token_csrf()) . '">';
           <div class="pn-baris">
             <label>Jurusan<input class="masuk-input" name="prodi" maxlength="80" required value="<?= e($m['prodi'] ?? '') ?>"></label>
             <label>No HP (WhatsApp)<input class="masuk-input" name="hp" type="tel" inputmode="tel" maxlength="20" required placeholder="08xxxxxxxxxx" value="<?= e($m['hp'] ?? '') ?>"></label>
-            <label>Surel<input class="masuk-input" name="kontak" type="email" maxlength="120" required value="<?= e($m['kontak']) ?>"></label>
+            <label>Email<input class="masuk-input" name="kontak" type="email" maxlength="120" required value="<?= e($m['kontak']) ?>"></label>
           </div>
           <div class="pn-aksi"><button class="pn-btn">Simpan data</button></div>
         </form>

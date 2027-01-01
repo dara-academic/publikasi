@@ -43,7 +43,7 @@ $isi = [['Materi kuliah', count(muat_materi()), '/admin-materi.php'], ['Paper', 
 </head>
 <?php rangka_buka('Ringkasan', 'admin', $pengguna); ?>
 <?php if (!surel_aktif()): ?>
-      <div class="pn-pesan"><span>Notifikasi surel belum aktif. Naskah dan pendaftar baru hanya terlihat di panel ini.</span><a class="pn-btn kecil" href="admin-surel.php">Atur notifikasi</a></div>
+      <div class="pn-pesan"><span>Notifikasi email belum aktif. Naskah dan pendaftar baru hanya terlihat di panel ini.</span><a class="pn-btn kecil" href="admin-surel.php">Atur notifikasi</a></div>
 <?php endif; ?>
       <div class="pn-angka">
         <div><b><?= angka_id(jumlah_kunjungan()) ?></b><span>kunjungan halaman<?= $awal !== '' ? ' sejak ' . e(tanggal_singkat($awal)) : '' ?></span></div>

@@ -275,8 +275,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     <section class="bim-migrasi">
       <h2>Pindahkan data lama</h2>
       <p>Rekap lama memakai empat tahap (belum, judul, sempro, lulus). Berikut pemetaannya ke
-        status baru. Periksa dulu, lalu tekan <b>Terapkan</b>. Status tiap orang tetap bisa
-        diubah sesudahnya. Rekap lama tidak dihapus, ia tinggal sebagai arsip.</p>
+        status baru. Periksa dulu, lalu tekan <b>Terapkan</b>. Status tiap mahasiswa tetap bisa diubah sesudahnya. Rekap lama tetap disimpan sebagai arsip.</p>
       <p class="bim-aturan"><b>Aturan:</b> belum dan judul &rarr; Pengajuan Topik &middot;
         sempro &rarr; Lulus Proposal &middot; lulus &rarr; status akhir jenjangnya &middot;
         jenjang dibaca dari nama kelompok (Tesis = S2, Disertasi = S3, selain itu S1).</p>
@@ -319,7 +318,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
           </td>
           <td class="akun-aksi">
             <form method="post" id="<?= $fid ?>"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="setujui_akun"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="akun-tombol setuju">Setujui</button></form>
-            <form method="post" onsubmit="var a=prompt('Alasan penolakan, dikirim ke surel pendaftar:');if(!a||!a.trim())return false;this.alasan.value=a"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="alasan"><input type="hidden" name="aksi" value="tolak_akun"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="akun-tombol bahaya">Tolak</button></form>
+            <form method="post" onsubmit="var a=prompt('Alasan penolakan, dikirim ke email pendaftar:');if(!a||!a.trim())return false;this.alasan.value=a"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="alasan"><input type="hidden" name="aksi" value="tolak_akun"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="akun-tombol bahaya">Tolak</button></form>
           </td>
         </tr>
 <?php endforeach; ?>
@@ -363,7 +362,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
             <select class="masuk-input" name="status" data-status-untuk></select></label>
         </div>
         <label class="masuk-label">Judul penelitian<input class="masuk-input" name="judul" maxlength="300"></label>
-        <label class="masuk-label">Surel<input class="masuk-input" name="kontak" type="email" maxlength="120"></label>
+        <label class="masuk-label">Email<input class="masuk-input" name="kontak" type="email" maxlength="120"></label>
         <button class="masuk-tombol bim-tombol" type="submit">Tambah mahasiswa</button>
       </form>
       <form method="post" class="bim-form">
@@ -469,7 +468,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
                 </div>
                 <label class="masuk-label">Judul penelitian<input class="masuk-input" name="judul" value="<?= e($m['judul']) ?>" maxlength="300"></label>
                 <div class="bim-baris">
-                  <label class="masuk-label">Surel<input class="masuk-input" name="kontak" type="email" value="<?= e($m['kontak']) ?>" maxlength="120"></label>
+                  <label class="masuk-label">Email<input class="masuk-input" name="kontak" type="email" value="<?= e($m['kontak']) ?>" maxlength="120"></label>
                   <label class="masuk-label">No HP<input class="masuk-input" name="hp" type="tel" value="<?= e($m['hp'] ?? '') ?>" maxlength="20"></label>
                 </div>
                 <div class="bim-baris">

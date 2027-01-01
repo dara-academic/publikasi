@@ -3,7 +3,7 @@
    Cadangan data. Hanya admin.
 
    Seluruh isi dinamis situs ini hidup di dua folder yang sengaja berada
-   di luar Git: data (manifes materi, paper, buku, mata kuliah, komentar,
+   di luar Git: data (daftar materi, paper, buku, mata kuliah, komentar,
    akun, statistik, log kunjungan) dan unggahan (berkas PDF dan sampul).
    Kalau hosting bermasalah atau ada yang terhapus, keduanya tidak bisa
    dipulihkan dari mana pun. Halaman ini membungkusnya jadi satu berkas
@@ -39,7 +39,7 @@ function berkas_folder(string $dir, string $awalan): array {
         if (!$berkas->isFile()) continue;
         $nyata = $berkas->getRealPath();
         if (strncmp($berkas->getFilename(), 'sess_', 5) === 0) continue;   /* sesi login yang sedang aktif */
-        if (in_array($berkas->getFilename(), ['surel.json', 'surel.json.kunci'], true)) continue;   /* memuat sandi kotak surel */
+        if (in_array($berkas->getFilename(), ['surel.json', 'surel.json.kunci'], true)) continue;   /* memuat sandi kotak email */
         $rel = $awalan . '/' . str_replace('\\', '/', substr($nyata, strlen(realpath($dir)) + 1));
         $keluar[] = ['nyata' => $nyata, 'rel' => $rel, 'ukuran' => $berkas->getSize()];
     }
@@ -136,7 +136,7 @@ $csrf = ee(token_csrf());
 
   <section class="admin-kartu">
     <h2>Cadangan data</h2>
-    <p class="admin-sub">Isi folder <b>data</b>: manifes materi, paper, buku, mata kuliah, komentar,
+    <p class="admin-sub">Isi folder <b>data</b>: daftar materi, paper, buku, mata kuliah, komentar,
     akun, statistik, dan log kunjungan. Kecil, dan ini yang paling tidak tergantikan.
     Unduh ini rutin, misalnya tiap pekan.</p>
     <form method="post" action="admin-cadangan.php">

@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (hp_rapi($isi['hp']) === '') {
         $galat = 'Nomor HP ditulis dengan awalan 08, 10 sampai 13 angka.';
     } elseif (strlen($isi['kontak']) > 120 || !filter_var($isi['kontak'], FILTER_VALIDATE_EMAIL)) {
-        $galat = 'Alamat surel tidak sah.';
+        $galat = 'Alamat email tidak sah.';
     } elseif (strlen($sandi) < 10) {
         $galat = 'Kata sandi minimal 10 karakter.';
     } elseif ($sandi !== $sandi2) {
@@ -143,7 +143,7 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
       <label class="masuk-label" for="hp">No HP (WhatsApp)</label>
       <input class="masuk-input" id="hp" name="hp" type="tel" value="<?= e($isi['hp']) ?>"
              inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" required>
-      <label class="masuk-label" for="kontak">Surel aktif</label>
+      <label class="masuk-label" for="kontak">Email aktif</label>
       <input class="masuk-input" id="kontak" name="kontak" type="email" value="<?= e($isi['kontak']) ?>"
              autocomplete="email" required>
       <label class="masuk-label" for="sandi">Kata sandi, minimal 10 karakter</label>
@@ -156,7 +156,7 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
         <span>Saya setuju nama, judul penelitian, dan status bimbingan saya ditampilkan di papan monitoring.</span></label>
       <button class="masuk-tombol" type="submit">Kirim pendaftaran</button>
     </form>
-    <p class="masuk-kaki">NIM, nomor HP, dan surel hanya dipakai untuk keperluan bimbingan dan tidak ditampilkan ke publik.</p>
+    <p class="masuk-kaki">NIM, nomor HP, dan email hanya dipakai untuk keperluan bimbingan dan tidak ditampilkan ke publik.</p>
 <?php endif; ?>
   </section>
   <p class="masuk-pulang"><a href="progres.php">&larr; Kembali ke papan monitoring</a></p>

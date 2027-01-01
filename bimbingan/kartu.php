@@ -5,7 +5,7 @@
    Isinya diambil dari riwayat ronde yang sudah diputus dosen, jadi tidak
    ada yang diketik ulang. Mahasiswa hanya bisa membuka kartunya sendiri;
    dosen (admin) membuka kartu siapa pun lewat ?m=<id>. Tautan naskah,
-   nomor HP, dan surel sengaja tidak ikut tercetak.
+   nomor HP, dan email sengaja tidak ikut tercetak.
    Kartu ini rekap dari portal, bukan pengganti buku bimbingan kampus.
    ------------------------------------------------------------------ */
 require __DIR__ . '/../bimbingan-ronde.php';

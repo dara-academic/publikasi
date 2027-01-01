@@ -235,14 +235,14 @@ if ($kini) {
       <div class="kaki-kontak kaki-kolom">
         <h2 class="kaki-judul">Bantuan</h2>
         <ul>
-          <li><a href="mailto:dara@unj.ac.id"><svg class="kaki-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6 9-6"/></svg>Hubungi lewat surel</a></li>
+          <li><a href="mailto:dara@unj.ac.id"><svg class="kaki-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6 9-6"/></svg>Hubungi lewat email</a></li>
           <li><a href="tersimpan.html"><svg class="kaki-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-3.8L5.5 20.5v-16a1 1 0 0 1 1-1z"/></svg>Materi tersimpan</a></li>
           <li><a href="kolaborasi.html"><svg class="kaki-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8.5" r="3"/><circle cx="16.5" cy="8.5" r="3"/><path d="M2.5 19.5c.6-3 2.8-4.7 5.5-4.7 1.6 0 3 .6 4 1.7 1-1.1 2.4-1.7 4-1.7 2.7 0 4.9 1.7 5.5 4.7"/></svg>Ajak kolaborasi riset</a></li>
           <li><a href="masuk.php"><svg class="kaki-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.5v2.5"/></svg>Masuk area bimbingan</a></li>
         </ul>
       </div>
     </div>
-    <p class="kaki-bawah">&copy; 2026 Dr. Despinur Dara &middot; Materi ajar boleh dipakai ulang dengan mencantumkan sumber &middot; Tanpa iklan</p>
+    <p class="kaki-bawah">&copy; 2027 Dr. Despinur Dara &middot; Materi ajar boleh dipakai ulang dengan mencantumkan sumber &middot; Tanpa iklan</p>
   </div>
 </footer>
 

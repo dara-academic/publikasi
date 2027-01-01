@@ -1564,10 +1564,10 @@ body[data-grup="profil"]          { --modul: #7a4a2a; --modul-tipis: #f6e6da; }
 /* Sasaran sentuh di layar sentuh. Tautan setinggi belasan piksel sulit
    dikenai jempol, jadi diberi ruang tekan tanpa mengubah tampilannya. */
 @media (max-width: 620px) {
-  .ak-utama a:not(.btn):not(.mk-ubin):not(.tl-sampul):not(.ak-pintu):not(.hook-item) {
+  :where(.ak-utama a:not(.btn):not(.mk-ubin):not(.tl-sampul):not(.ak-pintu):not(.hook-item)) {
     padding-block: 3px;
   }
-  .tp-daftar a, .ak-mkl a,   .ak-utama a:not([class]), .prose a, .card a:not(.card) {
+  :where(.tp-daftar a, .ak-mkl a, .ak-utama a:not([class]), .prose a, .card a:not(.card)) {
     padding-block: 4px;
   }
 }
@@ -6589,3 +6589,19 @@ img.tpk-sampul { height: auto; }
 @media (min-width: 1080px) and (max-width: 1220px) { .ak-bar .ak-logo { width: 36px; height: 36px; margin: -3px 0; } }
 @media (max-width: 1079px) { .ak-bar .ak-logo { width: 34px; height: 34px; margin: 0; } .ak-bar-isi { padding-top: 6px; } }
 @media (min-width: 1080px) { .ak-bar.tergulir .ak-logo { width: 34px; height: 34px; margin: -3px 0; } }
+
+/* ================= PERAPIAN 1 JAN 2027 ================= */
+/* daftar langkah dan kartu selebar judulnya, baris teksnya tetap terbatas */
+body.ak .ak-utama .container > :is(.bim-tahap, .pd-langkah, .pd-aturan, .dp-cek) { max-width: none; }
+.pd-langkah li > *, .pd-aturan li > * { max-width: 82ch; }
+.nf .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.nf ~ .section .card-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+/* empat tautan lanjutan: dua baris berisi dua */
+@media (min-width: 640px) { body.ak .lanjut ul:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1079px) { .ak-bar-isi { padding-bottom: 9px; } }
+@media (max-width: 640px) {
+  body.ak .ak-utama .isi-hal { margin-bottom: 26px; }
+  /* jejak lokasi: cukup halaman induk dan halaman ini */
+  body.ak .ak-utama .remah:has(> a:nth-of-type(2)) > :is(a:nth-of-type(1), .remah-pisah:nth-of-type(1)),
+  body.ak .ak-utama .remah:has(> a:nth-of-type(3)) > :is(a:nth-of-type(2), .remah-pisah:nth-of-type(2)) { display: none; }
+}

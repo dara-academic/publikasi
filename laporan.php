@@ -96,7 +96,7 @@ function tabel($judul, $data, $batas = 25) {
 <body>
 <h1>Laporan kunjungan</h1>
 <p class="ket">despinurdara.id &middot; <?= $hari ?> hari terakhir &middot;
-   dihitung tanpa kuki dan tanpa menyimpan alamat IP</p>
+   dihitung tanpa cookie dan tanpa menyimpan alamat IP</p>
 
 <div class="ringkas">
   <div><b><?= number_format($kunjungan) ?></b><span>halaman dibuka</span></div>
@@ -109,9 +109,6 @@ function tabel($judul, $data, $batas = 25) {
 <?= tabel('Situs perujuk', $rujukan, 15) ?>
 <?= tabel('Kunjungan per hari', array_reverse($harian, true), 30) ?>
 
-<p class="ket">Pengunjung harian dihitung dari sidik yang garamnya berganti tiap
-hari, jadi pengunjung yang sama pada dua hari berbeda terhitung dua kali. Itu
-disengaja: tanpa penanda yang bertahan lintas hari, tidak ada jejak yang bisa
-dirangkai menjadi riwayat seseorang.</p>
+<p class="ket">Pengunjung dihitung dengan kode acak yang berganti setiap hari, jadi pengunjung yang sama pada dua hari berbeda terhitung dua kali. Cara ini disengaja agar riwayat kunjungan seseorang tidak bisa dilacak dari hari ke hari.</p>
 </body>
 </html>

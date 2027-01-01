@@ -4,7 +4,7 @@
 
    Satu kegiatan = judul, tanggal, tempat (opsional), narasi, dan
    sejumlah foto. Alurnya dua langkah: buat kegiatan dulu (teks), lalu
-   unggah fotonya di halaman ubah. Foto dikecilkan di peramban sebelum
+   unggah fotonya di halaman ubah. Foto dikecilkan di browser sebelum
    dikirim dan dikirim satu per satu, supaya batas unggah hosting
    (maks. 5 berkas per kiriman) tidak jadi kendala; tanpa JavaScript,
    formulir biasa tetap bekerja untuk 5 foto sekali kirim.

@@ -218,7 +218,7 @@ function hapus_ronde_mhs(int $mhs): void {
 
 /* ---------------- kabar ---------------- */
 
-/* Isi surel sengaja hanya kabar dan alamat portal. Ringkasan dan tautan
+/* Isi email sengaja hanya kabar dan alamat portal. Ringkasan dan tautan
    naskah tidak ikut dikirim. */
 function kabar_dosen(string $perihal, string $isi, string $jenis = 'bimbingan'): void {
     $ke = konfig_surel()['tujuan'] ?? '';
