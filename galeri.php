@@ -62,8 +62,8 @@ if ($kini) {
 <meta property="og:type" content="website">
 <meta property="og:url" content="<?= ee($kanon) ?>">
 <?php if ($og_img): ?><meta property="og:image" content="<?= ee($og_img) ?>"><?php endif; ?><?php endif; ?>
-<link rel="icon" href="assets/favicon.svg?v=tb1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=tb1">
+<link rel="icon" href="assets/favicon.svg?v=tb2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=tb2">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 <link rel="stylesheet" href="assets/galeri.css?v=<?= filemtime(__DIR__ . '/assets/galeri.css') ?>">
