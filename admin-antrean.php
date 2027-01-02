@@ -2,13 +2,14 @@
 /* ------------------------------------------------------------------
    Periksa naskah: meja kerja dosen. Hanya admin (Dr. Dara).
 
-   Tanpa parameter: naskah yang menunggu (paling lama di atas), hasil ujian
-   yang belum dicatat, dan kemajuan semua mahasiswa. Dengan ?m=<id>: seluruh
+   Tanpa parameter: naskah yang menunggu (paling lama di atas), lalu semua
+   mahasiswa yang belum lulus dengan tombol untuk tahap berikutnya. Dengan ?m=<id>: seluruh
    percakapan satu mahasiswa.
    ------------------------------------------------------------------ */
 require __DIR__ . '/panel-rangka.php';
 $pengguna = wajib_masuk_segar();
 if ($pengguna['peran'] !== 'admin') { header('Location: /bimbingan/rekap.php'); exit; }
+terapkan_migrasi();
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -30,16 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             kabar_mhs($h['mhs'], 'Hasil bimbingan R' . $h['ronde']['no'], $teks);
             $_SESSION['pesan_antrean'] = ['baik', 'Keputusan R' . $h['ronde']['no'] . ' untuk ' . $h['mhs']['nama'] . ' tersimpan: ' . label_ronde($h['ronde']) . '.', tautan_wa($h['mhs'], $teks)];
         }
-    } elseif ($aksi === 'lulus' && (!tanggal_sah((string) ($_POST['tgl'] ?? '')) || $_POST['tgl'] > date('Y-m-d'))) {
-        $_SESSION['pesan_antrean'] = ['galat', 'Tanggal ujian tidak sah atau belum tiba.', ''];
-    } elseif ($aksi === 'lulus') {
-        $m = catat_lulus($id, (string) ($_POST['tahap'] ?? ''), (string) ($_POST['tgl'] ?? ''));
-        if ($m) {
+    } elseif ($aksi === 'maju') {
+        $h = majukan_tahap($id, (string) ($_POST['tahap'] ?? ''), (string) ($_POST['tgl'] ?? ''));
+        if (isset($h['mhs'])) {
+            $m = $h['mhs'];
             $teks = 'Status bimbingan Anda diperbarui menjadi ' . label_status($m['jenjang'], $m['status']) . '.';
             kabar_mhs($m, 'Status bimbingan: ' . label_status($m['jenjang'], $m['status']), $teks);
             $_SESSION['pesan_antrean'] = ['baik', $m['nama'] . ' tercatat ' . label_status($m['jenjang'], $m['status']) . '.', tautan_wa($m, $teks)];
         } else {
-            $_SESSION['pesan_antrean'] = ['galat', 'Tahap mahasiswa sudah berubah. Periksa lagi.', ''];
+            $_SESSION['pesan_antrean'] = ['galat', $h['galat'], ''];
         }
     }
     $kembali = (int) ($_GET['m'] ?? 0);
@@ -57,6 +57,7 @@ $pilih = $mhs[(int) ($_GET['m'] ?? 0)] ?? null;
 $antre = array_values(array_filter($ronde, 'di_dosen'));
 usort($antre, fn($a, $b) => strcmp($a['dikirim'], $b['dikirim']));
 $ujian = array_filter($mhs, fn($m) => strncmp($m['status'], 'acc-', 4) === 0);
+$aktif = array_filter($mhs, fn($m) => !sudah_lulus($m));
 $akhir = [];
 foreach ($ronde as $r) if (!isset($akhir[$r['mhs']]) || $r['no'] > $akhir[$r['mhs']]['no']) $akhir[$r['mhs']] = $r;
 /* Giliran mahasiswa dan tidak ada kegiatan 30 hari atau lebih. */
@@ -68,6 +69,19 @@ function kepala_mhs(array $m, bool $tautan = true): string {
     $wa = hp_rapi((string) ($m['hp'] ?? ''));
     return '<b>' . ($tautan ? '<a href="?m=' . (int) $m['id'] . '">' . e($m['nama']) . '</a>' : e($m['nama'])) . '</b><small>'
         . e($m['jenjang'] . ' ' . (JENJANG[$m['jenjang']] ?? '')) . ($m['angkatan'] !== '' ? ', angkatan ' . e($m['angkatan']) : '') . '</small>';
+}
+/* Tombol untuk tahap berikutnya. Sama untuk semua mahasiswa yang belum lulus;
+   bila naskahnya masih di meja dosen, tombolnya menuju kartu naskah itu. */
+function form_maju(array $m, ?array $akhir, string $csrf): string {
+    $b = tahap_berikut($m);
+    if ($b === '') return '';
+    $acc = strncmp($b, 'acc-', 4) === 0;
+    if ($acc && $akhir && di_dosen($akhir)) return '<a class="pn-btn garis kecil" href="?m=' . (int) $m['id'] . '#r' . (int) $akhir['id'] . '">Periksa R' . (int) $akhir['no'] . '</a>';
+    $t = ($acc ? 'Setujui ' : 'Catat ') . label_status($m['jenjang'], $b);
+    return '<form method="post" class="pn-aksi pn-maju" data-tanya="' . e($t . ' untuk ' . $m['nama'] . '?') . '">' . $csrf
+        . '<input type="hidden" name="aksi" value="maju"><input type="hidden" name="id" value="' . (int) $m['id'] . '"><input type="hidden" name="tahap" value="' . e($b) . '">'
+        . '<input class="masuk-input" style="width:auto" type="date" name="tgl" required value="' . date('Y-m-d') . '" max="' . date('Y-m-d') . '" aria-label="Tanggal ' . ($acc ? 'persetujuan' : 'ujian') . '">'
+        . '<button class="pn-btn kecil">' . e($t) . '</button></form>';
 }
 ?>
 <!DOCTYPE html>
@@ -109,6 +123,10 @@ function kepala_mhs(array $m, bool $tautan = true): string {
           <a class="pn-btn garis kecil" href="admin-bimbingan.php#m<?= (int) $m['id'] ?>">Ubah data atau tahap</a>
         </div>
       </section>
+<?php if (!sudah_lulus($m)): ?>
+      <h2>Tahap berikutnya</h2>
+      <section class="pn-kartu"><?= form_maju($m, $milik[0] ?? null, $csrf) ?></section>
+<?php endif; ?>
       <h2>Percakapan naskah</h2>
 <?php if (!$milik): ?>
       <p class="pn-kosong">Mahasiswa ini belum mengirim naskah.</p>
@@ -129,28 +147,26 @@ function kepala_mhs(array $m, bool $tautan = true): string {
       <?= kartu_ronde($r, $m, 'periksa', $csrf) ?>
 <?php endforeach; ?>
 
-<?php if ($ujian): ?>
-      <h2>Menunggu hasil ujian</h2>
-      <div class="pn-kartu pn-gulir"><table class="pn-tabel">
-        <thead><tr><th>Mahasiswa</th><th>Tahap</th><th>Catat hasil</th></tr></thead><tbody>
-<?php foreach ($ujian as $m): $b = tahap_berikut($m); ?>
-        <tr><td><?= kepala_mhs($m) ?></td><td><?= e(label_status($m['jenjang'], $m['status'])) ?><small><?= $m['tgl_status'] !== '' ? 'sejak ' . e(tanggal_singkat($m['tgl_status'])) : '' ?></small></td>
-          <td><form method="post" class="pn-aksi" onsubmit="return confirm('Catat <?= e(label_status($m['jenjang'], $b)) ?>?')"><?= $csrf ?><input type="hidden" name="aksi" value="lulus"><input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><input type="hidden" name="tahap" value="<?= e($b) ?>">
-            <input class="masuk-input" style="width:auto" type="date" name="tgl" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" aria-label="Tanggal ujian"><button class="pn-btn kecil"><?= e(label_status($m['jenjang'], $b)) ?></button></form></td></tr>
-<?php endforeach; ?>
-      </tbody></table></div>
-<?php endif; ?>
-
-      <h2>Kemajuan mahasiswa</h2>
-<?php $jalan = array_filter($mhs, fn($m) => isset($akhir[(int) $m['id']])); uasort($jalan, fn($a, $b) => strcmp($akhir[(int) $b['id']]['dikirim'], $akhir[(int) $a['id']]['dikirim'])); if (!$jalan): ?>
-      <p class="pn-kosong">Belum ada mahasiswa yang mengirim naskah lewat portal. Data semua mahasiswa ada di <a href="admin-bimbingan.php">menu Mahasiswa</a>.</p>
+      <h2 id="aktif">Mahasiswa belum lulus <span class="rekap-jumlah"><?= count($aktif) ?></span></h2>
+<?php /* Yang baru berkegiatan di atas, sisanya urut jenjang dan nama. */
+$kapan = fn($m) => isset($akhir[(int) $m['id']]) ? (di_dosen($akhir[(int) $m['id']]) ? $akhir[(int) $m['id']]['dikirim'] : $akhir[(int) $m['id']]['diputus']) : '';
+uasort($aktif, fn($a, $b) => [$kapan($b), $a['jenjang'], $a['nama']] <=> [$kapan($a), $b['jenjang'], $b['nama']]);
+if (!$aktif): ?>
+      <p class="pn-kosong">Semua mahasiswa sudah lulus, atau belum ada yang ditambahkan di <a href="admin-bimbingan.php">menu Mahasiswa</a>.</p>
 <?php else: ?>
-      <div class="pn-kartu pn-gulir"><table class="pn-tabel">
-        <thead><tr><th>Mahasiswa</th><th>Tahap</th><th>Ronde terakhir</th><th>Kegiatan terakhir</th></tr></thead><tbody>
-<?php foreach ($jalan as $m): $r = $akhir[(int) $m['id']]; $kapan = di_dosen($r) ? $r['dikirim'] : $r['diputus']; ?>
-        <tr><td><?= kepala_mhs($m) ?></td><td><?= e(label_status($m['jenjang'], $m['status'])) ?></td>
-          <td>R<?= (int) $r['no'] ?> <span class="pn-st <?= warna_ronde($r['status']) ?>"><?= e(label_ronde($r)) ?></span></td>
-          <td><?= e(tanggal_singkat($kapan)) ?><small><?= isset($diam[(int) $m['id']]) ? 'tidak aktif ' . hari_sejak($kapan) . ' hari' : '' ?></small></td></tr>
+      <p class="pn-meta">Tahap bisa disetujui di sini walaupun mahasiswa belum mengirim naskah lewat portal. Salah pilih diperbaiki di <a href="admin-bimbingan.php">menu Mahasiswa</a>.</p>
+      <div class="bim-saring">
+        <input class="masuk-input" type="search" id="aktif-cari" placeholder="Cari nama atau NIM" aria-label="Cari mahasiswa">
+        <select class="masuk-input" id="aktif-jenjang" aria-label="Saring jenjang"><option value="">Semua jenjang</option><?php foreach (JENJANG as $j => $t): ?><option value="<?= $j ?>"><?= $j ?> <?= $t ?></option><?php endforeach; ?></select>
+        <span class="bim-hitung" id="aktif-hitung" role="status"></span>
+      </div>
+      <div class="pn-kartu pn-gulir"><table class="pn-tabel" id="aktif-tabel">
+        <thead><tr><th>Mahasiswa</th><th>Tahap sekarang</th><th>Naskah terakhir</th><th>Tahap berikutnya</th></tr></thead><tbody>
+<?php foreach ($aktif as $m): $mid = (int) $m['id']; $r = $akhir[$mid] ?? null; ?>
+        <tr data-jenjang="<?= e($m['jenjang']) ?>" data-cari="<?= e(mb_strtolower($m['nama'] . ' ' . $m['nim'])) ?>"><td><?= kepala_mhs($m) ?></td>
+          <td><?= e(label_status($m['jenjang'], $m['status'])) ?><small><?= $m['tgl_status'] !== '' ? 'sejak ' . e(tanggal_singkat($m['tgl_status'])) : '' ?></small></td>
+          <td><?php if ($r): ?>R<?= (int) $r['no'] ?> <span class="pn-st <?= warna_ronde($r['status']) ?>"><?= e(label_ronde($r)) ?></span><small><?= e(tanggal_singkat($kapan($m))) ?><?= isset($diam[$mid]) ? ', tidak aktif ' . hari_sejak($kapan($m)) . ' hari' : '' ?></small><?php else: ?>Belum ada<?php endif; ?></td>
+          <td><?= form_maju($m, $r, $csrf) ?></td></tr>
 <?php endforeach; ?>
       </tbody></table></div>
 <?php endif; ?>
@@ -167,6 +183,23 @@ document.querySelectorAll('[data-periksa]').forEach(function (a) {
     }).catch(function () {});
   }, { once: true });
 });
+document.querySelectorAll('.pn-maju').forEach(function (f) {
+  f.addEventListener('submit', function (ev) { if (!confirm(f.getAttribute('data-tanya'))) ev.preventDefault(); });
+});
+(function () {
+  var cari = document.getElementById('aktif-cari'), jen = document.getElementById('aktif-jenjang'), hit = document.getElementById('aktif-hitung');
+  if (!cari) return;
+  var baris = [].slice.call(document.querySelectorAll('#aktif-tabel tbody tr'));
+  function saring() {
+    var q = cari.value.toLowerCase().trim(), n = 0;
+    baris.forEach(function (b) {
+      b.hidden = (q && b.dataset.cari.indexOf(q) === -1) || (jen.value && b.dataset.jenjang !== jen.value) ? true : false;
+      if (!b.hidden) n++;
+    });
+    hit.textContent = n + ' tampil';
+  }
+  cari.addEventListener('input', saring); jen.addEventListener('input', saring); saring();
+})();
 </script>
 </body>
 </html>

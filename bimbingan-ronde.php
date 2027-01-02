@@ -200,11 +200,22 @@ function putuskan_ronde(int $id, string $keputusan, string $ringkas, string $pem
     });
 }
 
-/* Catat hasil ujian: hanya dari tahap ACC ke tahap Lulus sesudahnya. */
-function catat_lulus(int $mhs, string $tahap, string $tgl): ?array {
+/* Majukan satu tahap tanpa lewat ronde: ACC atau Lulus. Berlaku sama untuk
+   semua mahasiswa yang belum lulus, termasuk yang belum pernah mengirim naskah
+   lewat portal. $tahap harus tahap tepat sesudah status sekarang, supaya layar
+   yang sudah usang tidak melompati tahap. Naskah yang masih di meja dosen
+   diputuskan lewat kartunya, supaya rondenya tidak menggantung.
+   Mengembalikan ['galat' => ...] atau ['mhs' => baris]. */
+function majukan_tahap(int $mhs, string $tahap, string $tgl, string $catatan = ''): array {
     $m = ambil_mhs($mhs);
-    if (!$m || strncmp($tahap, 'lulus-', 6) !== 0 || tahap_berikut($m) !== $tahap) return null;
-    return ubah_status([$mhs], $tahap, $tgl, 'Hasil ujian') ? ambil_mhs($mhs) : null;
+    if (!$m) return ['galat' => 'Data mahasiswa tidak ditemukan.'];
+    if (!tanggal_sah($tgl) || $tgl > date('Y-m-d')) return ['galat' => 'Tanggal tidak sah atau belum tiba.'];
+    if ($tahap === '' || tahap_berikut($m) !== $tahap) return ['galat' => 'Tahap mahasiswa sudah berubah. Periksa lagi.'];
+    $acc = strncmp($tahap, 'acc-', 4) === 0;
+    $akhir = ronde_mhs($mhs)[0] ?? null;
+    if ($acc && $akhir && di_dosen($akhir)) return ['galat' => 'Naskah R' . $akhir['no'] . ' masih menunggu. Pilih ACC di kartu naskahnya.'];
+    if ($catatan === '') $catatan = $acc ? 'Disetujui dosen' : 'Hasil ujian';
+    return ubah_status([$mhs], $tahap, $tgl, $catatan) ? ['mhs' => ambil_mhs($mhs)] : ['galat' => 'Data gagal disimpan di server. Coba lagi.'];
 }
 
 function hapus_ronde_mhs(int $mhs): void {

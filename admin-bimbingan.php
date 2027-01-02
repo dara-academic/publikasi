@@ -2,9 +2,8 @@
 /* ------------------------------------------------------------------
    Manajemen bimbingan. Hanya admin (Dr. Dara).
 
-   1. Pemindahan data lama: rekap lama dipetakan ke struktur baru,
-      ditampilkan dulu sebagai pratinjau, baru disimpan setelah
-      tombol Terapkan ditekan.
+   1. Data dari rekap lama disatukan otomatis ke struktur baru saat
+      halaman dibuka. Sesudah itu semua mahasiswa diperlakukan sama.
    2. Pendaftar: mahasiswa membuat akun sendiri (NIM + sandi), di sini
       disetujui dan ditautkan ke data bimbingannya.
    3. Tambah mahasiswa S1, S2, S3: satu per satu atau massal (tempel
@@ -19,6 +18,7 @@ if ($pengguna['peran'] !== 'admin') {
     exit;
 }
 
+terapkan_migrasi();
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 function pesan(string $t): void { $_SESSION['pesan_bim'] = $t; }
 $HARI = date('Y-m-d');
@@ -83,13 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aksi = (string) ($_POST['aksi'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
 
-    if ($aksi === 'migrasi') {
-        $n = terapkan_migrasi();
-        pesan($n ? "$n mahasiswa dipindahkan ke data bimbingan baru. Periksa status tiap orang di daftar di bawah."
-                 : 'Tidak ada data lama yang perlu dipindahkan.');
-    } elseif (perlu_migrasi()) {
-        pesan('Pindahkan data lama lebih dulu sebelum mengubah data bimbingan.');
-    } elseif ($aksi === 'tambah') {
+    if ($aksi === 'tambah') {
         $in = $_POST;
         if (nim_dipakai(preg_replace('/[^0-9A-Za-z]/', '', (string) ($in['nim'] ?? '')))) {
             pesan('NIM itu sudah terdaftar.');
@@ -125,10 +119,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         pesan("$ok mahasiswa ditambahkan." . ($baru_lagi ? ' ' . count($baru_lagi) . ' diperbarui: ' . implode(', ', array_slice($baru_lagi, 0, 20)) . '.' : '')
               . ($lewat ? ' Dilewati: ' . implode(', ', array_slice($lewat, 0, 12)) . '.' : ''));
+    } elseif ($aksi === 'status' && ($_POST['maju'] ?? '') !== '') {
+        $h = majukan_tahap($id, (string) $_POST['maju'], (string) ($_POST['tgl'] ?? ''), _teks_bersih($_POST['catatan'] ?? '', 300));
+        pesan($h['galat'] ?? $h['mhs']['nama'] . ' tercatat ' . label_status($h['mhs']['jenjang'], $h['mhs']['status']) . '.');
     } elseif ($aksi === 'status') {
         $n = ubah_status([$id], (string) ($_POST['status'] ?? ''), (string) ($_POST['tgl'] ?? ''), (string) ($_POST['catatan'] ?? ''));
         $m = ambil_mhs($id);
-        pesan($n ? 'Status ' . ($m['nama'] ?? '') . ' diperbarui.' : 'Tidak ada perubahan.');
+        pesan($n ? $m['nama'] . ' tercatat ' . label_status($m['jenjang'], $m['status']) . '.' : 'Tidak ada perubahan.');
     } elseif ($aksi === 'status_massal') {
         [$j, $st] = array_pad(explode(':', (string) ($_POST['status'] ?? ''), 2), 2, '');
         $ids = array_map('intval', (array) ($_POST['pilih'] ?? []));
@@ -159,8 +156,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pesan('Akun dengan NIM ' . $calon['nim'] . ' sudah ada. Tolak pendaftaran ini atau hapus akun lama di menu Akun.');
         } elseif ($tujuan === 'baru' && nim_dipakai($calon['nim'], 0)) {
             pesan('NIM ' . $calon['nim'] . ' sudah tercatat. Pilih nama mahasiswanya di kolom Tautkan ke, lalu setujui lagi.');
-        } elseif ($tujuan !== 'baru' && (!($t = ambil_mhs((int) $tujuan)) || ($t['akun'] !== '' && nama_pengguna_ada($t['akun'])) || $t['jenjang'] !== $calon['jenjang'])) {
-            pesan('Data mahasiswa yang dipilih sudah punya akun, beda jenjang, atau sudah dihapus. Pilih lagi.');
+        } elseif ($tujuan !== 'baru' && (!($t = ambil_mhs((int) $tujuan)) || !boleh_ditaut($t, $calon, nama_pengguna_ada($t['akun'])))) {
+            pesan('Data mahasiswa yang dipilih sudah punya akun dengan NIM lain, sudah lulus, atau sudah dihapus. Pilih lagi.');
+        } elseif ($tujuan !== 'baru' && $t['jenjang'] !== $calon['jenjang']) {
+            pesan($t['nama'] . ' tercatat ' . $t['jenjang'] . ', sedangkan pendaftar memilih ' . $calon['jenjang'] . '. Samakan jenjangnya lewat tombol Ubah di daftar mahasiswa, lalu setujui lagi.');
         } elseif (!ambil_daftar_akun($id)) {
             pesan('Pendaftaran ini sudah diproses.');
         } else {
@@ -172,6 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'prodi' => $calon['prodi'] ?? '', 'hp' => $calon['hp'] ?? '',
                     'akun' => $calon['nim']], 'Akun disetujui');
             } else {
+                if ($t['akun'] !== '' && nama_pengguna_ada($t['akun'])) $akun_lama = $t['akun'];
                 $m = ambil_mhs((int) $tujuan);
                 if ($m) {
                     ubah_mhs((int) $tujuan, [
@@ -186,7 +186,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             kabar_mhs($calon, 'Akun bimbingan disetujui', 'Pendaftaran Anda sudah disetujui Dr. Dara. Masuk dengan NIM dan kata sandi yang Anda buat, lalu kirim judul dan tautan naskah pertama.');
-            pesan('Disetujui: ' . $calon['nama'] . '. Mahasiswa sudah bisa masuk dengan NIM ' . $calon['nim'] . ' dan sandi yang ia buat.');
+            pesan('Disetujui: ' . $calon['nama'] . '. Mahasiswa sudah bisa masuk dengan NIM ' . $calon['nim'] . ' dan sandi yang ia buat.'
+                . (isset($akun_lama) ? ' Akun lamanya (' . $akun_lama . ') tidak tertaut lagi dan bisa dihapus di menu Akun.' : ''));
         }
     } elseif ($aksi === 'tolak_akun') {
         $a = ambil_daftar_akun($id);
@@ -218,12 +219,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pesan = $_SESSION['pesan_bim'] ?? '';
 unset($_SESSION['pesan_bim']);
 $csrf = e(token_csrf());
-$migrasi = perlu_migrasi();
 $mhs = muat_mhs();
 $daftar_akun = muat_daftar_akun();
 $antre_lama = muat_antrean();
 $akun_ada = array_flip(array_map('strtolower', array_column(muat_pengguna(), 'email')));
-$tanpa_akun = array_values(array_filter($mhs, fn($m) => !isset($akun_ada[strtolower($m['akun'] ?? '')])));   /* termasuk yang akunnya sudah dihapus */
 
 $n_lulus = count(array_filter($mhs, 'sudah_lulus'));
 $n_kurang = count(array_filter($mhs, fn($m) => $m['nim'] === '' || $m['judul'] === ''));
@@ -238,9 +237,17 @@ function opsi_status(string $j, string $pilih): string {
     }
     return $h;
 }
+/* Data mahasiswa yang boleh ditautkan ke pendaftar. Yang belum punya akun
+   selalu boleh. Yang sudah punya akun lama boleh diganti akunnya selama belum
+   lulus dan NIM-nya kosong atau sama, supaya data orang lain tidak terambil.
+   Yang sudah lulus hanya untuk jenjang yang sama. */
+function boleh_ditaut(array $m, array $calon, bool $berakun): bool {
+    if (sudah_lulus($m)) return !$berakun && $m['jenjang'] === $calon['jenjang'];
+    return !$berakun || $m['nim'] === '' || $m['nim'] === $calon['nim'];
+}
 function tebak_tujuan(array $calon, array $kandidat): int {
     foreach ($kandidat as $m) if ($calon['nim'] !== '' && $m['nim'] === $calon['nim']) return (int) $m['id'];
-    foreach ($kandidat as $m) if (strcasecmp(trim($m['nama']), trim($calon['nama'])) === 0) return (int) $m['id'];
+    foreach ($kandidat as $m) if (_nama_kunci($m['nama']) === _nama_kunci($calon['nama'])) return (int) $m['id'];
     return 0;
 }
 ?>
@@ -271,31 +278,6 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     <p class="akun-pesan" role="status"><?= e($pesan) ?></p>
 <?php endif; ?>
 
-<?php if ($migrasi): ?>
-    <section class="bim-migrasi">
-      <h2>Pindahkan data lama</h2>
-      <p>Rekap lama memakai empat tahap (belum, judul, sempro, lulus). Berikut pemetaannya ke
-        status baru. Periksa dulu, lalu tekan <b>Terapkan</b>. Status tiap mahasiswa tetap bisa diubah sesudahnya. Rekap lama tetap disimpan sebagai arsip.</p>
-      <p class="bim-aturan"><b>Aturan:</b> belum dan judul &rarr; Pengajuan Topik &middot;
-        sempro &rarr; Lulus Proposal &middot; lulus &rarr; status akhir jenjangnya &middot;
-        jenjang dibaca dari nama kelompok (Tesis = S2, Disertasi = S3, selain itu S1).</p>
-      <div class="rekap-gulir"><table class="rekap-tabel">
-        <thead><tr><th>Nama</th><th>Kelompok lama</th><th>Jenjang</th><th>Tahap lama</th><th>Status baru</th><th>Akun</th></tr></thead>
-        <tbody>
-<?php foreach ($mhs as $m): ?>
-          <tr><td><?= e($m['nama']) ?></td><td><?= e($m['kelompok']) ?></td><td><?= e($m['jenjang']) ?></td>
-            <td><?= e($m['tahap_lama'] ?? '') ?></td><td><?= e(label_status($m['jenjang'], $m['status'])) ?></td>
-            <td><?= $m['akun'] !== '' ? '<code>' . e($m['akun']) . '</code>' : '&mdash;' ?></td></tr>
-<?php endforeach; ?>
-        </tbody>
-      </table></div>
-      <form method="post" onsubmit="return confirm('Pindahkan <?= count($mhs) ?> mahasiswa ke data bimbingan baru?')">
-        <input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="aksi" value="migrasi">
-        <button class="masuk-tombol bim-tombol">Terapkan pemindahan</button>
-      </form>
-    </section>
-<?php else: ?>
-
     <h2>Menunggu persetujuan <span class="rekap-jumlah"><?= count($daftar_akun) + count($antre_lama) ?></span></h2>
 <?php if (!$daftar_akun && !$antre_lama): ?>
     <p>Tidak ada pendaftar baru. Mahasiswa mendaftar lewat <a href="bimbingan/daftar.php">halaman pendaftaran</a>.</p>
@@ -303,7 +285,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     <div class="rekap-gulir"><table class="rekap-tabel">
       <thead><tr><th>Pendaftar</th><th>Jenjang</th><th>Jurusan</th><th>Tautkan ke</th><th>Tindakan</th></tr></thead>
       <tbody>
-<?php foreach ($daftar_akun as $a): $tebak = tebak_tujuan($a, $tanpa_akun); $fid = 'setuju-' . (int) $a['id']; ?>
+<?php foreach ($daftar_akun as $a): $punya = fn($m) => $m['akun'] !== '' && isset($akun_ada[strtolower($m['akun'])]); $calon_data = array_filter($mhs, fn($m) => boleh_ditaut($m, $a, $punya($m))); $tebak = tebak_tujuan($a, $calon_data); $fid = 'setuju-' . (int) $a['id']; ?>
         <tr>
           <td><b><?= e($a['nama']) ?></b><small class="bim-kecil">NIM <?= e($a['nim']) ?> &middot; <?= e(tanggal_singkat($a['waktu'])) ?></small><small class="bim-kecil"><?= e($a['kontak']) ?><?= ($a['hp'] ?? '') !== '' ? ' &middot; ' . e($a['hp']) : '' ?></small></td>
           <td><?= e($a['jenjang']) ?><?= $a['angkatan'] !== '' ? ' &middot; ' . e($a['angkatan']) : '' ?></td>
@@ -311,8 +293,8 @@ function tebak_tujuan(array $calon, array $kandidat): int {
           <td>
             <select aria-label="Tautkan ke data mahasiswa" class="masuk-input bim-pilih" name="tujuan" form="<?= $fid ?>">
               <option value="baru">Data bimbingan baru</option>
-<?php foreach ($tanpa_akun as $m): ?>
-              <option value="<?= (int) $m['id'] ?>"<?= $tebak === (int) $m['id'] ? ' selected' : '' ?>><?= e($m['nama']) ?> (<?= e($m['jenjang']) ?>)</option>
+<?php foreach ($calon_data as $m): ?>
+              <option value="<?= (int) $m['id'] ?>"<?= $tebak === (int) $m['id'] ? ' selected' : '' ?>><?= e($m['nama']) ?> (<?= e($m['jenjang']) ?><?= $punya($m) ? ', ganti akun lama' : '' ?>)</option>
 <?php endforeach; ?>
             </select>
           </td>
@@ -436,7 +418,10 @@ function tebak_tujuan(array $calon, array $kandidat): int {
               <select class="masuk-input" name="status" aria-label="Status <?= e($m['nama']) ?>"><?= opsi_status($m['jenjang'], $m['status']) ?></select>
               <input class="masuk-input" type="date" name="tgl" value="<?= $HARI ?>" max="<?= $HARI ?>" aria-label="Tanggal">
               <input class="masuk-input" name="catatan" maxlength="300" placeholder="Catatan" aria-label="Catatan">
-              <button class="akun-tombol setuju" type="submit">Simpan</button>
+              <button class="akun-tombol" type="submit">Simpan</button>
+<?php if (($b = tahap_berikut($m)) !== ''): $t = (strncmp($b, 'acc-', 4) === 0 ? 'Setujui ' : 'Catat ') . label_status($m['jenjang'], $b); ?>
+              <button class="akun-tombol setuju" type="submit" name="maju" value="<?= e($b) ?>" data-tanya="<?= e($t . ' untuk ' . $m['nama'] . '?') ?>"><?= e($t) ?></button>
+<?php endif; ?>
             </form>
             <small class="bim-kecil"><?= $lulus ? '&#127891; ' : '' ?><?= e(label_status($m['jenjang'], $m['status'])) ?><?= $m['tgl_status'] !== '' ? ' sejak ' . e($m['tgl_status']) : '' ?></small><?php if ($tahan): ?>
             <span class="bim-tahan<?= $hari >= 180 ? ' lama' : '' ?>" title="Belum ada perubahan status selama <?= $hari ?> hari">tertahan <?= (int) floor($hari / 30) ?> bulan</span><?php endif; ?>
@@ -499,7 +484,6 @@ function tebak_tujuan(array $calon, array $kandidat): int {
 <?php endforeach; ?>
       </tbody>
     </table></div>
-<?php endif; ?>
 <?php rangka_tutup(); ?>
 <script>
 (function () {
@@ -522,6 +506,9 @@ function tebak_tujuan(array $calon, array $kandidat): int {
       var d = document.getElementById(b.getAttribute('data-buka'));
       d.hidden = !d.hidden; b.textContent = d.hidden ? 'Ubah' : 'Tutup';
     });
+  });
+  document.querySelectorAll('button[data-tanya]').forEach(function (b) {
+    b.addEventListener('click', function (ev) { if (!confirm(b.getAttribute('data-tanya'))) ev.preventDefault(); });
   });
   /* saring daftar */
   var baris = [].slice.call(document.querySelectorAll('.bim-baris-m'));

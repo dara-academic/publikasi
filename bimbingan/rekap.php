@@ -11,6 +11,7 @@
 require __DIR__ . '/../panel-rangka.php';
 $pengguna = wajib_masuk_segar();
 if ($pengguna['peran'] === 'admin') { header('Location: /admin-antrean.php'); exit; }
+terapkan_migrasi();
 $dosen = $pengguna['peran'] === 'dosen';
 $m = $dosen ? null : mhs_milik($pengguna['email'], $pengguna['nama']);
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
@@ -100,11 +101,13 @@ $csrf = '<input type="hidden" name="csrf" value="' . e(token_csrf()) . '">';
     $lengkap = ($m['hp'] ?? '') !== '' && ($m['prodi'] ?? '') !== '' && ($m['kontak'] ?? '') !== '';
     /* Satu kalimat: sekarang giliran siapa. */
     if ($lulus) $giliran = ['toga', 'Bimbingan selesai', 'Selamat, Anda sudah lulus. Riwayat bimbingan tetap bisa dibaca di halaman ini.'];
+    elseif (strncmp($m['status'], 'acc-', 4) === 0 && !($akhir && (di_dosen($akhir) || $akhir['status'] === 'tautan-gagal')))
+        $giliran = ['centang', label_status($m['jenjang'], $m['status']), 'Naskah disetujui untuk maju ujian. Hasil ujian dicatat oleh Dr. Dara setelah ujian selesai.'];
     elseif (!$akhir) $giliran = ['kirim', 'Giliran Anda: kirim naskah pertama', 'Siapkan naskah di Google Drive, lalu kirim judul dan tautannya lewat formulir di bawah.'];
     elseif ($akhir['status'] === 'menunggu') $giliran = ['jam', 'R' . $akhir['no'] . ' menunggu diperiksa', 'Dikirim ' . tanggal_singkat($akhir['dikirim']) . '. Tautan masih bisa diganti sampai naskah mulai diperiksa.'];
     elseif ($akhir['status'] === 'diperiksa') $giliran = ['jam', 'R' . $akhir['no'] . ' sedang diperiksa', 'Dr. Dara sedang membaca naskah Anda. Komentar ditulis langsung di berkas Google Drive.'];
     elseif ($akhir['status'] === 'tautan-gagal') $giliran = ['kirim', 'Giliran Anda: perbaiki tautan R' . $akhir['no'], 'Naskah belum bisa dibuka. Atur aksesnya menjadi Pemberi komentar, lalu kirim ulang. Nomor ronde tidak bertambah.'];
-    elseif ($akhir['status'] === 'acc') $giliran = ['centang', $akhir['tahap'], 'Naskah disetujui untuk maju ujian. Hasil ujian dicatat oleh Dr. Dara setelah ujian selesai.'];
+    elseif ($akhir['status'] === 'acc') $giliran = ['kirim', 'Giliran Anda: kirim R' . $no, 'Tahap sekarang: ' . label_status($m['jenjang'], $m['status']) . '. Lanjutkan ke bagian berikutnya, lalu kirim naskahnya.'];
     elseif ($akhir['status'] === 'setuju') $giliran = ['centang', 'R' . $akhir['no'] . ' disetujui', 'Lanjutkan ke bagian berikutnya, lalu kirim sebagai R' . $no . '.'];
     else $giliran = ['kirim', 'Giliran Anda: kirim R' . $no, 'Baca komentar di berkas R' . $akhir['no'] . ', perbaiki, lalu kirim naskah berikutnya.'];
     $nilai = fn(string $k, string $bawaan = '') => e($isian[$k] ?? $bawaan);

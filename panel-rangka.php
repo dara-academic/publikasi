@@ -62,7 +62,7 @@ function menu_admin(): array {
         'Sistem' => [
             ['statistik', '/admin-statistik.php', 'grafik', 'Kunjungan', 0],
             ['akun', '/akun.php', 'kunci', 'Akun', 0],
-            ['surel', '/admin-surel.php', 'surel', 'Notifikasi surel', 0],
+            ['surel', '/admin-surel.php', 'surel', 'Notifikasi email', 0],
             ['cadangan', '/admin-cadangan.php', 'cadang', 'Cadangan data', 0],
         ],
     ];

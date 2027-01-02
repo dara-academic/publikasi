@@ -56,7 +56,7 @@ $log = array_reverse(array_slice(muat_log_surel(), -30));
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<?php rangka_buka('Notifikasi surel', 'surel', $pengguna); ?>
+<?php rangka_buka('Notifikasi email', 'surel', $pengguna); ?>
 <?php if ($pesan !== ''): ?>
       <p class="pn-pesan<?= $baik ? '' : ' galat' ?>" role="status"><?= e($pesan) ?></p>
 <?php endif; ?>

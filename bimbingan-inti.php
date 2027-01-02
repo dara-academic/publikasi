@@ -132,7 +132,7 @@ function hp_rapi(string $s): string {
     return preg_match('/^08\d{8,11}$/', $n) ? $n : '';
 }
 function data_mhs_ada(): bool { return baca_dok(DOK_MHS) !== null; }
-/* Data lama masih ada tetapi belum dipindahkan: panel admin wajib memindahkan dulu. */
+/* Data lama masih ada tetapi belum disatukan ke struktur baru. */
 function perlu_migrasi(): bool { return !data_mhs_ada() && !empty(muat_bimbingan()['mahasiswa'] ?? []); }
 
 function _mhs_dok(): array {
@@ -195,7 +195,11 @@ function mhs_dari_data_lama(): array {
     }
     return $out;
 }
+/* Dipanggil otomatis saat ruang kerja bimbingan dibuka, jadi mahasiswa dari
+   rekap lama langsung berlaku sama dengan mahasiswa baru. Rekap lama tidak
+   diubah dan tetap menjadi arsip. */
 function terapkan_migrasi(): int {
+    if (!perlu_migrasi()) return 0;
     return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _terapkan_migrasi());
 }
 function _terapkan_migrasi(): int {

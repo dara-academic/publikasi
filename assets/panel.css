@@ -206,3 +206,17 @@ body.pn td.akun-aksi > .akun-tombol { margin: 0 6px 4px 0; display: inline-block
 }
 
 .pn-ucap p { white-space: pre-line; }
+
+/* Daftar mahasiswa belum lulus: tombol persetujuan tetap terlihat di HP. */
+#aktif-tabel .pn-maju .masuk-input { padding: 6px 10px; font-size: 14px; }
+@media (max-width: 720px) {
+  #aktif-tabel, #aktif-tabel tbody { display: block; }
+  #aktif-tabel thead { display: none; }
+  #aktif-tabel tr:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 14px 4px; border-bottom: 1px solid var(--garis); }
+  #aktif-tabel tr:last-child { border-bottom: 0; }
+  #aktif-tabel td { display: block; padding: 0; border: 0; }
+  #aktif-tabel td:first-child, #aktif-tabel td:last-child { grid-column: 1 / -1; }
+  #aktif-tabel td:nth-child(3)::before { content: 'Naskah: '; color: var(--ink-soft); font-size: 13px; }
+  #aktif-tabel .pn-maju { flex-wrap: nowrap; }
+  #aktif-tabel .pn-maju .pn-btn { flex: 1; min-height: 42px; }
+}
