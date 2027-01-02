@@ -23,15 +23,6 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 function pesan(string $t): void { $_SESSION['pesan_bim'] = $t; }
 $HARI = date('Y-m-d');
 
-/* Lama di tahap sekarang (hari), dari tanggal status terakhir atau entri
-   riwayat terakhir. Hanya untuk admin; tidak pernah dikirim ke halaman publik. */
-function hari_di_tahap(array $m): int {
-    $t = (string) ($m['tgl_status'] ?? '');
-    if ($t === '' && !empty($m['riwayat'])) $t = (string) (end($m['riwayat'])['tgl'] ?? '');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $t)) return 0;
-    return max(0, (int) floor((strtotime(date('Y-m-d')) - strtotime($t)) / 86400));
-}
-
 /* Baca satu baris tempelan massal: Nama | NIM | Jenjang | Angkatan | Judul.
    Pemisah boleh tab (tempel dari Excel), garis tegak, atau titik koma. */
 function baca_baris_massal(string $baris): ?array {
@@ -73,6 +64,44 @@ function cari_mhs_cocok(array $b): ?array {
         }
     }
     return null;
+}
+
+/* Rekap seluruh mahasiswa sebagai berkas Excel. Semua sel ditulis sebagai teks
+   supaya NIM tidak berubah dan isian mahasiswa tidak dibaca sebagai rumus. */
+function unduh_excel(array $mhs): void {
+    $x = fn($s) => htmlspecialchars(preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}]/u', '', (string) $s), ENT_QUOTES | ENT_XML1);
+    $ronde = []; foreach (muat_ronde() as $r) if (!isset($ronde[$r['mhs']]) || $r['no'] > $ronde[$r['mhs']]['no']) $ronde[$r['mhs']] = $r;
+    $baris = [['Nama', 'NIM', 'Jenjang', 'Angkatan', 'Jurusan', 'Kelompok', 'Peran Dr. Dara', 'Judul penelitian', 'Status', 'Tanggal status', 'Hari di tahap ini', 'Naskah terakhir', 'Hasil naskah', 'Akun']];
+    foreach ($mhs as $m) {
+        $r = $ronde[$m['id']] ?? null;
+        $baris[] = [$m['nama'], $m['nim'], $m['jenjang'], $m['angkatan'], $m['prodi'] ?? '', $m['kelompok'], $m['peran'], $m['judul'], label_status($m['jenjang'], $m['status']),
+            $m['tgl_status'], sudah_lulus($m) ? '' : hari_di_tahap($m), $r ? 'R' . $r['no'] . ', ' . $r['bagian'] : '', $r ? label_ronde($r) : '', $m['akun'] !== '' ? 'Ada' : 'Belum'];
+    }
+    $isi = '';
+    foreach ($baris as $i => $b) {
+        $isi .= '<row r="' . ($i + 1) . '">';
+        foreach ($b as $k => $s) $isi .= is_int($s) ? '<c r="' . chr(65 + $k) . ($i + 1) . '"><v>' . $s . '</v></c>'
+            : '<c r="' . chr(65 + $k) . ($i + 1) . '" t="inlineStr"' . ($i ? '' : ' s="1"') . '><is><t xml:space="preserve">' . $x($s) . '</t></is></c>';
+        $isi .= '</row>';
+    }
+    $lebar = ''; foreach ([30, 16, 9, 10, 24, 28, 16, 60, 22, 15, 15, 24, 22, 9] as $k => $w) $lebar .= '<col min="' . ($k + 1) . '" max="' . ($k + 1) . '" width="' . $w . '" customWidth="1"/>';
+    $ns = 'http://schemas.openxmlformats.org/'; $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'; $ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    $tmp = tempnam(sys_get_temp_dir(), 'rekap');
+    $z = new ZipArchive();
+    if ($z->open($tmp, ZipArchive::OVERWRITE) !== true) { pesan('Berkas Excel gagal dibuat. Coba lagi.'); header('Location: /admin-bimbingan.php'); exit; }
+    $z->addFromString('[Content_Types].xml', $xml . '<Types xmlns="' . $ns . 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' . $ct . 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' . $ct . 'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="' . $ct . 'styles+xml"/></Types>');
+    $z->addFromString('_rels/.rels', $xml . '<Relationships xmlns="' . $ns . 'package/2006/relationships"><Relationship Id="rId1" Type="' . $ns . 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    $z->addFromString('xl/workbook.xml', $xml . '<workbook xmlns="' . $ns . 'spreadsheetml/2006/main" xmlns:r="' . $ns . 'officeDocument/2006/relationships"><sheets><sheet name="Rekap bimbingan" sheetId="1" r:id="rId1"/></sheets></workbook>');
+    $z->addFromString('xl/_rels/workbook.xml.rels', $xml . '<Relationships xmlns="' . $ns . 'package/2006/relationships"><Relationship Id="rId1" Type="' . $ns . 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' . $ns . 'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+    $z->addFromString('xl/styles.xml', $xml . '<styleSheet xmlns="' . $ns . 'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Aptos"/></font><font><b/><sz val="11"/><name val="Aptos"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>');
+    $z->addFromString('xl/worksheets/sheet1.xml', $xml . '<worksheet xmlns="' . $ns . 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' . $lebar . '</cols><sheetData>' . $isi . '</sheetData><autoFilter ref="A1:N' . count($baris) . '"/></worksheet>');
+    $z->close();
+    header('Content-Type: ' . $ct . 'sheet');
+    header('Content-Disposition: attachment; filename="rekap-bimbingan-' . date('Y-m-d') . '.xlsx"');
+    header('Content-Length: ' . filesize($tmp));
+    header('Cache-Control: no-store');
+    readfile($tmp); unlink($tmp);
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -229,6 +258,10 @@ $n_kurang = count(array_filter($mhs, fn($m) => $m['nim'] === '' || $m['judul'] =
 $per_j = [];
 foreach (JENJANG as $j => $_) $per_j[$j] = count(array_filter($mhs, fn($m) => $m['jenjang'] === $j));
 usort($mhs, fn($a, $b) => [$a['jenjang'], $a['kelompok'], $a['nama']] <=> [$b['jenjang'], $b['kelompok'], $b['nama']]);
+if (isset($_GET['excel']) && class_exists('ZipArchive')) unduh_excel($mhs);
+$berakun = fn($m) => $m['akun'] !== '' && isset($akun_ada[strtolower($m['akun'])]);
+$n_tanpa = count(array_filter($mhs, fn($m) => !sudah_lulus($m) && !$berakun($m)));
+$undangan = 'Mahasiswa bimbingan Dr. Despinur Dara, silakan daftar akun bimbingan dengan NIM masing-masing di:' . "\n" . ALAMAT_PORTAL . "/bimbingan/daftar.php\n" . 'Setelah akun disetujui, kirim naskah dan baca hasil bimbingan lewat akun tersebut.';
 
 function opsi_status(string $j, string $pilih): string {
     $h = '';
@@ -282,10 +315,10 @@ function tebak_tujuan(array $calon, array $kandidat): int {
 <?php if (!$daftar_akun && !$antre_lama): ?>
     <p>Tidak ada pendaftar baru. Mahasiswa mendaftar lewat <a href="bimbingan/daftar.php">halaman pendaftaran</a>.</p>
 <?php else: ?>
-    <div class="rekap-gulir"><table class="rekap-tabel">
+    <div class="rekap-gulir"><table class="rekap-tabel bim-pendaftar">
       <thead><tr><th>Pendaftar</th><th>Jenjang</th><th>Jurusan</th><th>Tautkan ke</th><th>Tindakan</th></tr></thead>
       <tbody>
-<?php foreach ($daftar_akun as $a): $punya = fn($m) => $m['akun'] !== '' && isset($akun_ada[strtolower($m['akun'])]); $calon_data = array_filter($mhs, fn($m) => boleh_ditaut($m, $a, $punya($m))); $tebak = tebak_tujuan($a, $calon_data); $fid = 'setuju-' . (int) $a['id']; ?>
+<?php foreach ($daftar_akun as $a): $punya = $berakun; $calon_data = array_filter($mhs, fn($m) => boleh_ditaut($m, $a, $punya($m))); $tebak = tebak_tujuan($a, $calon_data); $fid = 'setuju-' . (int) $a['id']; ?>
         <tr>
           <td><b><?= e($a['nama']) ?></b><small class="bim-kecil">NIM <?= e($a['nim']) ?> &middot; <?= e(tanggal_singkat($a['waktu'])) ?></small><small class="bim-kecil"><?= e($a['kontak']) ?><?= ($a['hp'] ?? '') !== '' ? ' &middot; ' . e($a['hp']) : '' ?></small></td>
           <td><?= e($a['jenjang']) ?><?= $a['angkatan'] !== '' ? ' &middot; ' . e($a['angkatan']) : '' ?></td>
@@ -318,6 +351,14 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     </table></div>
 <?php endif; ?>
 
+<?php if ($n_tanpa): ?>
+    <section class="pn-kartu" style="margin-top:22px">
+      <h2>Undang mahasiswa membuat akun</h2>
+      <p class="pn-meta"><?= $n_tanpa ?> mahasiswa yang belum lulus belum punya akun. Kirim pesan ini ke grup bimbingan. Saat mereka mendaftar, datanya dicocokkan dengan daftar di bawah.</p>
+      <div class="pn-form"><textarea class="masuk-input" id="undangan" rows="3" readonly aria-label="Pesan undangan"><?= e($undangan) ?></textarea>
+      <div class="pn-aksi"><button type="button" class="pn-btn kecil" id="salin-undangan">Salin pesan</button><a class="pn-btn garis kecil" href="https://wa.me/?text=<?= e(rawurlencode($undangan)) ?>" target="_blank" rel="noopener noreferrer">Kirim lewat WhatsApp</a></div></div>
+    </section>
+<?php endif; ?>
     <h2>Tambah mahasiswa</h2>
     <div class="bim-dua">
       <form method="post" class="bim-form">
@@ -378,9 +419,13 @@ function tebak_tujuan(array $calon, array $kandidat): int {
         <option value="aktif">Belum lulus</option>
         <option value="lulus">Sudah lulus</option>
         <option value="kurang">Belum lengkap (tanpa NIM atau judul)</option>
+        <option value="tanpa">Belum lulus, belum punya akun</option>
         <option value="tahan">Tertahan 3 bulan atau lebih</option>
       </select>
       <span class="bim-hitung" id="bim-hitung"></span>
+<?php if ($mhs && class_exists('ZipArchive')): ?>
+      <a class="pn-btn garis kecil" href="admin-bimbingan.php?excel=1">Unduh Excel</a>
+<?php endif; ?>
     </div>
 
     <form method="post" id="form-massal" class="bim-massal-bar">
@@ -405,9 +450,9 @@ function tebak_tujuan(array $calon, array $kandidat): int {
       <thead><tr><th><input type="checkbox" id="bim-semua" aria-label="Centang semua yang tampil"></th><th>Mahasiswa</th><th>Judul</th><th>Status</th><th></th></tr></thead>
       <tbody>
 <?php foreach ($mhs as $m): $mid = (int) $m['id']; $lulus = sudah_lulus($m); $kurang = $m['nim'] === '' || $m['judul'] === '';
-      $hari = $lulus ? 0 : hari_di_tahap($m); $tahan = $hari >= 90;
+      $hari = $lulus ? 0 : hari_di_tahap($m); $tahan = tertahan($m);
       $cari = mb_strtolower($m['nama'] . ' ' . $m['nim'] . ' ' . $m['judul']); ?>
-        <tr class="bim-baris-m" id="m<?= $mid ?>" data-jenjang="<?= e($m['jenjang']) ?>" data-lulus="<?= $lulus ? '1' : '0' ?>" data-kurang="<?= $kurang ? '1' : '0' ?>" data-tahan="<?= $tahan ? '1' : '0' ?>" data-cari="<?= e($cari) ?>">
+        <tr class="bim-baris-m" id="m<?= $mid ?>" data-jenjang="<?= e($m['jenjang']) ?>" data-lulus="<?= $lulus ? '1' : '0' ?>" data-kurang="<?= $kurang ? '1' : '0' ?>" data-tahan="<?= $tahan ? '1' : '0' ?>" data-tanpa="<?= !$lulus && !$berakun($m) ? '1' : '0' ?>" data-cari="<?= e($cari) ?>">
           <td><input type="checkbox" name="pilih[]" value="<?= $mid ?>" form="form-massal" aria-label="Pilih <?= e($m['nama']) ?>"></td>
           <td><b><?= e($m['nama']) ?></b>
             <small class="bim-kecil"><?= e($m['jenjang']) ?> &middot; <?= e($m['kelompok']) ?><?= $m['nim'] !== '' ? ' &middot; NIM ' . e($m['nim']) : '' ?><?= $m['akun'] !== '' ? ' &middot; akun &#10003;' : '' ?></small><?php if ($kurang): ?><span class="bim-kurang">data belum lengkap</span><?php endif; ?></td>
@@ -510,6 +555,13 @@ function tebak_tujuan(array $calon, array $kandidat): int {
   document.querySelectorAll('button[data-tanya]').forEach(function (b) {
     b.addEventListener('click', function (ev) { if (!confirm(b.getAttribute('data-tanya'))) ev.preventDefault(); });
   });
+  var salin = document.getElementById('salin-undangan');
+  if (salin) salin.addEventListener('click', function () {
+    var t = document.getElementById('undangan'); t.select();
+    function selesai() { salin.textContent = 'Tersalin'; setTimeout(function () { salin.textContent = 'Salin pesan'; }, 2000); }
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(selesai, function () { if (document.execCommand('copy')) selesai(); });
+    else if (document.execCommand('copy')) selesai();
+  });
   /* saring daftar */
   var baris = [].slice.call(document.querySelectorAll('.bim-baris-m'));
   var cari = document.getElementById('bim-cari'), fj = document.getElementById('bim-jenjang'), ft = document.getElementById('bim-tahap');
@@ -519,7 +571,7 @@ function tebak_tujuan(array $calon, array $kandidat): int {
     var q = cari.value.toLowerCase().trim(), n = 0;
     baris.forEach(function (b) {
       var ok = (!q || b.dataset.cari.indexOf(q) !== -1) && (!fj.value || b.dataset.jenjang === fj.value)
-            && (!ft.value || (ft.value === 'kurang' ? b.dataset.kurang === '1' : ft.value === 'tahan' ? b.dataset.tahan === '1' : (ft.value === 'lulus') === (b.dataset.lulus === '1')));
+            && (!ft.value || (ft.value === 'kurang' ? b.dataset.kurang === '1' : ft.value === 'tahan' ? b.dataset.tahan === '1' : ft.value === 'tanpa' ? b.dataset.tanpa === '1' : (ft.value === 'lulus') === (b.dataset.lulus === '1')));
       b.hidden = !ok; if (!ok) { var d = b.nextElementSibling; if (d) d.hidden = true; }
       if (ok) n++;
     });

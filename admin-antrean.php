@@ -15,6 +15,7 @@ function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aksi = (string) ($_POST['aksi'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
+    if (!in_array($aksi, ['mulai', 'batal'], true)) unset($_SESSION['batal_maju']);
     if (!csrf_sah()) {
         if ($aksi === 'mulai') { http_response_code(403); exit; }
         $_SESSION['pesan_antrean'] = ['galat', 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.', ''];
@@ -35,11 +36,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $h = majukan_tahap($id, (string) ($_POST['tahap'] ?? ''), (string) ($_POST['tgl'] ?? ''));
         if (isset($h['mhs'])) {
             $m = $h['mhs'];
+            $_SESSION['batal_maju'] = [$id, $m['status'], (string) $h['lama']['tgl_status']];
             $teks = 'Status bimbingan Anda diperbarui menjadi ' . label_status($m['jenjang'], $m['status']) . '.';
             kabar_mhs($m, 'Status bimbingan: ' . label_status($m['jenjang'], $m['status']), $teks);
             $_SESSION['pesan_antrean'] = ['baik', $m['nama'] . ' tercatat ' . label_status($m['jenjang'], $m['status']) . '.', tautan_wa($m, $teks)];
         } else {
             $_SESSION['pesan_antrean'] = ['galat', $h['galat'], ''];
+        }
+    } elseif ($aksi === 'batal') {
+        [$bid, $btahap, $btgl] = $_SESSION['batal_maju'] ?? [0, '', ''];
+        unset($_SESSION['batal_maju']);
+        if ($bid && $bid === $id && batalkan_tahap($bid, $btahap, $btgl)) {
+            $m = ambil_mhs($bid);
+            $teks = 'Status bimbingan Anda dikoreksi menjadi ' . label_status($m['jenjang'], $m['status']) . '.';
+            kabar_mhs($m, 'Koreksi status bimbingan', $teks);
+            $_SESSION['pesan_antrean'] = ['baik', 'Dibatalkan. ' . $m['nama'] . ' kembali ke ' . label_status($m['jenjang'], $m['status']) . '.', ''];
+        } else {
+            $_SESSION['pesan_antrean'] = ['galat', 'Tidak bisa dibatalkan karena statusnya sudah berubah. Perbaiki lewat menu Mahasiswa.', ''];
         }
     }
     $kembali = (int) ($_GET['m'] ?? 0);
@@ -49,6 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 [$nada, $pesan, $wa] = $_SESSION['pesan_antrean'] ?? ['', '', ''];
 unset($_SESSION['pesan_antrean']);
+/* Tombol Batalkan hanya tampil sekali, tepat sesudah tahap dimajukan. */
+$batal = $nada === 'baik' ? ($_SESSION['batal_maju'] ?? null) : null;
+if (!$batal) unset($_SESSION['batal_maju']);
 $csrf = '<input type="hidden" name="csrf" value="' . e(token_csrf()) . '">';
 
 $mhs = []; foreach (muat_mhs() as $x) $mhs[(int) $x['id']] = $x;
@@ -101,7 +117,7 @@ function form_maju(array $m, ?array $akhir, string $csrf): string {
 </head>
 <?php rangka_buka($pilih ? $pilih['nama'] : 'Periksa naskah', 'antrean', $pengguna); ?>
 <?php if ($pesan !== ''): ?>
-      <div class="pn-pesan<?= $nada === 'galat' ? ' galat' : '' ?>" role="<?= $nada === 'galat' ? 'alert' : 'status' ?>"><span><?= e($pesan) ?></span><?php if ($wa !== ''): ?><a class="pn-btn kecil" href="<?= e($wa) ?>" target="_blank" rel="noopener noreferrer">Kabari lewat WhatsApp</a><?php endif; ?></div>
+      <div class="pn-pesan<?= $nada === 'galat' ? ' galat' : '' ?>" role="<?= $nada === 'galat' ? 'alert' : 'status' ?>"><span><?= e($pesan) ?></span><?php if ($wa !== ''): ?><a class="pn-btn kecil" href="<?= e($wa) ?>" target="_blank" rel="noopener noreferrer">Kabari lewat WhatsApp</a><?php endif; if ($batal): ?><form method="post"><?= $csrf ?><input type="hidden" name="aksi" value="batal"><input type="hidden" name="id" value="<?= (int) $batal[0] ?>"><button class="pn-btn garis kecil">Batalkan</button></form><?php endif; ?></div>
 <?php endif; ?>
 <?php if ($pilih): $m = $pilih; $milik = ronde_mhs((int) $m['id'], $ronde); $hp = hp_rapi((string) ($m['hp'] ?? '')); $urut = urut_status($m['jenjang'], $m['status']); ?>
       <p class="pn-lead"><a href="admin-antrean.php">&larr; Semua antrean</a></p>
@@ -158,13 +174,19 @@ if (!$aktif): ?>
       <div class="bim-saring">
         <input class="masuk-input" type="search" id="aktif-cari" placeholder="Cari nama atau NIM" aria-label="Cari mahasiswa">
         <select class="masuk-input" id="aktif-jenjang" aria-label="Saring jenjang"><option value="">Semua jenjang</option><?php foreach (JENJANG as $j => $t): ?><option value="<?= $j ?>"><?= $j ?> <?= $t ?></option><?php endforeach; ?></select>
+        <select class="masuk-input" id="aktif-saring" aria-label="Saring keadaan">
+<?php $saring = (string) ($_GET['saring'] ?? ''); foreach (['' => 'Semua keadaan', 'acc' => 'Menunggu ACC', 'ujian' => 'Menunggu hasil ujian', 'tahan' => 'Tertahan 3 bulan atau lebih', 'diam' => 'Tidak aktif 30 hari'] as $k => $t): ?>
+          <option value="<?= $k ?>"<?= $k === $saring ? ' selected' : '' ?>><?= $t ?></option>
+<?php endforeach; ?>
+        </select>
         <span class="bim-hitung" id="aktif-hitung" role="status"></span>
       </div>
       <div class="pn-kartu pn-gulir"><table class="pn-tabel" id="aktif-tabel">
         <thead><tr><th>Mahasiswa</th><th>Tahap sekarang</th><th>Naskah terakhir</th><th>Tahap berikutnya</th></tr></thead><tbody>
-<?php foreach ($aktif as $m): $mid = (int) $m['id']; $r = $akhir[$mid] ?? null; ?>
-        <tr data-jenjang="<?= e($m['jenjang']) ?>" data-cari="<?= e(mb_strtolower($m['nama'] . ' ' . $m['nim'])) ?>"><td><?= kepala_mhs($m) ?></td>
-          <td><?= e(label_status($m['jenjang'], $m['status'])) ?><small><?= $m['tgl_status'] !== '' ? 'sejak ' . e(tanggal_singkat($m['tgl_status'])) : '' ?></small></td>
+<?php foreach ($aktif as $m): $mid = (int) $m['id']; $r = $akhir[$mid] ?? null; $tahan = tertahan($m);
+      $tanda = [strncmp($m['status'], 'acc-', 4) === 0 ? 'ujian' : 'acc']; if ($tahan) $tanda[] = 'tahan'; if (isset($diam[$mid])) $tanda[] = 'diam'; ?>
+        <tr data-tanda="<?= implode(' ', $tanda) ?>" data-jenjang="<?= e($m['jenjang']) ?>" data-cari="<?= e(mb_strtolower($m['nama'] . ' ' . $m['nim'])) ?>"><td><?= kepala_mhs($m) ?></td>
+          <td><?= e(label_status($m['jenjang'], $m['status'])) ?><small><?= $m['tgl_status'] !== '' ? 'sejak ' . e(tanggal_singkat($m['tgl_status'])) : '' ?></small><?php if ($tahan): ?><span class="bim-tahan<?= hari_di_tahap($m) >= 180 ? ' lama' : '' ?>">tertahan <?= (int) floor(hari_di_tahap($m) / 30) ?> bulan</span><?php endif; ?></td>
           <td><?php if ($r): ?>R<?= (int) $r['no'] ?> <span class="pn-st <?= warna_ronde($r['status']) ?>"><?= e(label_ronde($r)) ?></span><small><?= e(tanggal_singkat($kapan($m))) ?><?= isset($diam[$mid]) ? ', tidak aktif ' . hari_sejak($kapan($m)) . ' hari' : '' ?></small><?php else: ?>Belum ada<?php endif; ?></td>
           <td><?= form_maju($m, $r, $csrf) ?></td></tr>
 <?php endforeach; ?>
@@ -187,18 +209,19 @@ document.querySelectorAll('.pn-maju').forEach(function (f) {
   f.addEventListener('submit', function (ev) { if (!confirm(f.getAttribute('data-tanya'))) ev.preventDefault(); });
 });
 (function () {
-  var cari = document.getElementById('aktif-cari'), jen = document.getElementById('aktif-jenjang'), hit = document.getElementById('aktif-hitung');
+  var cari = document.getElementById('aktif-cari'), jen = document.getElementById('aktif-jenjang'), hit = document.getElementById('aktif-hitung'), keadaan = document.getElementById('aktif-saring');
   if (!cari) return;
   var baris = [].slice.call(document.querySelectorAll('#aktif-tabel tbody tr'));
   function saring() {
     var q = cari.value.toLowerCase().trim(), n = 0;
     baris.forEach(function (b) {
-      b.hidden = (q && b.dataset.cari.indexOf(q) === -1) || (jen.value && b.dataset.jenjang !== jen.value) ? true : false;
+      b.hidden = (q && b.dataset.cari.indexOf(q) === -1) || (jen.value && b.dataset.jenjang !== jen.value)
+        || (keadaan.value && b.dataset.tanda.split(' ').indexOf(keadaan.value) === -1) ? true : false;
       if (!b.hidden) n++;
     });
     hit.textContent = n + ' tampil';
   }
-  cari.addEventListener('input', saring); jen.addEventListener('input', saring); saring();
+  cari.addEventListener('input', saring); jen.addEventListener('input', saring); keadaan.addEventListener('input', saring); saring();
 })();
 </script>
 </body>

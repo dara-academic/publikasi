@@ -307,6 +307,36 @@ function _ubah_status(array $ids, string $status, string $tgl, string $catatan, 
     return $n;
 }
 
+/* Batalkan kenaikan tahap terakhir: statusnya kembali dan catatannya dihapus
+   dari riwayat. Ditolak bila statusnya sudah berubah lagi. */
+function batalkan_tahap(int $id, string $tahap, string $tgl_lama): bool {
+    return dengan_kunci(_dok_berkas(DOK_MHS), function () use ($id, $tahap, $tgl_lama) {
+        $dok = _mhs_dok();
+        foreach ($dok['mahasiswa'] as $i => $m) {
+            if ((int) $m['id'] !== $id) continue;
+            $r = end($m['riwayat']);
+            if (!$r || $m['status'] !== $tahap || $r['ke'] !== $tahap || ($r['dari'] ?? '') === '') return false;
+            array_pop($m['riwayat']);
+            $dok['mahasiswa'][$i] = array_merge($m, ['status' => $r['dari'], 'tgl_status' => $tgl_lama]);
+            _mhs_simpan($dok);
+            return true;
+        }
+        return false;
+    });
+}
+
+/* Tertahan: belum lulus dan 90 hari atau lebih di tahap yang sama. */
+const HARI_TERTAHAN = 90;
+/* Lama di tahap sekarang (hari), dari tanggal status terakhir atau entri
+   riwayat terakhir. Hanya untuk admin; tidak pernah dikirim ke halaman publik. */
+function hari_di_tahap(array $m): int {
+    $t = (string) ($m['tgl_status'] ?? '');
+    if ($t === '' && !empty($m['riwayat'])) $t = (string) (end($m['riwayat'])['tgl'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $t)) return 0;
+    return max(0, (int) floor((strtotime(date('Y-m-d')) - strtotime($t)) / 86400));
+}
+function tertahan(array $m): bool { return !sudah_lulus($m) && hari_di_tahap($m) >= HARI_TERTAHAN; }
+
 function hapus_mhs(int $id): ?array {
     return dengan_kunci(_dok_berkas(DOK_MHS), fn() => _hapus_mhs($id));
 }

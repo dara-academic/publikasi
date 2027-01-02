@@ -215,7 +215,7 @@ function majukan_tahap(int $mhs, string $tahap, string $tgl, string $catatan = '
     $akhir = ronde_mhs($mhs)[0] ?? null;
     if ($acc && $akhir && di_dosen($akhir)) return ['galat' => 'Naskah R' . $akhir['no'] . ' masih menunggu. Pilih ACC di kartu naskahnya.'];
     if ($catatan === '') $catatan = $acc ? 'Disetujui dosen' : 'Hasil ujian';
-    return ubah_status([$mhs], $tahap, $tgl, $catatan) ? ['mhs' => ambil_mhs($mhs)] : ['galat' => 'Data gagal disimpan di server. Coba lagi.'];
+    return ubah_status([$mhs], $tahap, $tgl, $catatan) ? ['mhs' => ambil_mhs($mhs), 'lama' => $m] : ['galat' => 'Data gagal disimpan di server. Coba lagi.'];
 }
 
 function hapus_ronde_mhs(int $mhs): void {

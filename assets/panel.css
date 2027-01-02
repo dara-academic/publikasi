@@ -220,3 +220,26 @@ body.pn td.akun-aksi > .akun-tombol { margin: 0 6px 4px 0; display: inline-block
   #aktif-tabel .pn-maju { flex-wrap: nowrap; }
   #aktif-tabel .pn-maju .pn-btn { flex: 1; min-height: 42px; }
 }
+.pn-pesan form { margin: 0; }
+#aktif-tabel .bim-tahan { display: inline-block; margin: 4px 0 0; }
+/* Menu Mahasiswa di HP: baris bertumpuk, supaya status dan tombol Setujui
+   terlihat tanpa menggeser tabel. */
+@media (max-width: 720px) {
+  body.pn .bim-tabel, body.pn .bim-tabel tbody, body.pn .bim-pendaftar, body.pn .bim-pendaftar tbody { display: block; min-width: 0; width: 100%; }
+  body.pn .bim-tabel thead tr { display: flex; align-items: center; }
+  body.pn .bim-tabel thead, body.pn .bim-tabel thead th:first-child { display: block; }
+  body.pn .bim-tabel thead th:first-child::after { content: 'Centang semua yang tampil'; margin-left: 10px; font-size: 13px; font-weight: 600; }
+  body.pn .bim-tabel thead th:not(:first-child), body.pn .bim-pendaftar thead { display: none; }
+  body.pn .bim-tabel .bim-baris-m:not([hidden]) { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px 6px; padding: 14px 2px; border-bottom: 1px solid var(--garis); }
+  body.pn .bim-tabel .bim-baris-m td, body.pn .bim-pendaftar td { display: block; padding: 0; border: 0; min-width: 0; }
+  body.pn .bim-tabel .bim-baris-m td:nth-child(n+3) { grid-column: 2; }
+  body.pn .bim-tabel .bim-detail:not([hidden]), body.pn .bim-tabel .bim-detail td { display: block; }
+  body.pn .bim-tabel .bim-status-form { display: grid; grid-template-columns: 1fr 1fr; }
+  body.pn .bim-tabel .bim-status-form .masuk-input { width: 100%; min-width: 0; }
+  body.pn .bim-tabel .bim-status-form select, body.pn .bim-tabel .bim-status-form button { grid-column: 1 / -1; }
+  body.pn .bim-pendaftar tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; padding: 14px 4px; border-bottom: 1px solid var(--garis); }
+  body.pn .bim-pendaftar tr:last-child { border-bottom: 0; }
+  body.pn .bim-pendaftar td:first-child, body.pn .bim-pendaftar td:nth-child(n+4), body.pn .bim-pendaftar td[colspan], body.pn .bim-pendaftar td[colspan] + td { grid-column: 1 / -1; }
+  body.pn .bim-pendaftar td:nth-child(4)::before { content: 'Tautkan ke'; display: block; margin-bottom: 4px; font-size: 13px; color: var(--ink-soft); }
+  body.pn .bim-pendaftar .bim-pilih { width: 100%; }
+}

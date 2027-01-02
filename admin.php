@@ -12,6 +12,7 @@ $h = hitung_panel();
 $mhs = []; foreach (muat_mhs() as $x) $mhs[(int) $x['id']] = $x;
 $lulus = count(array_filter($mhs, 'sudah_lulus'));
 $ujian = count(array_filter($mhs, fn($m) => strncmp($m['status'], 'acc-', 4) === 0));
+$tahan = count(array_filter($mhs, 'tertahan'));
 $baru = array_values(array_filter(muat_ronde(), fn($r) => isset($mhs[(int) $r['mhs']])));
 usort($baru, fn($a, $b) => strcmp($b['dikirim'], $a['dikirim']));
 $baru = array_slice($baru, 0, 5);
@@ -20,7 +21,8 @@ $awal = (string) (array_key_first($log) ?? '');
 $tugas = [
     [$h['naskah'], '/admin-antrean.php', 'Naskah menunggu diperiksa', 'Buka naskah, beri komentar, lalu simpan keputusan'],
     [$h['pendaftar'], '/admin-bimbingan.php', 'Pendaftar menunggu persetujuan', 'Akun mahasiswa aktif setelah disetujui'],
-    [$ujian, '/admin-antrean.php', 'ACC menunggu hasil ujian', 'Catat Lulus setelah ujian selesai'],
+    [$ujian, '/admin-antrean.php?saring=ujian#aktif', 'ACC menunggu hasil ujian', 'Catat Lulus setelah ujian selesai'],
+    [$tahan, '/admin-antrean.php?saring=tahan#aktif', 'Mahasiswa tertahan 3 bulan atau lebih', 'Belum naik tahap, perlu dihubungi'],
     [$h['komentar'], '/admin-komentar.php', 'Pertanyaan pengunjung', 'Setujui, balas, atau hapus'],
 ];
 $isi = [['Materi kuliah', count(muat_materi()), '/admin-materi.php'], ['Paper', count(muat_paper()), '/admin-bedah.php'], ['Buku', count(muat_buku()), '/admin-buku.php'],
